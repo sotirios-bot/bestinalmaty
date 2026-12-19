@@ -1,16 +1,20 @@
 "use server";
 
-import { and, eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
 import { getDb } from "@/db/client";
-import { listingRevisions, wizardDrafts } from "@/db/schema/public";
+import { listingRevisions } from "@/db/schema/public";
 import type { ActionResult } from "@/lib/actions";
 import { ownerSession } from "@/lib/auth/guards";
 import { tags } from "@/lib/cache-tags";
 import { requestCity } from "@/lib/city/request";
-import { categoriesFor, cityId } from "@/lib/data/city";
-import { validateListing, type ListingErrors } from "@/lib/listings/input";
-import { createOwnerListing, findSimilarListings, isDuplicate, isOwner, type DuplicateCandidate } from "@/lib/listings/service";
+import { cityId } from "@/lib/data/city";
+import type { ListingErrors } from "@/lib/listings/input";
+import { findSimilarListings, isOwner, type DuplicateCandidate } from "@/lib/listings/service";
+import { checkNewListing, createCheckedListing, holdPendingListing } from "@/lib/listings/submit";
+import { ensurePerson } from "@/lib/auth/people";
+import { isDisposableEmail, isValidEmail } from "@/lib/content/disposable";
+import { sendOwnerLink } from "./owner";
 import { ipHash } from "@/lib/security/crypto";
 import { hitAll } from "@/lib/security/rate-limit";
 import { clientIp } from "@/lib/security/request";
@@ -19,67 +23,61 @@ import { checkContent } from "@/lib/content/rules";
 import { normaliseKzPhone } from "@/lib/content/phone";
 import { normaliseWebsite } from "@/lib/listings/input";
 
-/** Wizard step "Already listed?": similar names in this city. */
+/** "Is my business already here?" search on /for-business, for claiming. */
 export async function findExistingAction(name: string): Promise<DuplicateCandidate[]> {
   const term = name.trim();
   if (term.length < 2) return [];
   const city = await requestCity();
-  if (!(await hitAll([{ key: `wizard-search:${ipHash(await clientIp())}`, max: 60, windowSeconds: 600 }]))) return [];
+  if (!(await hitAll([{ key: `claim-search:${ipHash(await clientIp())}`, max: 60, windowSeconds: 600 }]))) return [];
   return findSimilarListings(await cityId(city.slug), term.slice(0, 120));
 }
 
-/** Saves wizard progress to the person's draft (one per person per city). */
-export async function saveDraftAction(step: number, data: Record<string, unknown>): Promise<ActionResult> {
-  const session = await ownerSession();
-  if (!session) return { ok: false, error: "signin_required" };
-  const city = await requestCity();
-  const cid = await cityId(city.slug);
-  const json = JSON.stringify(data);
-  if (json.length > 20_000) return { ok: false, error: "too_long" };
-  const db = getDb();
-  const [existing] = await db.select({ id: wizardDrafts.id }).from(wizardDrafts).where(and(eq(wizardDrafts.cityId, cid), eq(wizardDrafts.personId, session.person.id))).limit(1);
-  if (existing) await db.update(wizardDrafts).set({ step, data }).where(eq(wizardDrafts.id, existing.id));
-  else await db.insert(wizardDrafts).values({ cityId: cid, personId: session.person.id, step, data });
-  return { ok: true };
+/** Lets the wizard know whether the visitor is already signed in as a business owner. */
+export async function ownerStatusAction(): Promise<{ signedIn: boolean; email?: string }> {
+  const session = await ownerSession().catch(() => null);
+  return session ? { signedIn: true, email: session.person.email } : { signedIn: false };
 }
 
-export async function loadDraftAction(): Promise<{ signedIn: boolean; email?: string; step?: number; data?: Record<string, unknown> }> {
-  const session = await ownerSession();
-  if (!session) return { signedIn: false };
-  const city = await requestCity();
-  const cid = await cityId(city.slug);
-  const [d] = await getDb().select().from(wizardDrafts).where(and(eq(wizardDrafts.cityId, cid), eq(wizardDrafts.personId, session.person.id))).limit(1);
-  return { signedIn: true, email: session.person.email, step: d?.step, data: d?.data };
-}
-
-/** Final submit: every automatic check, then into the admin review queue. */
+/**
+ * Last wizard step. Signed-in owners submit straight away. Everyone else gets
+ * an email link; the listing goes for review once they click it.
+ */
 export async function submitListingAction(input: {
   listing: unknown;
+  email?: string;
   agree: boolean;
-  plan: "free" | "paid";
   turnstileToken?: string | null;
   honeypot?: string;
-}): Promise<ActionResult<{ slug: string }> | { ok: false; error: "invalid"; errors: ListingErrors; rules?: string[] } | { ok: false; error: "duplicate"; duplicate: DuplicateCandidate }> {
-  const session = await ownerSession();
-  if (!session) return { ok: false, error: "signin_required" };
+}): Promise<
+  | ActionResult<{ slug?: string; emailSent?: boolean }>
+  | { ok: false; error: "invalid"; errors: ListingErrors; rules?: string[] }
+  | { ok: false; error: "duplicate"; duplicate: DuplicateCandidate }
+> {
   if (input.honeypot) return { ok: false, error: "bot_check_failed" };
   if (!input.agree) return { ok: false, error: "agree_required" };
   const city = await requestCity();
   const ip = await clientIp();
   if (!(await verifyTurnstile(input.turnstileToken, ip))) return { ok: false, error: "bot_check_failed" };
-  if (!(await hitAll([{ key: `submit:person:${session.person.id}`, max: 5, windowSeconds: 86400 }, { key: `submit:ip:${ipHash(ip)}`, max: 10, windowSeconds: 86400 }]))) {
-    return { ok: false, error: "rate_limited" };
+  if (!(await hitAll([{ key: `submit:ip:${ipHash(ip)}`, max: 10, windowSeconds: 86400 }]))) return { ok: false, error: "rate_limited" };
+
+  const checked = await checkNewListing(city, input.listing);
+  if (!checked.ok) return checked;
+
+  const session = await ownerSession();
+  if (session) {
+    if (!(await hitAll([{ key: `submit:person:${session.person.id}`, max: 5, windowSeconds: 86400 }]))) return { ok: false, error: "rate_limited" };
+    const row = await createCheckedListing(city, session.person.id, checked.value);
+    return { ok: true, slug: row.slug };
   }
-  const cats = await categoriesFor(city);
-  const checked = validateListing(input.listing, { bounds: city.bounds, categories: cats.map((c) => c.key) });
-  if (!checked.ok) return { ok: false, error: "invalid", errors: checked.errors, rules: [...new Set(checked.hits.map((h) => h.kind))] };
-  const cid = await cityId(city.slug);
-  const similar = await findSimilarListings(cid, checked.value.name, { lng: checked.value.lng, lat: checked.value.lat }, true);
-  const dup = similar.find(isDuplicate);
-  if (dup) return { ok: false, error: "duplicate", duplicate: dup };
-  const row = await createOwnerListing(cid, session.person.id, checked.value, city.defaultLocale);
-  await getDb().delete(wizardDrafts).where(and(eq(wizardDrafts.cityId, cid), eq(wizardDrafts.personId, session.person.id)));
-  return { ok: true, slug: row.slug };
+
+  const email = (input.email ?? "").trim().toLowerCase();
+  if (!isValidEmail(email)) return { ok: false, error: "invalid_email" };
+  if (isDisposableEmail(email)) return { ok: false, error: "disposable_email" };
+  const person = await ensurePerson(email, "owner", { ipHash: ipHash(ip) });
+  if (person.bannedAt) return { ok: false, error: "rate_limited" };
+  await holdPendingListing(city, person.id, input.listing);
+  const sent = await sendOwnerLink(email, "/dashboard", checked.value.name);
+  return sent.ok ? { ok: true, emailSent: true } : sent;
 }
 
 /** Fields an owner may change. Paid-only fields are accepted but only shown while the plan is active. */

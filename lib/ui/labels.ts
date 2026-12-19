@@ -58,9 +58,8 @@ export function signInLabels(t: Translator) {
   return {
     email: t("auth.email"),
     sendCode: t("auth.sendCode"),
-    codeSent: t("auth.codeSent", { email: "{email}" }),
+    linkSent: t("auth.linkSent", { email: "{email}" }),
     code: t("auth.code"),
-    verify: t("auth.verify"),
     loading: t("common.loading"),
     errors,
     genericError: t("common.error"),

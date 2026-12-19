@@ -1,42 +1,51 @@
 "use client";
 
 import { useState } from "react";
-import { startOwnerSignin, verifyOwnerSignin } from "@/app/actions/owner";
+import { startOwnerSignin } from "@/app/actions/owner";
 import { btn, errorText, field, label } from "@/components/ui/styles";
 import { Turnstile } from "@/components/vote/Turnstile";
 
 export interface CodeSignInLabels {
   email: string;
   sendCode: string;
-  codeSent: string;
+  linkSent: string;
   code: string;
-  verify: string;
   loading: string;
   errors: Record<string, string>;
   genericError: string;
 }
 
-/** Email → 6-digit code → session. Used by the dashboard, the wizard and claims. */
-export function CodeSignIn({ labels, onDone }: { labels: CodeSignInLabels; onDone: (email: string) => void }) {
-  const [step, setStep] = useState<"email" | "code">("email");
+/**
+ * Email → sign-in link. Used by the dashboard, /signin and claims. `next` is
+ * where the link lands; defaults to the page the person is on now.
+ */
+export function CodeSignIn({ labels, next, preferQueryNext }: { labels: CodeSignInLabels; next?: string; preferQueryNext?: boolean }) {
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const err = (k: string) => labels.errors[k] ?? labels.genericError;
 
-  return step === "email" ? (
+  if (sent)
+    return (
+      <p className="rounded-xl border-2 border-navy bg-yellow p-4 font-semibold" role="status">
+        {labels.linkSent.replace("{email}", email)}
+      </p>
+    );
+
+  return (
     <form
       className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
         setError(null);
-        const r = await startOwnerSignin({ email, turnstileToken: token }).catch(() => ({ ok: false as const, error: "x" }));
+        const q = preferQueryNext ? new URLSearchParams(window.location.search).get("next") : null;
+        const target = q && q.startsWith("/") && !q.startsWith("//") ? q : (next ?? window.location.pathname + window.location.search);
+        const r = await startOwnerSignin({ email, next: target, turnstileToken: token }).catch(() => ({ ok: false as const, error: "x" }));
         setBusy(false);
-        if (r.ok) setStep("code");
-        else setError(err(r.error));
+        if (r.ok) setSent(true);
+        else setError(labels.errors[r.error] ?? labels.genericError);
       }}
     >
       <div>
@@ -46,27 +55,6 @@ export function CodeSignIn({ labels, onDone }: { labels: CodeSignInLabels; onDon
       <Turnstile onToken={setToken} />
       {error && <p className={errorText} role="alert">{error}</p>}
       <button type="submit" disabled={busy || !token} className={btn.primary}>{busy ? labels.loading : labels.sendCode}</button>
-    </form>
-  ) : (
-    <form
-      className="space-y-4"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setBusy(true);
-        setError(null);
-        const r = await verifyOwnerSignin({ email, code }).catch(() => ({ ok: false as const, error: "x" }));
-        setBusy(false);
-        if (r.ok) onDone(email);
-        else setError(err(r.error));
-      }}
-    >
-      <p aria-live="polite">{labels.codeSent.replace("{email}", email)}</p>
-      <div>
-        <label htmlFor="cs-code" className={label}>{labels.code}</label>
-        <input id="cs-code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required value={code} onChange={(e) => setCode(e.target.value)} className={`${field} mt-1 max-w-xs text-center text-2xl tracking-[0.4em]`} autoFocus />
-      </div>
-      {error && <p className={errorText} role="alert">{error}</p>}
-      <button type="submit" disabled={busy} className={btn.primary}>{busy ? labels.loading : labels.verify}</button>
     </form>
   );
 }

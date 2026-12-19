@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { findExistingAction, loadDraftAction, saveDraftAction, submitListingAction } from "@/app/actions/listing";
+import { useEffect, useRef, useState } from "react";
+import { ownerStatusAction, submitListingAction } from "@/app/actions/listing";
 import { PinPicker } from "@/components/map/PinPicker";
 import { btn, errorText, field, help, label } from "@/components/ui/styles";
 import { Turnstile } from "@/components/vote/Turnstile";
 import { track } from "@/lib/analytics/events";
-import { CodeSignIn, type CodeSignInLabels } from "./CodeSignIn";
 import { HoursEditor, type Slot } from "./HoursEditor";
 
 interface Draft {
@@ -25,52 +24,68 @@ interface Draft {
 }
 
 const EMPTY: Draft = { name: "", categoryKey: "", shortDescription: "", address: "", lat: null, lng: null, phone: "", website: "", priceLevel: null, hours: [], plan: "free" };
-const STEPS = ["account", "check", "basics", "location", "contact", "plan", "review"] as const;
+const STEPS = ["basics", "location", "contact", "plan", "review"] as const;
+/** Progress is kept in this browser only, so nothing needs an account until the last step. */
+const STORE_KEY = "bia_listing_draft";
 
 export interface WizardProps {
   labels: Record<string, string>;
   categories: { key: string; label: string }[];
   days: string[];
-  signIn: CodeSignInLabels;
   center: [number, number];
   claimPrefix: string;
   dashboardHref: string;
   priceLabel: string;
+  authErrors: Record<string, string>;
+  emailLabel: string;
   common: { back: string; next: string; loading: string; error: string; optional: string };
 }
 
-/** /list: one question per screen, progress saved to the server after each step. */
+/** /list: one question per screen. The email is asked for, and confirmed by link, only at the end. */
 export function ListingWizard(p: WizardProps) {
   const L = p.labels;
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Draft>(EMPTY);
   const [ready, setReady] = useState(false);
-  const [matches, setMatches] = useState<Awaited<ReturnType<typeof findExistingAction>> | null>(null);
+  const [owner, setOwner] = useState<{ signedIn: boolean; email?: string }>({ signedIn: false });
+  const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [agree, setAgree] = useState(false);
   const [token, setToken] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [done, setDone] = useState<"submitted" | "emailSent" | null>(null);
   const hp = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const load = useCallback(async () => {
-    const r = await loadDraftAction().catch(() => ({ signedIn: false }) as Awaited<ReturnType<typeof loadDraftAction>>);
-    if (r.signedIn) {
-      if (r.data) setD({ ...EMPTY, ...(r.data as Partial<Draft>) });
-      setStep(Math.max(1, Math.min(r.step ?? 1, STEPS.length - 1)));
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null") as { step?: number; data?: Partial<Draft>; email?: string } | null;
+      if (saved?.data) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setD({ ...EMPTY, ...saved.data });
+        setStep(Math.max(0, Math.min(saved.step ?? 0, STEPS.length - 1)));
+        if (saved.email) setEmail(saved.email);
+      }
+    } catch {
+      /* ignore a broken saved draft */
     }
     setReady(true);
+    ownerStatusAction().then(setOwner, () => {});
   }, []);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
-  }, [load]);
 
   useEffect(() => {
+    if (!ready || done) return;
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ step, data: d, email }));
+    } catch {
+      /* storage full or blocked: the wizard still works */
+    }
+  }, [ready, done, step, d, email]);
+
+  useEffect(() => {
+    if (!ready) return;
     heading.current?.focus();
-    if (step > 0) track({ event: "listing_wizard_step", step, plan: d.plan });
+    track({ event: "listing_wizard_step", step: step + 1, plan: d.plan });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
@@ -93,12 +108,8 @@ export function ListingWizard(p: WizardProps) {
     return Object.keys(errs).length === 0;
   }
 
-  async function next() {
-    if (!validate()) return;
-    const n = step + 1;
-    setStep(n);
-    const r = await saveDraftAction(n, d as unknown as Record<string, unknown>).catch(() => null);
-    setSaved(!!r?.ok);
+  function next() {
+    if (validate()) setStep(step + 1);
   }
 
   async function submit() {
@@ -106,14 +117,15 @@ export function ListingWizard(p: WizardProps) {
     setErrors({});
     const r = await submitListingAction({
       listing: { ...d, lat: d.lat ?? 0, lng: d.lng ?? 0 },
+      email: owner.signedIn ? undefined : email,
       agree,
-      plan: d.plan,
       turnstileToken: token,
       honeypot: hp.current?.value,
     }).catch(() => ({ ok: false as const, error: "x" }));
     setBusy(false);
     if (r.ok) {
-      setDone(true);
+      localStorage.removeItem(STORE_KEY);
+      setDone(r.emailSent ? "emailSent" : "submitted");
       return;
     }
     if ("errors" in r) {
@@ -122,23 +134,33 @@ export function ListingWizard(p: WizardProps) {
       const msg = errs.content ? (L["errors.content_rules"] ?? "").replace("{rules}", (r.rules ?? []).join(", ")) : null;
       if (msg) setErrors({ ...errs, content: msg });
     } else if ("duplicate" in r) setErrors({ submit: "duplicate", duplicate: r.duplicate.slug });
-    else setErrors({ submit: r.error === "agree_required" ? "agree_required" : r.error });
+    else setErrors({ submit: r.error });
   }
 
   if (!ready) return <p>{p.common.loading}</p>;
   if (done)
     return (
       <div className="rounded-[var(--radius-card)] border-2 border-navy bg-yellow p-6" role="status">
-        <p className="text-lg font-semibold">{L.submitted}</p>
-        <Link href={p.dashboardHref} className={`${btn.primary} mt-4`}>{L.dashboardCta ?? "Dashboard"}</Link>
+        {done === "emailSent" ? (
+          <>
+            <p className="text-2xl font-extrabold">{L.checkEmailTitle}</p>
+            <p className="mt-2 text-lg">{L.checkEmail.replace("{email}", email)}</p>
+          </>
+        ) : (
+          <>
+            <p className="text-lg font-semibold">{L.submitted}</p>
+            <Link href={p.dashboardHref} className={`${btn.primary} mt-4`}>{L.dashboardCta ?? "Dashboard"}</Link>
+          </>
+        )}
       </div>
     );
 
   const key = STEPS[step];
+  const submitError = errors.submit ? (L[`errors.${errors.submit}`] ?? p.authErrors[errors.submit] ?? p.common.error) : null;
   return (
     <div>
       <div className="mb-6">
-        <p className="text-sm font-bold">{L.step.replace("{n}", String(step + 1)).replace("{total}", String(STEPS.length))} {saved && step > 1 && <span className="font-normal text-navy-300">· {L.saved}</span>}</p>
+        <p className="text-sm font-bold">{L.step.replace("{n}", String(step + 1)).replace("{total}", String(STEPS.length))}</p>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-grey" aria-hidden="true">
           <div className="h-full rounded-full bg-navy transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
         </div>
@@ -146,47 +168,6 @@ export function ListingWizard(p: WizardProps) {
       <h2 ref={heading} tabIndex={-1} className="text-3xl outline-none">{L[`steps.${key}`]}</h2>
 
       <div className="mt-6 space-y-5">
-        {key === "account" && <CodeSignIn labels={p.signIn} onDone={() => load()} />}
-
-        {key === "check" && (
-          <>
-            <p>{L.checkLead}</p>
-            <div>
-              <label className={label} htmlFor="w-name0">{L.name}</label>
-              <input id="w-name0" className={`${field} mt-1`} value={d.name} onChange={(ev) => set("name", ev.target.value)} />
-            </div>
-            <button type="button" className={btn.ghost} disabled={d.name.trim().length < 2} onClick={async () => setMatches(await findExistingAction(d.name).catch(() => []))}>
-              {p.common.next}
-            </button>
-            {matches && (
-              <div aria-live="polite">
-                {matches.length ? (
-                  <>
-                    <p className="font-semibold">{L.checkFound}</p>
-                    <ul className="mt-3 divide-y divide-line rounded-xl border-2 border-navy/20">
-                      {matches.map((m) => (
-                        <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                          <span>
-                            <span className="block font-bold">{m.name}</span>
-                            <span className="text-sm text-navy-300">{m.address}</span>
-                          </span>
-                          {!m.claimed && <Link href={p.claimPrefix + m.slug} className="shrink-0 font-bold underline">{L.thisIsMine}</Link>}
-                        </li>
-                      ))}
-                    </ul>
-                    <button type="button" className={`${btn.primary} mt-4`} onClick={next}>{L.notMine}</button>
-                  </>
-                ) : (
-                  <>
-                    <p className="font-semibold">{L.checkNone}</p>
-                    <button type="button" className={`${btn.primary} mt-3`} onClick={next}>{p.common.next}</button>
-                  </>
-                )}
-              </div>
-            )}
-          </>
-        )}
-
         {key === "basics" && (
           <>
             <div>
@@ -297,9 +278,18 @@ export function ListingWizard(p: WizardProps) {
             {Object.entries(errors).filter(([k]) => k !== "submit" && k !== "duplicate").map(([k, v]) => (
               <p key={k} className={errorText} role="alert">{L[`errors.${v}`] ?? v}</p>
             ))}
-            {errors.submit && (
+            {owner.signedIn ? (
+              <p className={help}>{L.signedInAs.replace("{email}", owner.email ?? "")}</p>
+            ) : (
+              <div>
+                <label className={label} htmlFor="w-email">{p.emailLabel}</label>
+                <input id="w-email" type="email" required autoComplete="email" className={`${field} mt-1`} value={email} onChange={(ev) => setEmail(ev.target.value)} />
+                <p className={help}>{L.emailHelp}</p>
+              </div>
+            )}
+            {submitError && (
               <p className={errorText} role="alert">
-                {L[`errors.${errors.submit}`] ?? p.common.error}{" "}
+                {submitError}{" "}
                 {errors.duplicate && <Link href={p.claimPrefix + errors.duplicate} className="underline">{L.thisIsMine}</Link>}
               </p>
             )}
@@ -309,17 +299,15 @@ export function ListingWizard(p: WizardProps) {
             </label>
             <input ref={hp} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
             <Turnstile onToken={setToken} />
-            <button type="button" className={btn.primary} disabled={busy || !agree || !token} onClick={submit}>{busy ? p.common.loading : L.submit}</button>
+            <button type="button" className={btn.primary} disabled={busy || !agree || !token || (!owner.signedIn && !email.includes("@"))} onClick={submit}>{busy ? p.common.loading : owner.signedIn ? L.submit : L.submitEmail}</button>
           </>
         )}
       </div>
 
-      {step > 1 && (
-        <div className="mt-8 flex justify-between border-t-2 border-line pt-6">
-          <button type="button" className={btn.ghost} onClick={() => setStep(step - 1)}>{p.common.back}</button>
-          {key !== "review" && <button type="button" className={btn.primary} onClick={next}>{p.common.next}</button>}
-        </div>
-      )}
+      <div className="mt-8 flex justify-between border-t-2 border-line pt-6">
+        {step > 0 ? <button type="button" className={btn.ghost} onClick={() => setStep(step - 1)}>{p.common.back}</button> : <span />}
+        {key !== "review" && <button type="button" className={btn.primary} onClick={next}>{p.common.next}</button>}
+      </div>
     </div>
   );
 }

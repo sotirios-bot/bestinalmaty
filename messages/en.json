@@ -7,7 +7,6 @@
   "nav": {
     "skipToContent": "Skip to content",
     "home": "Home",
-    "map": "Map",
     "neighbourhoods": "Neighbourhoods",
     "leaderboards": "Leaderboards",
     "videos": "Videos",
@@ -17,7 +16,6 @@
     "menu": "Menu",
     "close": "Close",
     "search": "Search",
-    "searchPlaceholder": "Search places and neighbourhoods",
     "categories": "Categories",
     "signIn": "Sign in",
     "signOut": "Sign out",
@@ -29,8 +27,6 @@
     "title": "The best of {city}, picked by the people who live here.",
     "lead": "Explore every microdistrict on a 3D map, vote for your favourite places and watch the street interviews that took us there.",
     "mapComingSoon": "Explore {city} on the map",
-    "searchLabel": "Search {city}",
-    "openMap": "Open the full map",
     "showAsList": "Show as list",
     "browseCategories": "Browse by category",
     "trendingTitle": "Trending this month",
@@ -62,9 +58,7 @@
     "legal": "Legal",
     "terms": "Terms of Use",
     "privacy": "Privacy & Cookie Policy",
-    "cookieSettings": "Cookie settings",
     "follow": "Follow Best in Kazakhstan",
-    "credits": "Map data © OpenStreetMap contributors.",
     "rights": "© {year} {entity}"
   },
   "social": {
@@ -82,7 +76,9 @@
   },
   "legal": {
     "draftBanner": "Draft for legal review. This text has not been approved yet and may change.",
-    "lastUpdated": "Last updated: {date}"
+    "lastUpdated": "Last updated: {date}",
+    "cookieSettingsLead": "Change which cookies you allow at any time.",
+    "cookieSettings": "Cookie settings"
   },
   "about": {
     "title": "About {brandName}",
@@ -266,13 +262,9 @@
     "metaDescription": "The top-voted places and neighbourhoods in {city}, all time and this month."
   },
   "search": {
-    "title": "Search",
-    "lead": "Find places and neighbourhoods in {city}.",
-    "placeholder": "Try a name or a neighbourhood",
+    "placeholder": "Try a place, or a category like cafés or hotels",
     "noResults": "Nothing found for “{q}”.",
-    "places": "Places",
-    "neighbourhoods": "Neighbourhoods",
-    "minLength": "Type at least 2 characters."
+    "places": "Places"
   },
   "map": {
     "title": "Map of {city}",
@@ -365,13 +357,14 @@
     "collaborateBody": "Want to be featured in a Best in Kazakhstan video, or sponsor one? Tell us about it.",
     "collaborateCta": "Get in touch",
     "rulesTitle": "What we list",
-    "rulesBody": "Hospitality, travel and tourism places only. We don't list alcohol-focused venues or massage and adult services, and we don't publish written reviews."
+    "rulesBody": "Hospitality, travel and tourism places only. We don't list alcohol-focused venues or massage and adult services, and we don't publish written reviews.",
+    "claimNone": "No matches. Add it as a new listing."
   },
   "auth": {
     "ownerTitle": "Sign in to manage your listing",
-    "ownerLead": "We'll email you a 6-digit code. No password needed.",
+    "ownerLead": "We'll email you a sign-in link. No password needed.",
     "email": "Email address",
-    "sendCode": "Email me a code",
+    "sendCode": "Email me a sign-in link",
     "codeSent": "We sent a code to {email}.",
     "code": "6-digit code",
     "verify": "Sign in",
@@ -389,28 +382,31 @@
       "bot_check_failed": "The security check failed.",
       "not_admin": "This account can't use the admin panel.",
       "totp_invalid": "That authenticator code isn't right.",
-      "disposable_email": "Please use a permanent email address."
-    }
+      "disposable_email": "Please use a permanent email address.",
+      "link_invalid": "This link has expired or was already used. Ask for a new one below."
+    },
+    "linkSent": "Check your email. We sent a sign-in link to {email}. It works once and expires in 30 minutes.",
+    "linkTitle": "Finish signing in",
+    "linkLead": "Click the button to confirm your email and sign in.",
+    "linkButton": "Confirm and sign in",
+    "linkSubmitted": "Thanks! {name} is in the review queue. We'll email you when it's live, usually within 2 working days.",
+    "linkDuplicate": "Your listing looks like one that already exists, so it wasn't added. You can claim it instead.",
+    "linkInvalidListing": "You're signed in, but your listing needs a fix before it can be submitted. Please add it again.",
+    "continue": "Go to your dashboard",
+    "continueClaim": "Claim it"
   },
   "wizard": {
     "title": "Add your business",
     "metaTitle": "Add a listing",
     "step": "Step {n} of {total}",
-    "saved": "Progress saved",
     "steps": {
-      "account": "Your email",
-      "check": "Already listed?",
       "basics": "The basics",
       "location": "Location",
       "contact": "Contact and hours",
       "plan": "Choose a plan",
-      "review": "Review and submit"
+      "review": "Review and confirm"
     },
-    "checkLead": "Let's make sure your place isn't on {brandName} already.",
-    "checkFound": "These look similar. If one is yours, claim it instead.",
-    "checkNone": "No matches. Let's add it.",
     "thisIsMine": "This is mine: claim it",
-    "notMine": "None of these, continue",
     "name": "Business name",
     "category": "Category",
     "shortDescription": "Short description",
@@ -446,7 +442,12 @@
       "agree_required": "Please confirm you're authorised.",
       "too_long": "That's too long."
     },
-    "dashboardCta": "Go to your dashboard"
+    "dashboardCta": "Go to your dashboard",
+    "submitEmail": "Email me a confirmation link",
+    "emailHelp": "We'll send a link to confirm it's you. Your listing goes for review when you click it. This email also signs you in to your dashboard.",
+    "signedInAs": "Signed in as {email}.",
+    "checkEmailTitle": "Check your email",
+    "checkEmail": "We sent a link to {email}. Click it to confirm your email and send your listing for review. It expires in 30 minutes."
   },
   "claim": {
     "title": "Claim {name}",

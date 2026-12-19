@@ -24,7 +24,8 @@ export default async function ListPage() {
           labels={bundle(t, "wizard")}
           categories={cats.map((c) => ({ key: c.key, label: t(`categories.${c.key}` as MessageKey) }))}
           days={WEEKDAY_KEYS.map((k) => t(`listing.weekdays.${k}` as MessageKey))}
-          signIn={signInLabels(t)}
+          emailLabel={t("auth.email")}
+          authErrors={signInLabels(t).errors}
           center={city.map.center}
           claimPrefix={href("/claim/")}
           dashboardHref={href("/dashboard")}

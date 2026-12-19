@@ -11,7 +11,7 @@ export type SitemapName = (typeof SITEMAPS)[number];
 
 interface Entry { path: string; lastmod?: Date | string | null; video?: { youtubeId: string; title: string; thumb: string; publishedAt: Date; durationS: number } }
 
-const STATIC = ["/", "/map", "/n", "/leaderboards", "/videos", "/for-business", "/collaborate", "/about", "/contact", "/privacy", "/terms"];
+const STATIC = ["/", "/n", "/leaderboards", "/videos", "/for-business", "/collaborate", "/about", "/contact", "/privacy", "/terms"];
 
 async function entries(city: CityConfig, name: SitemapName): Promise<Entry[]> {
   switch (name) {

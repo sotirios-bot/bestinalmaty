@@ -55,7 +55,7 @@ export const verificationCodes = pii.table(
     id: id(),
     /** Email address or E.164 phone the code was sent to. */
     target: citext("target").notNull(),
-    purpose: text("purpose").$type<"voter_signin" | "owner_signin" | "admin_signin" | "claim" | "listing_verify">().notNull(),
+    purpose: text("purpose").$type<"voter_signin" | "owner_signin" | "owner_link" | "admin_signin" | "claim" | "listing_verify">().notNull(),
     codeHash: text("code_hash").notNull(),
     attempts: integer("attempts").notNull().default(0),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),

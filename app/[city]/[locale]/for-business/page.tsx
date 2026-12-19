@@ -71,7 +71,7 @@ export default async function ForBusiness() {
           <h2 className="text-3xl">{t("business.claimSearch")}</h2>
           <p className="mt-1 text-navy-300">{t("business.claimSearchHelp")}</p>
           <div className="mt-5">
-            <ClaimSearch claimPrefix={href("/claim/")} placeholder={t("search.placeholder")} claimLabel={t("listing.claimCta")} claimedLabel={t("common.claimed")} noneLabel={t("wizard.checkNone")} addLabel={t("business.ctaNew")} addHref={href("/list")} />
+            <ClaimSearch claimPrefix={href("/claim/")} placeholder={t("search.placeholder")} claimLabel={t("listing.claimCta")} claimedLabel={t("common.claimed")} noneLabel={t("business.claimNone")} addLabel={t("business.ctaNew")} addHref={href("/list")} />
           </div>
         </section>
 

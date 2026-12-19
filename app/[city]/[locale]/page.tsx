@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, List, Search } from "lucide-react";
+import { ArrowRight, List } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { CategoryChips } from "@/components/listing/CategoryChips";
 import { ListingCard, ListingList } from "@/components/listing/ListingCard";
 import { NeighbourhoodCard } from "@/components/listing/NeighbourhoodCard";
 import { HeroMap } from "@/components/map/HeroMap";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { btn, container, field } from "@/components/ui/styles";
+import { SearchBox } from "@/components/forms/SearchBox";
+import { btn, container } from "@/components/ui/styles";
 import { VideoCardGrid } from "@/components/video/VideoCard";
 import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
@@ -14,6 +15,7 @@ import { categoriesFor } from "@/lib/data/city";
 import { mapListings, topListings, trendingListings } from "@/lib/data/listings";
 import { topNeighbourhoods } from "@/lib/data/neighbourhoods";
 import { latestVideos } from "@/lib/data/videos";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { website } from "@/lib/seo/jsonld";
 import { mapConfig } from "@/lib/ui/map-config";
 import { mapLabels, voteLabels } from "@/lib/ui/labels";
@@ -60,16 +62,15 @@ export default async function HomePage() {
             <p className="inline-block rounded-full border-2 border-navy bg-white px-4 py-1 text-sm font-bold uppercase tracking-widest">{t("home.eyebrow")}</p>
             <h1 className="mt-6 text-5xl sm:text-6xl lg:text-7xl">{t("home.title")}</h1>
             <p className="mt-6 max-w-xl text-lg font-medium sm:text-xl">{t("home.lead")}</p>
-            <form action={href("/search")} method="get" role="search" className="mt-8 flex max-w-xl gap-2">
-              <label htmlFor="home-q" className="sr-only">{t("home.searchLabel")}</label>
-              <input id="home-q" name="q" className={`${field} border-navy`} placeholder={t("nav.searchPlaceholder")} autoComplete="off" />
-              <button type="submit" className="inline-flex shrink-0 items-center rounded-full bg-navy px-5 font-bold text-white" aria-label={t("nav.search")}>
-                <Search className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </form>
+            <div className="mt-8">
+              <SearchBox
+                categories={cats.map((c) => ({ key: c.key, label: t(`categories.${c.key}` as MessageKey), href: href(`/c/${c.key}`) }))}
+                listingPrefix={href("/p/")}
+                labels={{ label: t("nav.search"), placeholder: t("search.placeholder"), submit: t("nav.search"), noResults: t("search.noResults", { q: "{q}" }), categories: t("nav.categories"), places: t("search.places") }}
+              />
+            </div>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Link href={href("/map")} className={btn.primary}>{t("home.openMap")}</Link>
-              <Link href={href("/leaderboards")} className={btn.ghost}>
+              <Link href={href("/leaderboards")} className={btn.primary}>
                 <List className="h-4 w-4" aria-hidden="true" /> {t("nav.leaderboards")}
               </Link>
             </div>

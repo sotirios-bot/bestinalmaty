@@ -32,6 +32,21 @@ export function signInCodeEmail(city: CityConfig, to: string, code: string, purp
   };
 }
 
+/** One-click sign-in link for business owners. With a listing name, it also confirms that listing's submission. */
+export function signInLinkEmail(city: CityConfig, to: string, url: string, listingName?: string | null): EmailMessage {
+  const what = listingName ? `confirm your email and send ${listingName} for review` : "sign in to your business dashboard";
+  return {
+    to,
+    subject: listingName ? `Confirm your email to list ${listingName}` : `Your ${city.brandName} sign-in link`,
+    tag: listingName ? "owner-link-submit" : "owner-link",
+    text: `Click this link to ${what}:\n\n${url}\n\nThe link works once and expires in 30 minutes. If you didn't ask for this, you can ignore this email.`,
+    html: wrap(
+      city,
+      `<p>Click the button to ${esc(what)}.</p><p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;background:#0B1F33;color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px">${listingName ? "Confirm my email" : "Sign in"}</a></p><p style="color:#5b6b7c">The link works once and expires in 30 minutes. If you didn't ask for it, ignore this email.</p>`,
+    ),
+  };
+}
+
 export function claimCodeEmail(city: CityConfig, to: string, code: string, listingName: string): EmailMessage {
   return {
     to,

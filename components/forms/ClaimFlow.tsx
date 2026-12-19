@@ -25,7 +25,7 @@ export function ClaimFlow({ slug, listingId, domain, phone, labels, signIn, dash
   const err = (k: string) => L[`errors.${k}`] ?? L[k] ?? L.genericError;
 
   if (signedIn === null) return <p>{L.loading}</p>;
-  if (!signedIn) return <CodeSignIn labels={signIn} onDone={() => setSignedIn(true)} />;
+  if (!signedIn) return <CodeSignIn labels={signIn} />;
   if (stage === "submitted") return <p className="rounded-xl bg-yellow p-4 font-semibold" role="status">{L.submitted}</p>;
   if (stage === "verified")
     return (

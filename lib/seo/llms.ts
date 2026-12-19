@@ -24,7 +24,6 @@ export async function llmsTxt(city: CityConfig, origin: string, full: boolean): 
     `${city.brandName} is a guide to hospitality, travel and tourism places in ${city.name}, Kazakhstan. Rankings come only from up/down votes by verified newsletter subscribers, scored with the Wilson lower bound (shown 0–100). There are no written reviews. Listings marked "Verified" are businesses on the paid plan whose owner was verified; this does not affect ranking.`,
     "",
     "## Key pages",
-    `- [Interactive 3D map](${origin}/map): every listed place and neighbourhood`,
     `- [Leaderboards](${origin}/leaderboards): all-time and this month's trending places and neighbourhoods`,
     `- [Neighbourhoods](${origin}/n): every microdistrict with its places`,
     `- [Videos](${origin}/videos): long-form videos from the Best in Kazakhstan YouTube channel`,

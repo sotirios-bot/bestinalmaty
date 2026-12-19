@@ -1,4 +1,5 @@
-import { TriangleAlert } from "lucide-react";
+import { Cookie, TriangleAlert } from "lucide-react";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import { getCity, getLocale, getT } from "@/lib/city/server";
 import { LEGAL_LAST_UPDATED, renderLegal, type LegalDoc } from "@/lib/legal/render";
 
@@ -16,6 +17,15 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
       )}
       <h1 className="text-4xl sm:text-5xl">{title}</h1>
       <p className="mt-3 text-navy-300">{t("legal.lastUpdated", { date: LEGAL_LAST_UPDATED })}</p>
+      {doc === "privacy" && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-navy bg-grey p-4">
+          <p className="flex items-center gap-3 font-semibold">
+            <Cookie className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {t("legal.cookieSettingsLead")}
+          </p>
+          <CookieSettingsButton label={t("legal.cookieSettings")} className="rounded-full bg-navy px-5 py-2 font-bold text-white hover:bg-navy-700" />
+        </div>
+      )}
       <div
         className="prose-bia mt-8 [&_table]:my-6 [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_td]:border [&_td]:border-line [&_td]:p-2 [&_td]:align-top [&_th]:border [&_th]:border-line [&_th]:bg-grey [&_th]:p-2"
         dangerouslySetInnerHTML={{ __html: html }}

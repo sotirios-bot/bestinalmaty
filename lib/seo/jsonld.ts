@@ -32,11 +32,6 @@ export function website(city: CityConfig, description: string): Json {
     description,
     inLanguage: city.defaultLocale,
     publisher: { "@type": "Organization", name: city.legalEntity.name, address: city.legalEntity.address },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: { "@type": "EntryPoint", urlTemplate: `${siteOrigin(city)}/search?q={search_term_string}` },
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 

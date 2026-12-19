@@ -2,8 +2,15 @@
 
 ## Preview
 
-- **In the browser, nothing to install:** [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/sotirios-bot/bestinalmaty?ref=main). Wait about 3 minutes; the site opens in a new tab with demo content.
-- **On Windows** (Docker Desktop, Node and pnpm installed): run `.\preview.ps1` in the repo folder.
+No database needed. In PowerShell, in the repo folder:
+
+```powershell
+git pull
+pnpm install
+pnpm dev
+```
+
+Then open http://localhost:3000. Pages show without data until a database is connected (`DATABASE_URL`).
 
 Sign-in codes (voting, business, admin) are printed in the terminal. Admin email: `admin@example.com`.
 

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand/BrandMark";
-import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
 import type { MessageKey } from "@/lib/i18n/messages";
 
+/** Launch year: the footer never shows an earlier one. */
+const COPYRIGHT_FROM = 2027;
 const SOCIAL_ORDER = ["youtube", "tiktok", "beehiiv", "instagram"] as const;
 
 export async function SiteFooter({ year }: { year: number }) {
@@ -46,7 +47,6 @@ export async function SiteFooter({ year }: { year: number }) {
           <ul className="mt-4 space-y-2">
             <li><Link prefetch={false} className="hover:underline" href={href("/terms")}>{t("footer.terms")}</Link></li>
             <li><Link prefetch={false} className="hover:underline" href={href("/privacy")}>{t("footer.privacy")}</Link></li>
-            <li><CookieSettingsButton label={t("footer.cookieSettings")} /></li>
             <li><Link prefetch={false} className="hover:underline" href={href("/about")}>{t("nav.about")}</Link></li>
             <li><Link prefetch={false} className="hover:underline" href={href("/contact")}>{t("nav.contact")}</Link></li>
           </ul>
@@ -66,13 +66,8 @@ export async function SiteFooter({ year }: { year: number }) {
         )}
       </div>
       <div className="border-t border-white/15">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm text-white/70 sm:flex-row sm:justify-between sm:px-6">
-          <p>{t("footer.rights", { year, entity: city.legalEntity.name })}</p>
-          <p>
-            <a className="underline" href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">
-              {t("footer.credits")}
-            </a>
-          </p>
+        <div className="mx-auto max-w-7xl px-4 py-5 text-sm text-white/70 sm:px-6">
+          <p>{t("footer.rights", { year: Math.max(year, COPYRIGHT_FROM), entity: city.legalEntity.name })}</p>
         </div>
       </div>
     </footer>

@@ -3,7 +3,7 @@ import { isIndexable, originFor, textResponse } from "@/lib/seo/site";
 
 /** AI and search crawlers are welcome on public pages; private areas are off-limits. Previews block everything. */
 const AI_CRAWLERS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot", "Bingbot", "YandexBot"];
-const DISALLOW = ["/admin", "/dashboard", "/list", "/claim", "/signin", "/search", "/api/"];
+const DISALLOW = ["/admin", "/dashboard", "/list", "/claim", "/signin", "/api/"];
 
 export async function GET() {
   const city = await requestCity();
