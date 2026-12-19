@@ -51,3 +51,34 @@ export function mapLabels(t: Translator) {
     open: t("map.open"),
   };
 }
+
+export function signInLabels(t: Translator) {
+  const errors: Record<string, string> = {};
+  for (const k of Object.keys(en.auth.errors)) errors[k] = t(`auth.errors.${k}` as MessageKey);
+  return {
+    email: t("auth.email"),
+    sendCode: t("auth.sendCode"),
+    codeSent: t("auth.codeSent", { email: "{email}" }),
+    code: t("auth.code"),
+    verify: t("auth.verify"),
+    loading: t("common.loading"),
+    errors,
+    genericError: t("common.error"),
+  };
+}
+
+/** Every string leaf under a message prefix, flattened with dots (for client components). */
+export function bundle(t: Translator, prefix: string): Record<string, string> {
+  let node: unknown = en;
+  for (const p of prefix.split(".")) node = (node as Record<string, unknown>)[p];
+  const out: Record<string, string> = {};
+  const walk = (obj: Record<string, unknown>, path: string) => {
+    for (const [k, v] of Object.entries(obj)) {
+      const key = path ? `${path}.${k}` : k;
+      if (typeof v === "string") out[key] = t(`${prefix}.${key}` as MessageKey);
+      else walk(v as Record<string, unknown>, key);
+    }
+  };
+  walk(node as Record<string, unknown>, "");
+  return out;
+}

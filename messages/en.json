@@ -445,7 +445,8 @@
       "duplicate": "This looks like a listing that already exists. Claim it instead.",
       "agree_required": "Please confirm you're authorised.",
       "too_long": "That's too long."
-    }
+    },
+    "dashboardCta": "Go to your dashboard"
   },
   "claim": {
     "title": "Claim {name}",

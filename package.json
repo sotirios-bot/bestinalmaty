@@ -18,6 +18,7 @@
     "lhci": "lhci collect && lhci upload && lhci assert"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.0",
     "disposable-email-domains": "^1.0.62",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.94.0",

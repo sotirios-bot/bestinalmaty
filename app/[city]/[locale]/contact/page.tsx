@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Mail, MapPin } from "lucide-react";
+import { MessageForm } from "@/components/forms/MessageForm";
+import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
+import { messageFormLabels } from "@/lib/ui/form-labels";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -8,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [city, t] = await Promise.all([getCity(), getT()]);
+  const [city, t, href] = await Promise.all([getCity(), getT(), getHref()]);
   return (
     <article className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
       <h1 className="text-5xl sm:text-6xl">{t("contact.title")}</h1>
@@ -35,6 +38,12 @@ export default async function ContactPage() {
           </dd>
         </div>
       </dl>
+      <section className="mt-10 rounded-[var(--radius-card)] border-2 border-navy p-6 sm:p-8" aria-labelledby="contact-form">
+        <h2 id="contact-form" className="text-2xl">{t("forms.contactTitle")}</h2>
+        <div className="mt-5">
+          <MessageForm kind="contact" labels={messageFormLabels(t)} privacyHref={href("/privacy")} />
+        </div>
+      </section>
     </article>
   );
 }
