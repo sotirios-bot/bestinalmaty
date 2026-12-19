@@ -50,6 +50,7 @@ export async function SiteFooter({ year }: { year: number }) {
             <li><Link prefetch={false} className="hover:underline" href={href("/privacy")}>{t("footer.privacy")}</Link></li>
             <li><Link prefetch={false} className="hover:underline" href={href("/about")}>{t("nav.about")}</Link></li>
             <li><Link prefetch={false} className="hover:underline" href={href("/contact")}>{t("nav.contact")}</Link></li>
+            <li><Link prefetch={false} className="hover:underline" href={href("/sitemap")}>{t("footer.sitemap")}</Link></li>
           </ul>
         </nav>
 

@@ -62,7 +62,8 @@
     "terms": "Terms of Use",
     "privacy": "Privacy & Cookie Policy",
     "follow": "Follow Best in Kazakhstan",
-    "rights": "© {year} {entity}"
+    "rights": "© {year} {entity}",
+    "sitemap": "Sitemap"
   },
   "social": {
     "youtube": "YouTube",
@@ -526,5 +527,8 @@
     "transitPlan": "Plan a trip in Google Maps",
     "transitNoKey": "Metro and bus lines appear here once the Google Maps key is set.",
     "plugAlt": "Type C / F plug: two round pins"
+  },
+  "sitemap": {
+    "pages": "Pages"
   }
 }
