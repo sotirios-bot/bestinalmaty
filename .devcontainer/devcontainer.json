@@ -1,0 +1,16 @@
+{
+  "name": "Best in Almaty (preview)",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Website", "onAutoForward": "openBrowser" }
+  },
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postAttachCommand": "pnpm dev",
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

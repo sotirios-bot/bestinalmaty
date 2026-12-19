@@ -1,5 +1,12 @@
 # Best in Almaty
 
+## Preview
+
+- **In the browser, nothing to install:** [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/sotirios-bot/bestinalmaty?ref=main). Wait about 3 minutes; the site opens in a new tab with demo content.
+- **On Windows** (Docker Desktop, Node and pnpm installed): run `.\preview.ps1` in the repo folder.
+
+Sign-in codes (voting, business, admin) are printed in the terminal. Admin email: `admin@example.com`.
+
 An interactive guide to Almaty's hospitality, travel and tourism places: a 3D map, community votes, the Best in Kazakhstan videos, and business listings built to be found by AI assistants.
 One codebase serves every city: each city is a config file plus a domain.
 
