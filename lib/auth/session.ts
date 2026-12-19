@@ -8,6 +8,8 @@ import { randomToken, sha256 } from "@/lib/security/crypto";
 import type { Person } from "./people";
 
 export const SESSION_COOKIE = "bia_session";
+/** Non-secret hint readable by scripts, so static pages only ask "who am I?" when someone is signed in. */
+export const SIGNED_IN_HINT_COOKIE = "bia_si";
 const SESSION_DAYS = 180;
 const ADMIN_SESSION_HOURS = 12;
 
@@ -30,6 +32,7 @@ export async function createSession(personId: string, opts: { userAgent?: string
     path: "/",
     expires: expiresAt,
   });
+  (await cookies()).set(SIGNED_IN_HINT_COOKIE, "1", { sameSite: "lax", path: "/", expires: expiresAt, secure: process.env.NODE_ENV === "production" });
 }
 
 /** The signed-in person for this request, or null. Cached per request. */
@@ -59,6 +62,7 @@ export async function destroySession() {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (token) await getPiiDb().delete(sessions).where(eq(sessions.tokenHash, sha256(token)));
   jar.delete(SESSION_COOKIE);
+  jar.delete(SIGNED_IN_HINT_COOKIE);
 }
 
 export async function pruneSessions() {

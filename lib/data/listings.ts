@@ -165,6 +165,12 @@ export async function nearbyListings(citySlug: string, locale: string, listingId
 }
 
 export interface ListingDetail extends ListingCard {
+  shortDescription: string | null;
+  schemaType: string;
+  categoryId: string;
+  neighbourhoodId: string | null;
+  lastVerifiedAt: Date | null;
+  source: string;
   phone: string | null;
   website: string | null;
   status: string;
@@ -189,6 +195,8 @@ export async function listingBySlug(citySlug: string, locale: string, slug: stri
   cacheTag(tags.listings(citySlug), tags.votes(citySlug), tags.videos(citySlug));
   const base = await one<ListingDetail>(sql`
     SELECT ${cardSelect(locale)}, l.phone, l.website, l.status, l.updated_at AS "updatedAt",
+      nullif(${loc(sql`l.short_description`, locale)}, '') AS "shortDescription", c.schema_type AS "schemaType",
+      l.category_id AS "categoryId", l.neighbourhood_id AS "neighbourhoodId", l.last_verified_at AS "lastVerifiedAt", l.source,
       ${loc(sql`d.name`, locale)} AS "districtName",
       (l.tier = 'paid' AND l.claimed AND l.paid_until > now()) AS "paidActive",
       p.long_description AS "longDescription", p.socials, p.whatsapp, p.amenities, p.ai_profile AS "aiProfile"
@@ -283,4 +291,36 @@ export async function search(citySlug: string, locale: string, q: string): Promi
       LIMIT 6`),
   ]);
   return { listings: listingsRes, neighbourhoods: neighbourhoodsRes };
+}
+
+/** Category × neighbourhood pairs with at least `min` public listings (programmatic pages). */
+export async function categoryNeighbourhoodPairs(citySlug: string, locale: string, min = 3): Promise<{ categoryKey: string; neighbourhoodSlug: string; neighbourhoodName: string; count: number }[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(tags.listings(citySlug), tags.neighbourhoods(citySlug));
+  return rows(sql`
+    SELECT c.key AS "categoryKey", n.slug AS "neighbourhoodSlug", ${loc(sql`n.name`, locale)} AS "neighbourhoodName", count(*)::int AS count
+    FROM listings l JOIN cities ci ON ci.id = l.city_id AND ci.slug = ${citySlug}
+    JOIN categories c ON c.id = l.category_id
+    JOIN city_categories cc ON cc.city_id = ci.id AND cc.category_id = c.id AND cc.enabled
+    JOIN neighbourhoods n ON n.id = l.neighbourhood_id
+    WHERE ${PUBLIC}
+    GROUP BY c.key, n.slug, n.name
+    HAVING count(*) >= ${min}
+    ORDER BY c.key, count(*) DESC`);
+}
+
+/** Admin-written intro for a category, a neighbourhood, or the pair. */
+export async function pageIntro(citySlug: string, locale: string, categoryKey: string | null, neighbourhoodSlug: string | null): Promise<string | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(tags.listings(citySlug), tags.neighbourhoods(citySlug));
+  const row = await one<{ intro: string | null }>(sql`
+    SELECT nullif(${loc(sql`pi.intro`, locale)}, '') AS intro FROM page_intros pi
+    JOIN cities ci ON ci.id = pi.city_id AND ci.slug = ${citySlug}
+    LEFT JOIN categories c ON c.id = pi.category_id
+    LEFT JOIN neighbourhoods n ON n.id = pi.neighbourhood_id
+    WHERE ${categoryKey ? sql`c.key = ${categoryKey}` : sql`pi.category_id IS NULL`}
+      AND ${neighbourhoodSlug ? sql`n.slug = ${neighbourhoodSlug}` : sql`pi.neighbourhood_id IS NULL`}`);
+  return row?.intro ?? null;
 }

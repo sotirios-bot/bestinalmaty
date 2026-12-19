@@ -1,0 +1,1 @@
+ALTER TABLE "listings" ADD COLUMN "short_description" jsonb DEFAULT '{}'::jsonb NOT NULL;

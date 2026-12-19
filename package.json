@@ -21,6 +21,7 @@
     "disposable-email-domains": "^1.0.62",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.94.0",
+    "maplibre-gl": "^6.23.0",
     "marked": "^18.4.2",
     "next": "16.5.3",
     "postgres": "^4.3.0",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@lhci/cli": "^0.18.0",
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",

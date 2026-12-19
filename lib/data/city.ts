@@ -34,3 +34,13 @@ export async function enabledCategories(citySlug: string): Promise<CategoryRow[]
     JOIN cities ci ON ci.id = cc.city_id AND ci.slug = ${citySlug}
     ORDER BY c.sort`);
 }
+
+/**
+ * Enabled categories from the database (runtime truth). Before the database is
+ * set up, the city config's list is shown with zero counts.
+ */
+export async function categoriesFor(city: { slug: string; categories: readonly string[] }): Promise<{ key: string; count: number }[]> {
+  const rowsFromDb = await enabledCategories(city.slug);
+  if (rowsFromDb.length) return rowsFromDb.map((r) => ({ key: r.key, count: r.count }));
+  return process.env.DATABASE_URL ? [] : city.categories.map((key) => ({ key, count: 0 }));
+}

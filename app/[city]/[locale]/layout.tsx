@@ -4,6 +4,8 @@ import { cacheLife } from "next/cache";
 import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { VoterProvider } from "@/components/vote/VoterProvider";
+import { subscribeLabels } from "@/lib/ui/labels";
 import { CITIES } from "@/config/cities";
 import { gtmBootstrapScript } from "@/lib/analytics/gtm-snippet";
 import { getHref } from "@/lib/city/links";
@@ -62,11 +64,13 @@ export default async function RootLayout({ children }: LayoutProps<"/[city]/[loc
         <script dangerouslySetInnerHTML={{ __html: gtmBootstrapScript(city.gtmId) }} />
       </head>
       <body className="flex min-h-dvh flex-col font-sans">
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter year={year} />
+        <VoterProvider labels={subscribeLabels(t)} privacyHref={href("/privacy")}>
+          <SiteHeader />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter year={year} />
+        </VoterProvider>
         <ConsentBanner
           cookiesHref={href("/privacy#cookies")}
           labels={{

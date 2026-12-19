@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
@@ -22,6 +22,12 @@ export async function SiteHeader() {
           <BrandMark className="h-10 w-8 transition-transform duration-300 ease-[var(--ease-bounce)] group-hover:-translate-y-1" pinFill="var(--color-white)" />
           <span className="text-xl font-extrabold tracking-tight">{city.brandName}</span>
         </Link>
+
+        <div className="ml-auto flex items-center md:order-last">
+          <Link href={href("/search")} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-navy/10" aria-label={t("nav.search")} prefetch={false}>
+            <Search className="h-5 w-5" aria-hidden="true" />
+          </Link>
+        </div>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           {items.map((item) => (

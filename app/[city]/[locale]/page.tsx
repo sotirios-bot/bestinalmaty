@@ -1,17 +1,24 @@
-import { Clapperboard, Map as MapIcon, Store, ThumbsUp } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, List, Search } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
-import { getT } from "@/lib/city/server";
-import type { MessageKey } from "@/lib/i18n/messages";
+import { CategoryChips } from "@/components/listing/CategoryChips";
+import { ListingCard, ListingList } from "@/components/listing/ListingCard";
+import { NeighbourhoodCard } from "@/components/listing/NeighbourhoodCard";
+import { HeroMap } from "@/components/map/HeroMap";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { btn, container, field } from "@/components/ui/styles";
+import { VideoCardGrid } from "@/components/video/VideoCard";
+import { getHref } from "@/lib/city/links";
+import { getCity, getLocale, getT } from "@/lib/city/server";
+import { categoriesFor } from "@/lib/data/city";
+import { mapListings, topListings, trendingListings } from "@/lib/data/listings";
+import { topNeighbourhoods } from "@/lib/data/neighbourhoods";
+import { latestVideos } from "@/lib/data/videos";
+import { website } from "@/lib/seo/jsonld";
+import { mapConfig } from "@/lib/ui/map-config";
+import { mapLabels, voteLabels } from "@/lib/ui/labels";
 
-const PILLARS: { key: "explore" | "vote" | "watch" | "listed"; icon: LucideIcon }[] = [
-  { key: "explore", icon: MapIcon },
-  { key: "vote", icon: ThumbsUp },
-  { key: "watch", icon: Clapperboard },
-  { key: "listed", icon: Store },
-];
-
-/** Decorative pins on the hero panel: positions are purely visual, not places. */
+/** Decorative pins on the poster: positions are purely visual, not places. */
 const DECOR_PINS = [
   { left: "18%", top: "58%", delay: "200ms", size: "h-12 w-10" },
   { left: "46%", top: "44%", delay: "450ms", size: "h-16 w-12" },
@@ -19,61 +26,137 @@ const DECOR_PINS = [
   { left: "32%", top: "72%", delay: "950ms", size: "h-9 w-7" },
 ];
 
+function SectionHead({ title, href, more }: { title: string; href?: string; more?: string }) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <h2 className="text-3xl sm:text-4xl">{title}</h2>
+      {href && more && (
+        <Link href={href} className="inline-flex shrink-0 items-center gap-1 font-bold underline">
+          {more} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export default async function HomePage() {
-  const t = await getT();
+  const [city, locale, t, href] = await Promise.all([getCity(), getLocale(), getT(), getHref()]);
+  const [cats, pins, trending, top, neighbourhoods, videos] = await Promise.all([
+    categoriesFor(city),
+    mapListings(city.slug, locale),
+    trendingListings(city.slug, locale, { limit: 6, minVotes: 5 }),
+    topListings(city.slug, locale, { limit: 6 }),
+    topNeighbourhoods(city.slug, locale, 6),
+    latestVideos(city.slug, { limit: 3 }),
+  ]);
+  const vl = voteLabels(t);
 
   return (
     <>
+      <JsonLd data={website(city, t("meta.description"))} />
       <section className="relative overflow-hidden border-b-2 border-navy bg-yellow">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-20">
+        <div className={`${container} grid items-center gap-10 pb-14 pt-10 lg:grid-cols-[1fr_1.15fr] lg:pb-20 lg:pt-16`}>
           <div>
-            <p className="inline-block rounded-full border-2 border-navy bg-white px-4 py-1 text-sm font-bold uppercase tracking-widest">
-              {t("home.eyebrow")}
-            </p>
+            <p className="inline-block rounded-full border-2 border-navy bg-white px-4 py-1 text-sm font-bold uppercase tracking-widest">{t("home.eyebrow")}</p>
             <h1 className="mt-6 text-5xl sm:text-6xl lg:text-7xl">{t("home.title")}</h1>
             <p className="mt-6 max-w-xl text-lg font-medium sm:text-xl">{t("home.lead")}</p>
+            <form action={href("/search")} method="get" role="search" className="mt-8 flex max-w-xl gap-2">
+              <label htmlFor="home-q" className="sr-only">{t("home.searchLabel")}</label>
+              <input id="home-q" name="q" className={`${field} border-navy`} placeholder={t("nav.searchPlaceholder")} autoComplete="off" />
+              <button type="submit" className="inline-flex shrink-0 items-center rounded-full bg-navy px-5 font-bold text-white" aria-label={t("nav.search")}>
+                <Search className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </form>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href={href("/map")} className={btn.primary}>{t("home.openMap")}</Link>
+              <Link href={href("/leaderboards")} className={btn.ghost}>
+                <List className="h-4 w-4" aria-hidden="true" /> {t("nav.leaderboards")}
+              </Link>
+            </div>
           </div>
 
-          {/* Placeholder for the 3D map hero (M2). */}
           <figure className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] border-2 border-navy bg-navy shadow-[var(--shadow-pop)]">
-            <svg viewBox="0 0 400 300" className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
-              <path d="M0 170 L60 90 L95 130 L150 50 L205 120 L245 80 L300 140 L345 95 L400 150 V300 H0Z" fill="var(--color-navy-700)" />
-              <path d="M150 50 L170 78 L158 74 L150 86 L141 72 L132 76Z M245 80 L258 98 L248 96 L240 104 L236 92Z" fill="var(--color-white)" opacity="0.9" />
-              <path d="M0 210 Q100 180 200 205 T400 195 V300 H0Z" fill="var(--color-yellow)" opacity="0.18" />
-              <g stroke="var(--color-yellow)" strokeOpacity="0.35" strokeWidth="1.5" fill="none">
-                <path d="M20 250 H380 M60 225 V295 M140 215 V295 M220 210 V295 M300 215 V295 M40 275 H360" />
-              </g>
-            </svg>
-            {DECOR_PINS.map((p, i) => (
-              <span key={i} className="absolute -translate-x-1/2 -translate-y-full" style={{ left: p.left, top: p.top }} aria-hidden="true">
-                <BrandMark className={`${p.size} animate-pin-drop`} style={{ animationDelay: p.delay }} pinFill="var(--color-yellow)" />
-              </span>
-            ))}
-            <figcaption className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/95 px-4 py-3 text-sm font-semibold sm:text-base">
-              {t("home.mapComingSoon")}
-            </figcaption>
+            <HeroMap config={mapConfig(city)} pins={pins} labels={mapLabels(t)} listingPrefix={href("/p/")} neighbourhoodPrefix={href("/n/")}>
+              {/* Poster: server-rendered, so it is the LCP element while the WebGL map loads. */}
+              <svg viewBox="0 0 400 300" className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+                <path d="M0 170 L60 90 L95 130 L150 50 L205 120 L245 80 L300 140 L345 95 L400 150 V300 H0Z" fill="var(--color-navy-700)" />
+                <path d="M150 50 L170 78 L158 74 L150 86 L141 72 L132 76Z M245 80 L258 98 L248 96 L240 104 L236 92Z" fill="var(--color-white)" opacity="0.9" />
+                <path d="M0 210 Q100 180 200 205 T400 195 V300 H0Z" fill="var(--color-yellow)" opacity="0.18" />
+                <g stroke="var(--color-yellow)" strokeOpacity="0.35" strokeWidth="1.5" fill="none">
+                  <path d="M20 250 H380 M60 225 V295 M140 215 V295 M220 210 V295 M300 215 V295 M40 275 H360" />
+                </g>
+              </svg>
+              {DECOR_PINS.map((p, i) => (
+                <span key={i} className="absolute -translate-x-1/2 -translate-y-full" style={{ left: p.left, top: p.top }} aria-hidden="true">
+                  <BrandMark className={`${p.size} animate-pin-drop`} style={{ animationDelay: p.delay }} pinFill="var(--color-yellow)" />
+                </span>
+              ))}
+            </HeroMap>
+            <figcaption className="sr-only">{t("home.mapComingSoon")}</figcaption>
           </figure>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6" aria-labelledby="pillars-title">
-        <h2 id="pillars-title" className="text-4xl sm:text-5xl">{t("home.pillarsTitle")}</h2>
-        <ol className="mt-10 divide-y-2 divide-navy border-y-2 border-navy">
-          {PILLARS.map(({ key, icon: Icon }, i) => (
-            <li key={key} className="group grid grid-cols-[auto_1fr] items-center gap-5 py-7 sm:grid-cols-[5rem_auto_1fr] sm:gap-8">
-              <span className="hidden text-5xl font-extrabold tabular-nums text-navy/20 sm:block" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-navy bg-yellow transition-transform duration-300 ease-[var(--ease-bounce)] group-hover:-rotate-6 group-hover:scale-110">
-                <Icon className="h-8 w-8" strokeWidth={2.25} aria-hidden="true" />
-              </span>
-              <div className="col-span-2 sm:col-span-1">
-                <h3 className="text-3xl">{t(`home.pillars.${key}.title` as MessageKey)}</h3>
-                <p className="mt-1 text-lg text-navy-300">{t(`home.pillars.${key}.body` as MessageKey)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <section className={`${container} py-14`} aria-labelledby="cats">
+        <h2 id="cats" className="text-3xl sm:text-4xl">{t("home.browseCategories")}</h2>
+        <div className="mt-6">
+          <CategoryChips categories={cats} t={t} href={href} />
+        </div>
+      </section>
+
+      <section className={`${container} grid gap-12 pb-16 lg:grid-cols-2`}>
+        <div>
+          <SectionHead title={t("home.trendingTitle")} href={href("/leaderboards")} more={t("home.seeAll")} />
+          <div className="mt-6">
+            {trending.length ? (
+              <ListingList>{trending.map((l, i) => <ListingCard key={l.id} card={l} rank={i + 1} t={t} href={href} voteLabels={vl} scoreField="monthScore" />)}</ListingList>
+            ) : (
+              <p className="rounded-[var(--radius-card)] border-2 border-dashed border-navy p-6 text-navy-300">{t("home.trendingEmpty")}</p>
+            )}
+          </div>
+        </div>
+        <div>
+          <SectionHead title={t("home.topTitle")} href={href("/leaderboards")} more={t("home.seeAll")} />
+          <div className="mt-6">
+            {top.length ? (
+              <ListingList>{top.map((l, i) => <ListingCard key={l.id} card={l} rank={i + 1} t={t} href={href} voteLabels={vl} />)}</ListingList>
+            ) : (
+              <p className="rounded-[var(--radius-card)] border-2 border-dashed border-navy p-6 text-navy-300">{t("leaderboards.empty")}</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y-2 border-navy bg-grey py-16">
+        <div className={container}>
+          <SectionHead title={t("home.neighbourhoodsTitle")} href={href("/n")} more={t("home.seeAll")} />
+          {neighbourhoods.length ? (
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {neighbourhoods.map((n, i) => <NeighbourhoodCard key={n.id} n={n} rank={i + 1} t={t} href={href} voteLabels={vl} />)}
+            </ul>
+          ) : (
+            <p className="mt-6 text-navy-300">{t("home.neighbourhoodsEmpty")}</p>
+          )}
+        </div>
+      </section>
+
+      {videos.length > 0 && (
+        <section className={`${container} py-16`}>
+          <SectionHead title={t("home.videosTitle")} href={href("/videos")} more={t("home.seeAll")} />
+          <div className="mt-6">
+            <VideoCardGrid videos={videos} href={href} t={t} locale={locale} />
+          </div>
+        </section>
+      )}
+
+      <section className="bg-navy py-16 text-white on-navy">
+        <div className={`${container} flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between`}>
+          <div>
+            <h2 className="text-3xl text-yellow sm:text-4xl">{t("home.businessTitle")}</h2>
+            <p className="mt-3 max-w-2xl text-lg">{t("home.businessBody")}</p>
+          </div>
+          <Link href={href("/for-business")} className={btn.yellow}>{t("home.businessCta")}</Link>
+        </div>
       </section>
     </>
   );

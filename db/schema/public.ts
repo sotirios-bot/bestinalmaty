@@ -152,6 +152,8 @@ export const listings = pgTable(
     neighbourhoodFlag: text("neighbourhood_flag").$type<"nearest" | "none" | "manual">(),
     name: text("name").notNull(),
     address: text("address").notNull(),
+    /** Free-plan short description (≤ 300 chars). Seeded listings have none: we never invent copy. */
+    shortDescription: jsonb("short_description").$type<LocalisedText>().notNull().default({}),
     location: geometry("location", "Point").notNull(),
     /** E.164 */
     phone: text("phone"),

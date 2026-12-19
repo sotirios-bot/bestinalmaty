@@ -124,3 +124,26 @@ export async function districtsWithNeighbourhoods(citySlug: string, locale: stri
   }
   return [...groups.values()];
 }
+
+export async function neighbourhoodSlugs(citySlug: string): Promise<{ slug: string; updatedAt: Date }[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(tags.neighbourhoods(citySlug));
+  return rows(sql`SELECT n.slug, n.updated_at AS "updatedAt" FROM neighbourhoods n JOIN cities ci ON ci.id = n.city_id AND ci.slug = ${citySlug} ORDER BY n.slug`);
+}
+
+export async function neighbourhoodCardsBySlugs(citySlug: string, locale: string, slugs: string[]): Promise<NeighbourhoodCard[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(tags.neighbourhoods(citySlug), tags.votes(citySlug));
+  if (!slugs.length) return [];
+  return rows<NeighbourhoodCard>(sql`${cardSelect(citySlug, locale)} WHERE n.slug IN (${sql.join(slugs.map((s) => sql`${s}`), sql`, `)})`);
+}
+
+export async function trendingNeighbourhoods(citySlug: string, locale: string, limit = 10, minVotes = 3): Promise<NeighbourhoodCard[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(tags.neighbourhoods(citySlug), tags.votes(citySlug));
+  return rows<NeighbourhoodCard>(sql`${cardSelect(citySlug, locale)} WHERE coalesce(m.up, 0) + coalesce(m.down, 0) >= ${minVotes}
+    ORDER BY m.score DESC NULLS LAST, coalesce(m.up, 0) DESC LIMIT ${limit}`);
+}

@@ -133,3 +133,20 @@
     font-weight: 700;
   }
 }
+
+/* Map popups */
+.bia-popup {
+  font-family: var(--font-sans);
+  color: var(--color-navy);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.bia-popup a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.maplibregl-popup-content {
+  border: 2px solid var(--color-navy);
+  border-radius: 0.9rem;
+  box-shadow: 0 3px 0 0 var(--color-navy);
+}
