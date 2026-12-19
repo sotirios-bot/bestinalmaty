@@ -1,6 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import "./worker";
 import { Map as MapLibre, NavigationControl, Popup, type GeoJSONSource, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics/events";
@@ -267,7 +268,8 @@ export default function CityMapInner(props: CityMapProps) {
 
   return (
     <div className={`relative h-full w-full ${props.className ?? ""}`}>
-      <div ref={container} className="absolute inset-0" />
+      {/* Inline style: maplibre-gl.css sets .maplibregl-map { position: relative } and would beat a utility class. */}
+      <div ref={container} style={{ position: "absolute", inset: 0 }} />
       {!ready && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold text-navy-300">{labels.loading}</div>
       )}

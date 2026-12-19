@@ -51,15 +51,15 @@ export async function runPlanJobs(city: CityConfig, now = new Date()) {
   for (const l of paid) {
     const until = new Date(l.paidUntil);
     if (until.getTime() <= now.getTime()) {
-      await db.execute(sql`UPDATE listings SET tier = 'free', paid_hidden_at = ${now} WHERE id = ${l.id}`);
-      const sent = (await db.execute(sql`INSERT INTO plan_reminders (listing_id, kind, period_end) VALUES (${l.id}, 'expired', ${until}) ON CONFLICT DO NOTHING RETURNING 1`)) as unknown as unknown[];
+      await db.execute(sql`UPDATE listings SET tier = 'free', paid_hidden_at = ${now.toISOString()} WHERE id = ${l.id}`);
+      const sent = (await db.execute(sql`INSERT INTO plan_reminders (listing_id, kind, period_end) VALUES (${l.id}, 'expired', ${until.toISOString()}) ON CONFLICT DO NOTHING RETURNING 1`)) as unknown as unknown[];
       if (sent.length) for (const to of await ownerEmails(l.id)) await getEmailProvider().send(planReminderEmail(city, to, l.name, "expired", false, dashboard));
       out.expired++;
       continue;
     }
     const kind = reminderDue(until, now);
     if (!kind) continue;
-    const sent = (await db.execute(sql`INSERT INTO plan_reminders (listing_id, kind, period_end) VALUES (${l.id}, ${kind}, ${until}) ON CONFLICT DO NOTHING RETURNING 1`)) as unknown as unknown[];
+    const sent = (await db.execute(sql`INSERT INTO plan_reminders (listing_id, kind, period_end) VALUES (${l.id}, ${kind}, ${until.toISOString()}) ON CONFLICT DO NOTHING RETURNING 1`)) as unknown as unknown[];
     if (!sent.length) continue;
     for (const to of await ownerEmails(l.id)) await getEmailProvider().send(planReminderEmail(city, to, l.name, kind, l.renews, dashboard));
     out.reminders++;
@@ -69,7 +69,7 @@ export async function runPlanJobs(city: CityConfig, now = new Date()) {
   const cutoff = new Date(now.getTime() - PURGE_AFTER_DAYS * DAY);
   const stale = (await db.execute(sql`
     SELECT l.id FROM listings l JOIN cities c ON c.id = l.city_id AND c.slug = ${city.slug}
-    WHERE l.tier = 'free' AND l.paid_hidden_at IS NOT NULL AND l.paid_hidden_at < ${cutoff}`)) as unknown as { id: string }[];
+    WHERE l.tier = 'free' AND l.paid_hidden_at IS NOT NULL AND l.paid_hidden_at < ${cutoff.toISOString()}`)) as unknown as { id: string }[];
   for (const { id } of stale) {
     const photos = (await db.execute(sql`SELECT url FROM listing_photos WHERE listing_id = ${id}`)) as unknown as { url: string }[];
     const logo = (await db.execute(sql`SELECT logo_url AS url FROM listing_profiles WHERE listing_id = ${id} AND logo_url IS NOT NULL`)) as unknown as { url: string }[];
@@ -84,7 +84,7 @@ export async function runPlanJobs(city: CityConfig, now = new Date()) {
   // Claim evidence: deleted 90 days after the decision.
   const evidence = (await db.execute(sql`
     SELECT k.id, k.evidence_path AS path FROM claims k JOIN listings l ON l.id = k.listing_id JOIN cities c ON c.id = l.city_id AND c.slug = ${city.slug}
-    WHERE k.evidence_path IS NOT NULL AND k.reviewed_at IS NOT NULL AND k.reviewed_at < ${cutoff}`)) as unknown as { id: string; path: string }[];
+    WHERE k.evidence_path IS NOT NULL AND k.reviewed_at IS NOT NULL AND k.reviewed_at < ${cutoff.toISOString()}`)) as unknown as { id: string; path: string }[];
   await deleteBlobs(evidence.map((e) => e.path));
   for (const e of evidence) {
     await db.execute(sql`UPDATE claims SET evidence_path = NULL WHERE id = ${e.id}`);

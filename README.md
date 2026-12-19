@@ -7,6 +7,7 @@ One codebase serves every city: each city is a config file plus a domain.
 - **Open items / TBDs:** [`docs/OPEN_ITEMS.md`](docs/OPEN_ITEMS.md)
 - **Launching a new city:** [`docs/NEW_CITY.md`](docs/NEW_CITY.md)
 - **Analytics and consent:** [`docs/ANALYTICS.md`](docs/ANALYTICS.md)
+- **Where the data comes from:** [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md)
 
 ## Stack
 
@@ -34,6 +35,23 @@ pnpm dev
 
 Open http://localhost:3000. Unknown hosts (localhost, Vercel previews) serve `DEFAULT_CITY`; outside production, `?city=<slug>` picks another city.
 
+### Preview with content (local only)
+
+Until real boundaries and seed data exist, fill your local database with clearly fictional demo content:
+
+```bash
+pnpm seed:demo
+```
+
+Remove it again with `pnpm seed:demo --remove`. It refuses to run against any non-local database.
+
+To try voting, the business wizard and the admin panel locally, set these in `.env.local` (any random strings work locally):
+`SESSION_SECRET`, `IP_HASH_SALT`, `TOTP_ENCRYPTION_KEY`, and `ADMIN_EMAILS=you@example.com`. With `EMAIL_PROVIDER=console`, sign-in codes are printed in the terminal running `pnpm dev`. Without Turnstile or beehiiv keys, the bot check and newsletter check are skipped outside production.
+
+- Admin: open `/admin`, enter an `ADMIN_EMAILS` address, then the code from the terminal, then set up an authenticator app with the key shown.
+- Business: `/for-business` → `/list`.
+- Cron jobs: `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/plans` (jobs: `youtube-sync`, `beehiiv-reconcile`, `plans`, `prune`, `fraud-scan`, `indexnow`).
+
 ## Scripts
 
 | Command | What it does |
@@ -45,6 +63,9 @@ Open http://localhost:3000. Unknown hosts (localhost, Vercel previews) serve `DE
 | `pnpm db:migrate` | Apply public + pii migrations |
 | `pnpm db:sync-cities` | Mirror city configs and categories into the database (`--reset-category-toggles` to re-apply config on/off) |
 | `pnpm new-city` | Generate a new city config (see docs/NEW_CITY.md) |
+| `pnpm boundaries:fetch` / `boundaries:import` | OSM district + microdistrict boundaries → GeoJSON → database, with a coverage report |
+| `pnpm seed:dry-run` | Google Places + 2GIS seed run for admin approval (needs `SEED_TERMS_APPROVED=yes`, see docs/DATA_SOURCES.md) |
+| `pnpm seed:demo` | Fictional demo content for local preview (`--remove` to delete) |
 | `pnpm lhci` | Lighthouse CI against a local production build |
 
 ## How the code is organised
@@ -56,13 +77,20 @@ config/cities/              one file per city (validated with zod at build time)
 config/categories.ts        category master list
 db/schema/public.ts         public data (no personal data)
 db/schema/pii.ts            personal data, own connection + migrations (movable to a KZ host)
-lib/                        city, i18n, email, analytics, legal, geo
+app/api/                    badge SVG, stats beacon, PayPro webhook, crons, map data
+app/robots.txt, sitemap.xml, sitemaps/, llms.txt, llms-full.txt   discovery files (per city, from the Host header)
+lib/                        city, i18n, email, analytics, legal, geo, votes, listings, payments, seed, cron, seo, admin
+scripts/                    db, boundaries, seed, new-city
 messages/en.json            every UI string (Russian later: add ru.json)
 content/legal/en/           Terms, Privacy, Cookie drafts (markdown, city placeholders)
 ```
 
 **Rules:** no city names, coordinates or copy in components. Read them from the city config, `messages/*.json` or the database. Never store personal data outside the `pii` schema.
 
+## Cron jobs
+
+Defined in `vercel.json`, served by `app/api/cron/[job]` and protected by `CRON_SECRET`. Times are UTC (Almaty is UTC+5): YouTube sync 03:00, beehiiv reconcile 04:00, plan reminders/expiry/purge 09:00, pruning 04:30 Almaty; fraud scan and IndexNow catch-up hourly. Hourly crons need a Vercel Pro plan.
+
 ## Branches
 
-One pull request per milestone (see docs/PLAN.md). Never push to `main` directly.
+Work goes straight to `main`.

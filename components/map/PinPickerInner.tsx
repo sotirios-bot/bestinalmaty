@@ -1,6 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import "./worker";
 import { Map as MapLibre, Marker, NavigationControl } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import { baseStyle } from "./style";

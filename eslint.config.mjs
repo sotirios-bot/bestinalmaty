@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Copied third-party file (scripts/copy-maplibre-worker.mjs).
+    "public/vendor/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

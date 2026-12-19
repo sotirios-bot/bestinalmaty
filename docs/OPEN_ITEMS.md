@@ -19,13 +19,18 @@ Each item names the env var or config value that holds its placeholder.
 | YouTube Data API key | `YOUTUBE_API_KEY` | TBD |
 | PayPro Global product + keys | `PAYPRO_PRODUCT_ID`, `PAYPRO_IPN_SECRET`, `PAYPRO_VENDOR_ACCOUNT_ID` | TBD |
 | Turnstile keys | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | TBD |
-| Google and 2GIS terms approval for seeding | `docs/DATA_SOURCES.md` (M3) | Needs owner sign-off. Risk: Google terms may forbid showing its data on a non-Google map. |
+| Google and 2GIS terms approval for seeding | `docs/DATA_SOURCES.md`, `SEED_TERMS_APPROVED` | Needs owner sign-off. Risk: Google terms may forbid showing its data on a non-Google map. |
+| PayPro checkout URL parameters and IPN signature formula | `lib/payments/paypro.ts` | Confirm against the PayPro account docs before launch |
+| PayPro test orders in production | `PAYPRO_ALLOW_TEST` | Off by default |
+| Vercel plan for hourly crons (fraud scan, IndexNow) | `vercel.json` | Hobby allows daily crons only |
+| Real neighbourhood boundaries | `pnpm boundaries:fetch` (Overpass) then `boundaries:import` | Not run yet: Overpass is not reachable from the build sandbox |
+| Admin panel language | `app/[city]/[locale]/admin` | English only (internal tool) |
 | Data localisation decision (hosting region) | Proposed Neon `aws-eu-central-1` + Vercel `fra1`; PII in a separate schema (`PII_DATABASE_URL`) | Lawyer |
 | Legal pages review | `legalDraft: true` flag | Lawyer |
 | Nightlife & lounges: keep (no alcohol content) or drop? | `categories` in city config | Confirm with owner |
 | YouTube Shorts cut-off (Shorts can now be up to 3 min) | `shortsMaxSeconds` (proposed 180) | Confirm with owner |
 | Brand asset files | `/public/brand/` (placeholders in place, same filenames) and `components/brand/BrandMark.tsx` | Owner to supply |
-| Repo `main` branch + branch-per-milestone | M1 is on `claude/serene-cannon-mdf6kb`; the PR opens once `main` exists | Owner (plan Q1) |
+| Repo default branch | Set `main` as the default branch in GitHub settings | Owner |
 | Vercel project + Neon (PostGIS) connection | | Owner |
 | Email provider for M4 (Resend / Postmark / SES) | `EMAIL_PROVIDER` | Owner (plan Q3) |
 | SMS for phone-code verification | | Proposed: later (plan Q4) |
