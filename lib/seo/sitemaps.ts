@@ -8,7 +8,7 @@ import { localeUrls, xmlEscape } from "./site";
 
 interface Entry { path: string; lastmod?: Date | string | null; video?: { youtubeId: string; title: string; thumb: string; publishedAt: Date; durationS: number } }
 
-const STATIC = ["/", "/n", "/videos", "/for-business", "/collaborate", "/about", "/contact", "/privacy", "/terms"];
+const STATIC = ["/", "/n", "/videos", "/for-business", "/about", "/contact", "/privacy", "/terms"];
 
 /** Every public page in one list. */
 async function entries(city: CityConfig): Promise<Entry[]> {

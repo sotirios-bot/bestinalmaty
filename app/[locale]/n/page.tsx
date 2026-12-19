@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import { NeighbourhoodCard } from "@/components/listing/NeighbourhoodCard";
-import { CityMap } from "@/components/map/CityMap";
+import { GoogleMap } from "@/components/map/GoogleMap";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { container } from "@/components/ui/styles";
 import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
 import { districtsWithNeighbourhoods } from "@/lib/data/neighbourhoods";
 import { breadcrumbs } from "@/lib/seo/jsonld";
-import { mapConfig } from "@/lib/ui/map-config";
-import { mapLabels } from "@/lib/ui/labels";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, href] = await Promise.all([getT(), getHref()]);
@@ -28,7 +26,13 @@ export default async function NeighbourhoodsIndex() {
             <p className="mt-4 max-w-xl text-lg font-medium">{t("neighbourhood.indexLead")}</p>
           </div>
           <div className="h-72 overflow-hidden rounded-[var(--radius-card)] border-2 border-navy bg-white lg:h-80">
-            <CityMap config={mapConfig(city)} mode="hero" labels={mapLabels(t)} pins={[]} neighbourhoodsUrl="/api/map/neighbourhoods" listingPrefix={href("/p/")} neighbourhoodPrefix={href("/n/")} />
+            <GoogleMap
+              center={{ lng: city.map.center[0], lat: city.map.center[1] }}
+              zoom={12}
+              title={t("neighbourhood.indexTitle")}
+              openLabel={t("common.open")}
+              pins={groups.flatMap((g) => g.items).map((n) => ({ name: n.name, href: href(`/n/${n.slug}`), lat: n.lat, lng: n.lng }))}
+            />
           </div>
         </div>
       </section>

@@ -39,8 +39,8 @@ async function main() {
     const text = strings.reduce((acc, s, i) => acc + s + (i < values.length ? `$${i + 1}` : ""), "");
     return (await pg.query(text, values)).rows as never[];
   };
-  // Seed once, and again when an older demo layout (grid "Demo area" squares) is found.
-  const [{ n, old }] = await tag`SELECT (SELECT count(*)::int FROM listings WHERE source = 'demo') AS n, (SELECT count(*)::int FROM neighbourhoods WHERE slug LIKE 'demo-%') + (SELECT CASE WHEN count(*) BETWEEN 1 AND 50 THEN 1 ELSE 0 END FROM listings WHERE source = 'demo')::int AS old`;
+  // Seed once, and again when an older demo layout is found (grid "Demo area" squares, or demo places without "best for").
+  const [{ n, old }] = await tag`SELECT (SELECT count(*)::int FROM listings WHERE source = 'demo') AS n, (SELECT count(*)::int FROM neighbourhoods WHERE slug LIKE 'demo-%') + (SELECT CASE WHEN count(*) BETWEEN 1 AND 50 THEN 1 ELSE 0 END FROM listings WHERE source = 'demo')::int + (SELECT CASE WHEN count(*) > 0 AND count(*) FILTER (WHERE best_for <> '{}'::jsonb) = 0 THEN 1 ELSE 0 END FROM listings WHERE source = 'demo')::int AS old`;
   if (n === 0 || old > 0) console.log(await seedDemo(tag, (v) => JSON.stringify(v), CITY));
   await pg.close();
   console.log(`✓ Local preview database ready (${((Date.now() - started) / 1000).toFixed(1)}s). Demo content is fictional.`);

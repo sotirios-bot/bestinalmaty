@@ -9,17 +9,6 @@ export function group(t: Translator, prefix: string, obj: Record<string, unknown
   return out;
 }
 
-export function mapLabels(t: Translator) {
-  return {
-    skip: t("map.skip"),
-    loading: t("map.loading"),
-    noKey: t("map.noKey"),
-    reset: t("map.reset"),
-    places: t("map.placesUnit"),
-    open: t("map.open"),
-  };
-}
-
 export function signInLabels(t: Translator) {
   const errors: Record<string, string> = {};
   for (const k of Object.keys(en.auth.errors)) errors[k] = t(`auth.errors.${k}` as MessageKey);

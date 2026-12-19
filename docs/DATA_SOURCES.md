@@ -32,9 +32,17 @@ Both APIs are used only through official endpoints with keys (`GOOGLE_PLACES_API
 
 A curated list of areas, each with an **approximate** centre we set by hand; the shapes are estimated from those centres (marked `geom_source = 'estimated'`). They are for browsing only and are not official boundaries.
 
-## 3. Map tiles and terrain (MapTiler)
+## 3. Maps (Google Maps)
 
-Basemap style, vector tiles and terrain-RGB from MapTiler under its terms (key: `NEXT_PUBLIC_MAPTILER_KEY`).  Without a key the map shows only our polygons and pins.
+All maps are Google Maps under the Google Maps Platform terms. With `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` the Maps JavaScript API shows our pins; without a key, pages show Google's standard embed centred on the same point. "Show on map" and directions are plain links to Google Maps. Distances on cards are straight lines from downtown (the Golden Square, `map.center` in the city config).
+
+## 3b. Weather (MET Norway)
+
+The homepage "Weather now" tile uses MET Norway's free Locationforecast API (no key, CC BY 4.0, credited on the card), cached for 30 minutes. If it can't be reached, the tile is hidden.
+
+## 3c. City facts
+
+Population: Bureau of National Statistics (stat.gov.kz, region Almaty). Area: the Almaty city page on gov.kz. Both are in `content/almaty/about.ts` with their source links; update the population when a new figure is published.
 
 ## 4. Videos (YouTube Data API v3)
 

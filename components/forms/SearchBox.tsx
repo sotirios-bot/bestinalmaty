@@ -3,7 +3,6 @@
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { suggestAction, type Suggestion } from "@/app/actions/search";
 import { CategoryIcon } from "@/components/ui/category-icons";
 import { field } from "@/components/ui/styles";
 import { track } from "@/lib/analytics/events";
@@ -11,11 +10,27 @@ import { track } from "@/lib/analytics/events";
 export interface SearchBoxProps {
   categories: { key: string; label: string; href: string }[];
   listingPrefix: string;
-  /** Picking mode (compare page): where a chosen place goes, with {slug}; categories are not suggested. */
-  pickHref?: string;
-  /** Places not to suggest (already picked). */
-  exclude?: string[];
+  locale: string;
   labels: { label: string; placeholder: string; submit: string; noResults: string; categories: string; places: string };
+}
+
+interface Place {
+  slug: string;
+  name: string;
+  categoryKey: string;
+  neighbourhoodName: string | null;
+}
+
+/** The place index, fetched once per page view and shared by every search box. */
+let index: Promise<Place[]> | null = null;
+function loadIndex(locale: string): Promise<Place[]> {
+  index ??= fetch(`/api/places?locale=${encodeURIComponent(locale)}`)
+    .then((r) => (r.ok ? (r.json() as Promise<Place[]>) : []))
+    .catch(() => {
+      index = null;
+      return [];
+    });
+  return index;
 }
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -32,28 +47,34 @@ function matchCategories(term: string, cats: SearchBoxProps["categories"]) {
 }
 
 /**
- * Search as you type: matching categories and places appear under the box.
- * Enter (or the button) opens the highlighted suggestion, else the best
- * matching category page. In picking mode it adds the top place instead.
+ * Search as you type: matching categories and places appear under the box
+ * instantly (the place list is loaded once, on first focus). Enter (or the
+ * button) opens the highlighted suggestion, else the best matching category.
  */
-export function SearchBox({ categories, listingPrefix, labels, pickHref, exclude = [] }: SearchBoxProps) {
+export function SearchBox({ categories, listingPrefix, labels, locale }: SearchBoxProps) {
   const router = useRouter();
   const id = useId();
   const [q, setQ] = useState("");
-  const [places, setPlaces] = useState<Suggestion[]>([]);
+  const [all, setAll] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [notFound, setNotFound] = useState(false);
-  const seq = useRef(0);
   const box = useRef<HTMLDivElement>(null);
 
-  const cats = pickHref ? [] : matchCategories(q, categories).slice(0, 3);
-  const shownPlaces = places.filter((p) => !exclude.includes(p.slug));
+  const cats = matchCategories(q, categories).slice(0, 3);
+  const term = norm(q);
+  const places =
+    term.length < 2
+      ? []
+      : all
+          .filter((p) => norm(p.name).includes(term) || (p.neighbourhoodName && norm(p.neighbourhoodName).includes(term)))
+          .sort((a, b) => Number(!norm(a.name).startsWith(term)) - Number(!norm(b.name).startsWith(term)))
+          .slice(0, 8);
   const options = [
     ...cats.map((c) => ({ id: `c-${c.key}`, href: c.href, kind: "category" as const, title: c.label, sub: labels.categories, icon: c.key })),
-    ...shownPlaces.map((p) => ({
+    ...places.map((p) => ({
       id: `p-${p.slug}`,
-      href: pickHref ? pickHref.replace("{slug}", p.slug) : listingPrefix + p.slug,
+      href: listingPrefix + p.slug,
       kind: "place" as const,
       title: p.name,
       sub: [categories.find((c) => c.key === p.categoryKey)?.label, p.neighbourhoodName].filter(Boolean).join(" · "),
@@ -61,20 +82,9 @@ export function SearchBox({ categories, listingPrefix, labels, pickHref, exclude
     })),
   ];
 
-  useEffect(() => {
-    const term = q.trim();
-    const n = ++seq.current;
-    if (term.length < 2) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPlaces([]);
-      return;
-    }
-    const timer = setTimeout(async () => {
-      const res = await suggestAction(term).catch(() => []);
-      if (n === seq.current) setPlaces(res);
-    }, 180);
-    return () => clearTimeout(timer);
-  }, [q]);
+  function warm() {
+    loadIndex(locale).then(setAll);
+  }
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -94,12 +104,6 @@ export function SearchBox({ categories, listingPrefix, labels, pickHref, exclude
     if (term.length < 2) return;
     track({ event: "search", search_term: term.slice(0, 100) });
     if (active >= 0 && options[active]) return go(options[active].href);
-    if (pickHref) {
-      if (options[0]) return go(options[0].href);
-      setNotFound(true);
-      setOpen(true);
-      return;
-    }
     const cat = cats[0] ?? categories.find((c) => c.key === places[0]?.categoryKey);
     if (cat) return go(cat.href);
     setNotFound(true);
@@ -130,7 +134,11 @@ export function SearchBox({ categories, listingPrefix, labels, pickHref, exclude
           placeholder={labels.placeholder}
           autoComplete="off"
           value={q}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            warm();
+            setOpen(true);
+          }}
+          onPointerEnter={warm}
           onChange={(e) => {
             setQ(e.target.value);
             setActive(-1);
@@ -157,7 +165,7 @@ export function SearchBox({ categories, listingPrefix, labels, pickHref, exclude
           id={listId}
           role="listbox"
           aria-label={labels.label}
-          className="absolute left-0 right-0 top-full z-30 mt-2 max-h-96 overflow-auto rounded-[var(--radius-card)] border-2 border-navy bg-white p-1 shadow-[var(--shadow-pop)]"
+          className="absolute left-0 right-0 top-full z-50 mt-2 max-h-96 overflow-auto rounded-[var(--radius-card)] border-2 border-navy bg-white p-1 shadow-[var(--shadow-pop)]"
         >
           {options.length === 0 && <li className="px-4 py-3 text-navy-300">{labels.noResults.replace("{q}", q.trim())}</li>}
           {options.map((o, i) => (

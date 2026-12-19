@@ -8,6 +8,7 @@ import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
 import { categoriesFor } from "@/lib/data/city";
 import { allNeighbourhoods } from "@/lib/data/neighbourhoods";
+import { neighbourhoodList } from "@/content";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { BUSINESS_CTA, PRIMARY_NAV } from "@/lib/nav";
 
@@ -16,10 +17,29 @@ interface MenuItem {
   label: string;
   href: string;
   icon: ReactNode;
+  /** Short line under the label (popular neighbourhoods). */
+  sub?: string;
+}
+
+interface MenuGroup {
+  title?: string;
+  items: MenuItem[];
+}
+
+function ItemLink({ c, className }: { c: MenuItem; className: string }) {
+  return (
+    <Link href={c.href} className={className}>
+      <span className="mt-0.5">{c.icon}</span>
+      <span className="min-w-0">
+        <span className="block">{c.label}</span>
+        {c.sub && <span className="block text-sm font-normal text-navy-300">{c.sub}</span>}
+      </span>
+    </Link>
+  );
 }
 
 /** Desktop dropdown: opens on hover and on keyboard focus, no script needed. */
-function Dropdown({ label, items, all }: { label: string; items: MenuItem[]; all?: { label: string; href: string } }) {
+function Dropdown({ label, groups, all }: { label: string; groups: MenuGroup[]; all?: { label: string; href: string } }) {
   return (
     <div className="group relative">
       <button type="button" aria-haspopup="true" className="inline-flex items-center gap-1 rounded-full px-4 py-2 font-semibold hover:bg-navy/10 group-focus-within:bg-navy/10">
@@ -27,16 +47,20 @@ function Dropdown({ label, items, all }: { label: string; items: MenuItem[]; all
       </button>
       <div className="invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
         <div className="w-[32rem] rounded-[var(--radius-card)] border-2 border-navy bg-white p-2 shadow-[var(--shadow-pop)]">
-          <ul className="grid max-h-[70dvh] grid-cols-2 gap-1 overflow-auto">
-            {items.map((c) => (
-              <li key={c.key}>
-                <Link href={c.href} className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold hover:bg-yellow focus:bg-yellow">
-                  {c.icon}
-                  {c.label}
-                </Link>
-              </li>
+          <div className="max-h-[70dvh] overflow-auto">
+            {groups.map((g, gi) => (
+              <div key={gi} className={gi > 0 ? "mt-1 border-t-2 border-line pt-1" : ""}>
+                {g.title && <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-widest text-navy-300">{g.title}</p>}
+                <ul className="grid grid-cols-2 gap-1">
+                  {g.items.map((c) => (
+                    <li key={c.key}>
+                      <ItemLink c={c} className="flex items-start gap-2 rounded-xl px-3 py-2 font-semibold hover:bg-yellow focus:bg-yellow" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
           {all && (
             <Link href={all.href} className="mt-1 block rounded-xl border-t-2 border-line px-3 py-2 font-bold underline hover:bg-grey">
               {all.label}
@@ -49,19 +73,23 @@ function Dropdown({ label, items, all }: { label: string; items: MenuItem[]; all
 }
 
 /** Mobile menu group: a nested disclosure. */
-function MobileGroup({ label, items, all }: { label: string; items: MenuItem[]; all?: { label: string; href: string } }) {
+function MobileGroup({ label, groups, all }: { label: string; groups: MenuGroup[]; all?: { label: string; href: string } }) {
   return (
     <details className="group/sub">
       <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl px-4 py-3 font-semibold hover:bg-grey [&::-webkit-details-marker]:hidden">
         {label} <ChevronDown className="h-4 w-4 group-open/sub:rotate-180" aria-hidden="true" />
       </summary>
       <ul className="mb-1 ml-3 border-l-2 border-line pl-2">
-        {items.map((c) => (
-          <li key={c.key}>
-            <Link href={c.href} className="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-grey">
-              {c.icon}
-              {c.label}
-            </Link>
+        {groups.map((g, gi) => (
+          <li key={gi}>
+            {g.title && <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-widest text-navy-300">{g.title}</p>}
+            <ul>
+              {g.items.map((c) => (
+                <li key={c.key}>
+                  <ItemLink c={c} className="flex items-start gap-2 rounded-xl px-3 py-2 hover:bg-grey" />
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
         {all && (
@@ -85,9 +113,16 @@ export async function SiteHeader() {
     href: href(`/c/${c.key}`),
     icon: <CategoryIcon categoryKey={c.key} className="h-4 w-4 shrink-0" aria-hidden="true" />,
   }));
-  const nbs: MenuItem[] = [...nbRows]
-    .sort((a, b) => a.name.localeCompare(b.name, locale))
-    .map((n) => ({ key: n.slug, label: n.name, href: href(`/n/${n.slug}`), icon: <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /> }));
+  // Popular areas first (in the curated order, with their tagline), then the rest A to Z.
+  const curated = neighbourhoodList(city.slug);
+  const nbItem = (n: { slug: string; name: string }, sub?: string): MenuItem => ({ key: n.slug, label: n.name, sub, href: href(`/n/${n.slug}`), icon: <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /> });
+  const popular = curated.filter((c) => c.popular).flatMap((c) => {
+    const row = nbRows.find((n) => n.slug === c.slug);
+    return row ? [nbItem(row, c.tagline)] : [];
+  });
+  const rest = nbRows.filter((n) => !popular.some((p) => p.key === n.slug)).sort((a, b) => a.name.localeCompare(b.name, locale)).map((n) => nbItem(n));
+  const nbGroups: MenuGroup[] = popular.length ? [{ title: t("nav.popularAreas"), items: popular }, { title: t("nav.moreAreas"), items: rest }] : [{ items: rest }];
+  const nbs = nbRows;
   const allNbs = { label: t("nav.allNeighbourhoods"), href: href("/n") };
 
   return (
@@ -105,9 +140,9 @@ export async function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {cats.length > 0 && <Dropdown label={t("nav.categories")} items={cats} />}
+          {cats.length > 0 && <Dropdown label={t("nav.categories")} groups={[{ items: cats }]} />}
           {nbs.length > 0 ? (
-            <Dropdown label={t("nav.neighbourhoods")} items={nbs} all={allNbs} />
+            <Dropdown label={t("nav.neighbourhoods")} groups={nbGroups} all={allNbs} />
           ) : (
             <Link href={href("/n")} className="rounded-full px-4 py-2 font-semibold hover:bg-navy/10">{t("nav.neighbourhoods")}</Link>
           )}
@@ -136,9 +171,9 @@ export async function SiteHeader() {
             <span className="sr-only">{t("nav.menu")}</span>
           </summary>
           <nav aria-label="Primary mobile" className="absolute right-0 top-14 max-h-[80dvh] w-72 overflow-auto rounded-[var(--radius-card)] border-2 border-navy bg-white p-2 shadow-[var(--shadow-pop)]">
-            {cats.length > 0 && <MobileGroup label={t("nav.categories")} items={cats} />}
+            {cats.length > 0 && <MobileGroup label={t("nav.categories")} groups={[{ items: cats }]} />}
             {nbs.length > 0 ? (
-              <MobileGroup label={t("nav.neighbourhoods")} items={nbs} all={allNbs} />
+              <MobileGroup label={t("nav.neighbourhoods")} groups={nbGroups} all={allNbs} />
             ) : (
               <Link href={href("/n")} className="block rounded-xl px-4 py-3 font-semibold hover:bg-grey">{t("nav.neighbourhoods")}</Link>
             )}

@@ -82,17 +82,14 @@ describe.skipIf(!TEST_DB)("listings and neighbourhoods (PostGIS)", () => {
     await sql`UPDATE city_categories SET enabled = true`;
   });
 
-  it("neighbourhood queries include counts and polygons", async () => {
+  it("neighbourhood queries include counts and centres", async () => {
     const all = await nb.allNeighbourhoods("almaty", "en");
     expect(all.map((n) => [n.slug, n.listingCount])).toEqual([
       ["test-medeu", 1],
       ["test-samal", 1],
     ]);
     const detail = await nb.neighbourhoodBySlug("almaty", "en", "test-medeu");
-    expect(["Polygon", "MultiPolygon"]).toContain(JSON.parse(detail!.geojson).type);
-    expect(detail!.bbox[0]).toBeCloseTo(76.94, 2);
-    const fc = JSON.parse(await nb.neighbourhoodsGeoJSON("almaty", "en"));
-    expect(fc.features).toHaveLength(2);
-    expect(fc.features[0].properties).toMatchObject({ slug: "test-medeu", count: 1 });
+    expect(detail!.slug).toBe("test-medeu");
+    expect(detail!.lng).toBeGreaterThan(76.9);
   });
 });

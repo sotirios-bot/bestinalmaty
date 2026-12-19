@@ -27,23 +27,13 @@ export const cityConfigSchema = z
     /** Paid plan price per year, in KZT. TBD by the owner. */
     paidPriceKZT: tbd(z.number().int().positive()),
     timezone: z.string().min(1),
+    /** Google Maps camera. `center` is downtown: distances on listing cards are measured from it. */
     map: z.object({
       center: lngLat,
       zoom: z.number().min(0).max(22),
-      pitch: z.number().min(0).max(85),
-      bearing: z.number().min(-180).max(180),
-      /** Camera start for the flyover (mountains). */
-      flyoverFrom: z.object({
-        center: lngLat,
-        zoom: z.number(),
-        pitch: z.number().min(0).max(85),
-        bearing: z.number(),
-      }),
     }),
     /** [west, south, east, north] */
     bounds: z.tuple([z.number(), z.number(), z.number(), z.number()]),
-    districtsGeoJSON: z.string().min(1),
-    neighbourhoodsGeoJSON: z.string().min(1),
     categories: z.array(z.enum(CATEGORY_KEYS)).min(1),
     brandColor: hexColor,
     accentColor: hexColor,

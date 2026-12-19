@@ -26,7 +26,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     // The Cookie Policy was merged into the Privacy & Cookie Policy.
-    return [{ source: "/cookies", destination: "/privacy#cookies", permanent: true }];
+    // Collaborate was merged into Contact.
+    return [
+      { source: "/cookies", destination: "/privacy#cookies", permanent: true },
+      { source: "/collaborate", destination: "/contact", permanent: true },
+      { source: "/:locale/collaborate", destination: "/:locale/contact", permanent: true },
+    ];
   },
   async rewrites() {
     // IndexNow key file: /<key>.txt (keys are 8-128 hex/dash characters).

@@ -12,7 +12,7 @@ Each item names the env var or config value that holds its placeholder.
 | YouTube, TikTok links | `social.*` | Set: @bestinkz |
 | Newsletter (beehiiv) and Instagram links | `social.*` | TBD |
 | GA4 + GTM IDs | `gtmId`, `ga4Id`, `GA4_API_SECRET` | TBD |
-| MapTiler key | `NEXT_PUBLIC_MAPTILER_KEY` | TBD |
+| Google Maps JavaScript API key (+ optional map ID) | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | TBD |
 | Google Places key | `GOOGLE_PLACES_API_KEY` | TBD |
 | 2GIS key | `TWOGIS_API_KEY` | TBD |
 | YouTube Data API key | `YOUTUBE_API_KEY` | TBD |

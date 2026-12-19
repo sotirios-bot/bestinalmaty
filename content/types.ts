@@ -13,6 +13,20 @@ export interface NeighbourhoodSeed {
   /** Approximate centre. */
   lng: number;
   lat: number;
-  /** One sentence shown on the neighbourhood page. */
+  /** One sentence shown under the neighbourhood page heading. */
   note: string;
+  /** Shown first in the Neighbourhoods menu, with its tagline. */
+  popular?: boolean;
+  /** Short line in the menu, e.g. "Where most tourists stay". */
+  tagline?: string;
+  /** Who the area suits, e.g. "First-time visitors, walking, nightlife". */
+  bestFor: string;
+}
+
+/** The "About Almaty" card on the homepage. Every figure carries its source. */
+export interface CityFacts {
+  population: { value: string; asOf: string; source: string };
+  area: { value: string; source: string };
+  /** Short history. Wrap key points in **double asterisks**. */
+  history: string[];
 }

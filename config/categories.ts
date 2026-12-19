@@ -16,6 +16,7 @@ export const CATEGORY_KEYS = [
   "mountain",
   "spa",
   "attractions",
+  "other",
 ] as const;
 
 export type CategoryKey = (typeof CATEGORY_KEYS)[number];
@@ -41,4 +42,7 @@ export const CATEGORIES: readonly CategoryDefinition[] = [
   { key: "mountain", labelKey: "categories.mountain", schemaType: "SkiResort", sort: 80 },
   { key: "spa", labelKey: "categories.spa", schemaType: "DaySpa", sort: 90 },
   { key: "attractions", labelKey: "categories.attractions", schemaType: "TouristAttraction", sort: 100 },
+  // Owner typed their own category in /list. Never enabled for a city, so these
+  // listings stay out of public pages until an admin files them properly.
+  { key: "other", labelKey: "categories.other", schemaType: "LocalBusiness", sort: 999 },
 ];

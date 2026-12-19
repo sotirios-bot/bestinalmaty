@@ -15,3 +15,11 @@ export function neighbourhoodList(citySlug: string): NeighbourhoodSeed[] {
 }
 
 export type { CategoryCopy, NeighbourhoodSeed };
+
+/** Curated area copy (tagline, best for, popular) by slug. */
+export function neighbourhoodCopy(citySlug: string, slug: string): NeighbourhoodSeed | null {
+  return neighbourhoodList(citySlug).find((n) => n.slug === slug) ?? null;
+}
+
+export { CITY_FACTS } from "./almaty/about";
+export type { CityFacts } from "./types";

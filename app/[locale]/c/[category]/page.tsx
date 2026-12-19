@@ -67,10 +67,20 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/c/[c
             <div className="rounded-[var(--radius-card)] border-2 border-dashed border-navy p-10 text-center">
               <p className="text-lg font-semibold">{t("category.empty")}</p>
               <p className="mt-2 text-navy-300">{t("category.emptyCta")}</p>
-              <Link href={href("/for-business")} className={`${btn.primary} mt-5`}>{t("home.businessCta")}</Link>
+              <Link href={href("/list")} className={`${btn.primary} mt-5`} prefetch={false}>{t("category.addCta")}</Link>
             </div>
           )}
         </div>
+
+        {list.length > 0 && (
+          <section className="mt-10 flex flex-col items-start gap-4 rounded-[var(--radius-card)] border-2 border-navy bg-yellow p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-2xl">{t("category.addTitle", { category: label.toLowerCase() })}</h2>
+              <p className="mt-1">{t("category.addBody")}</p>
+            </div>
+            <Link href={href("/list")} className={`${btn.primary} shrink-0`} prefetch={false}>{t("category.addCta")}</Link>
+          </section>
+        )}
 
         {copy && (
           <section className="mt-16" aria-labelledby="faq-title">

@@ -15,9 +15,10 @@ export async function assertAdmin() {
 export async function reviewQueue(citySlug: string) {
   await assertAdmin();
   const [pending, revisions] = await Promise.all([
-    rows<{ id: string; slug: string; name: string; address: string; categoryKey: string; phone: string | null; website: string | null; lat: number; lng: number; neighbourhood: string | null; flag: string | null; shortDescription: unknown; createdAt: Date; duplicates: { name: string; slug: string; d: number }[] }>(sql`
+    rows<{ id: string; slug: string; name: string; address: string; categoryKey: string; phone: string | null; website: string | null; lat: number; lng: number; neighbourhood: string | null; flag: string | null; shortDescription: unknown; bestFor: unknown; starRating: number | null; requestedCategory: string | null; whatsapp: string | null; createdAt: Date; duplicates: { name: string; slug: string; d: number }[] }>(sql`
       SELECT l.id, l.slug, l.name, l.address, c.key AS "categoryKey", l.phone, l.website, ST_Y(l.location) AS lat, ST_X(l.location) AS lng,
-        n.name->>'en' AS neighbourhood, l.neighbourhood_flag AS flag, l.short_description AS "shortDescription", l.created_at AS "createdAt",
+        n.name->>'en' AS neighbourhood, l.neighbourhood_flag AS flag, l.short_description AS "shortDescription", l.best_for AS "bestFor",
+        l.star_rating AS "starRating", l.requested_category AS "requestedCategory", (SELECT p.whatsapp FROM listing_profiles p WHERE p.listing_id = l.id) AS whatsapp, l.created_at AS "createdAt",
         coalesce((SELECT json_agg(json_build_object('name', o.name, 'slug', o.slug, 'd', round(ST_Distance(o.location::geography, l.location::geography))))
           FROM listings o WHERE o.city_id = l.city_id AND o.id <> l.id AND ST_DWithin(o.location::geography, l.location::geography, 150) AND similarity(o.name, l.name) > 0.4), '[]') AS duplicates
       FROM listings l JOIN cities ci ON ci.id = l.city_id AND ci.slug = ${citySlug} JOIN categories c ON c.id = l.category_id

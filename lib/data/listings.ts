@@ -20,6 +20,7 @@ export interface ListingCard {
   verified: boolean;
   claimed: boolean;
   priceLevel: number | null;
+  starRating: number | null;
   lng: number;
   lat: number;
   logoUrl: string | null;
@@ -31,7 +32,7 @@ function cardSelect(locale: string) {
     l.id, l.slug, l.name, l.address, c.key AS "categoryKey",
     n.slug AS "neighbourhoodSlug", ${loc(sql`n.name`, locale)} AS "neighbourhoodName",
     l.tier, (l.tier = 'paid' AND l.claimed AND l.paid_until > now()) AS verified, l.claimed,
-    l.price_level AS "priceLevel", ST_X(l.location) AS lng, ST_Y(l.location) AS lat,
+    l.price_level AS "priceLevel", l.star_rating AS "starRating", ST_X(l.location) AS lng, ST_Y(l.location) AS lat,
     CASE WHEN l.tier = 'paid' AND l.claimed AND l.paid_until > now() THEN p.logo_url END AS "logoUrl"`;
 }
 
@@ -47,6 +48,7 @@ function cardFrom(citySlug: string) {
 
 const PUBLIC = sql`l.status IN ('seeded', 'live')`;
 /** Verified businesses first, then A to Z. */
+const ORDER_KEYS = sql`(l.tier = 'paid' AND l.claimed AND l.paid_until > now()) AS "rankVerified", l.name AS "rankName"`;
 const ORDER = sql`(l.tier = 'paid' AND l.claimed AND l.paid_until > now()) DESC, l.name ASC`;
 
 export async function listingsByCategory(
@@ -76,7 +78,19 @@ export async function listingsInNeighbourhood(citySlug: string, locale: string, 
     ORDER BY ${ORDER}`);
 }
 
-/** Newest public places (homepage). */
+/** Homepage "Best in Almaty": the top place of each category (verified first, then A to Z). */
+export async function topPerCategory(citySlug: string, locale: string): Promise<ListingCard[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(tags.listings(citySlug));
+  return rows<ListingCard>(sql`
+    SELECT DISTINCT ON ("categoryKey") * FROM (
+      SELECT ${cardSelect(locale)}, ${ORDER_KEYS} ${cardFrom(citySlug)} WHERE ${PUBLIC}
+    ) t
+    ORDER BY "categoryKey", "rankVerified" DESC, "rankName" ASC`);
+}
+
+/** Newest public places. */
 export async function latestListings(citySlug: string, locale: string, limit = 6): Promise<ListingCard[]> {
   "use cache";
   cacheLife("minutes");
@@ -103,6 +117,7 @@ export async function nearbyListings(citySlug: string, locale: string, listingId
 
 export interface ListingDetail extends ListingCard {
   shortDescription: string | null;
+  bestFor: string | null;
   schemaType: string;
   categoryId: string;
   neighbourhoodId: string | null;
@@ -131,7 +146,8 @@ export async function listingBySlug(citySlug: string, locale: string, slug: stri
   cacheTag(tags.listings(citySlug));
   const base = await one<ListingDetail>(sql`
     SELECT ${cardSelect(locale)}, l.phone, l.website, l.status, l.updated_at AS "updatedAt",
-      nullif(${loc(sql`l.short_description`, locale)}, '') AS "shortDescription", c.schema_type AS "schemaType",
+      nullif(${loc(sql`l.short_description`, locale)}, '') AS "shortDescription",
+      nullif(${loc(sql`l.best_for`, locale)}, '') AS "bestFor", c.schema_type AS "schemaType",
       l.category_id AS "categoryId", l.neighbourhood_id AS "neighbourhoodId", l.last_verified_at AS "lastVerifiedAt", l.source,
       ${loc(sql`d.name`, locale)} AS "districtName",
       (l.tier = 'paid' AND l.claimed AND l.paid_until > now()) AS "paidActive",
@@ -191,6 +207,24 @@ export async function mapListings(citySlug: string, locale: string): Promise<Map
     SELECT l.slug, l.name, "categoryKey", verified, lng, lat FROM (
       SELECT ${cardSelect(locale)} ${cardFrom(citySlug)} WHERE ${PUBLIC}
     ) l`);
+}
+
+export interface SearchEntry {
+  slug: string;
+  name: string;
+  categoryKey: string;
+  neighbourhoodName: string | null;
+}
+
+/** Every public place, names only: the search box filters this in the browser. */
+export async function searchIndex(citySlug: string, locale: string): Promise<SearchEntry[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(tags.listings(citySlug));
+  return rows<SearchEntry>(sql`
+    SELECT slug, name, "categoryKey", "neighbourhoodName" FROM (
+      SELECT ${cardSelect(locale)}, ${ORDER_KEYS} ${cardFrom(citySlug)} WHERE ${PUBLIC}
+    ) l ORDER BY "rankVerified" DESC, name`);
 }
 
 export interface SearchResults {

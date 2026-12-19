@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { CityMap } from "@/components/map/CityMap";
-import type { CityMapProps } from "@/components/map/CityMapInner";
+import { GoogleMap, type GoogleMapProps } from "@/components/map/GoogleMap";
 import { CategoryIcon } from "@/components/ui/category-icons";
 
 export interface ExplorerCategory {
@@ -25,7 +24,7 @@ export function NeighbourhoodExplorer({
   categories: ExplorerCategory[];
   /** Server-rendered listing sections, one per category key. */
   sections: Record<string, ReactNode>;
-  map: Omit<CityMapProps, "category" | "mode">;
+  map: Omit<GoogleMapProps, "category">;
   labels: { all: string; empty: string; choose: string };
 }) {
   const [active, setActive] = useState<string | null>(null);
@@ -67,7 +66,7 @@ export function NeighbourhoodExplorer({
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div className="h-80 overflow-hidden rounded-[var(--radius-card)] border-2 border-navy bg-white lg:sticky lg:top-24 lg:h-[34rem]">
-          <CityMap {...map} mode="hero" category={active} />
+          <GoogleMap {...map} category={active} />
         </div>
         <div className="space-y-12" aria-live="polite">
           {shown.length === 0 || (active && !categories.find((c) => c.key === active)?.count) ? (

@@ -72,7 +72,7 @@ config/categories.ts        category master list
 content/almaty/             category subtitles and FAQs
 db/schema/public.ts         public data (no personal data)
 db/schema/pii.ts            personal data, own connection + migrations
-app/api/                    PayPro webhook, YouTube cron, map data, badge
+app/api/                    PayPro webhook, YouTube cron, search index, badge
 app/robots.txt, sitemap.xml, llms.txt   discovery files
 messages/en.json            every UI string
 content/legal/en/           Terms and Privacy drafts

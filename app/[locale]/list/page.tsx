@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ListPage() {
   const [city, t, href] = await Promise.all([getCity(), getT(), getHref()]);
   const cats = await categoriesFor(city);
+  const price = city.paidPriceKZT ? new Intl.NumberFormat("en", { style: "currency", currency: "KZT", maximumFractionDigits: 0 }).format(city.paidPriceKZT) : null;
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-4xl sm:text-5xl">{t("wizard.title")}</h1>
@@ -26,7 +27,12 @@ export default async function ListPage() {
           days={WEEKDAY_KEYS.map((k) => t(`listing.weekdays.${k}` as MessageKey))}
           emailLabel={t("auth.email")}
           authErrors={signInLabels(t).errors}
-          center={city.map.center}
+          center={{ lng: city.map.center[0], lat: city.map.center[1] }}
+          planFeatures={{
+            free: [1, 2, 3, 4].map((n) => t(`business.free.f${n}` as MessageKey)),
+            paid: [1, 2, 3, 4, 5, 6].map((n) => t(`business.paid.f${n}` as MessageKey)),
+          }}
+          planPrice={{ free: t("business.freePrice"), paid: price ? t("business.paidPrice", { price }) : t("business.paidPriceTbd") }}
           claimPrefix={href("/claim/")}
           dashboardHref={href("/dashboard")}
           priceLabel={t("listing.priceLevel")}

@@ -28,7 +28,7 @@ describe.skipIf(!TEST_DB)("business funnel, payments, sitemap", () => {
     const { applyRevision } = await import("@/lib/listings/revisions");
     const r = await svc.createOwnerListing(cityId, ownerId, {
       name: "Test Coffee House", categoryKey: "cafes", shortDescription: "Coffee.", address: "Test 1", lat: 43.24, lng: 76.93,
-      phone: "+77011234567", website: "https://example.kz/", priceLevel: 2, hours: [{ weekday: 0, opens: "09:00", closes: "18:00" }],
+      phone: "+77011234567", website: "https://example.kz/", priceLevel: 2, requestedCategory: null, bestFor: "Laptop work", whatsapp: "+77011234567", starRating: null, hours: [{ weekday: 0, opens: "09:00", closes: "18:00" }],
     }, "en");
     listingId = r.id;
     expect(r.slug).toBe("test-coffee-house");

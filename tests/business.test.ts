@@ -118,6 +118,16 @@ describe("listing input", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors).toMatchObject({ location: "outside_city", phone: "phone_invalid", category: "category_required" });
   });
+  it("accepts a typed category under Other, and checks WhatsApp and stars", () => {
+    const r = validateListing({ ...ok, categoryKey: "other", otherCategory: "Bakery", whatsapp: "8 701 123 45 67", starRating: 4 }, ctx);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toMatchObject({ categoryKey: "other", requestedCategory: "Bakery", whatsapp: "+77011234567", starRating: null });
+    const bad = validateListing({ ...ok, categoryKey: "other", otherCategory: "", whatsapp: "123" }, ctx);
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors).toMatchObject({ otherCategory: "other_required", whatsapp: "phone_invalid" });
+    const hotel = validateListing({ ...ok, categoryKey: "hotels", starRating: 4 }, { ...ctx, categories: [...ctx.categories, "hotels"] });
+    if (hotel.ok) expect(hotel.value.starRating).toBe(4);
+  });
   it("applies the content rules", () => {
     const r = validateListing({ ...ok, name: "Massage salon" }, ctx);
     expect(r.ok).toBe(false);

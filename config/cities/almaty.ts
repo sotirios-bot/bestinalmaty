@@ -15,16 +15,9 @@ export default defineCity({
   currency: "KZT",
   paidPriceKZT: null, // TBD by the owner
   timezone: "Asia/Almaty",
-  map: {
-    center: [76.9286, 43.2389],
-    zoom: 11.6,
-    pitch: 55,
-    bearing: -15,
-    flyoverFrom: { center: [77.08, 43.06], zoom: 10.8, pitch: 78, bearing: -10 },
-  },
+  // Golden Square, the old centre where most visitors stay.
+  map: { center: [76.946, 43.25], zoom: 14 },
   bounds: [76.7, 43.05, 77.2, 43.45],
-  districtsGeoJSON: "data/almaty/districts.geojson",
-  neighbourhoodsGeoJSON: "data/almaty/neighbourhoods.geojson",
   categories: [
     "hotels",
     "hostels",

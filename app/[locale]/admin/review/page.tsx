@@ -45,6 +45,16 @@ async function Queue() {
                 <a className="underline" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}`}>pin {l.lat.toFixed(5)}, {l.lng.toFixed(5)}</a>
               </p>
               {Object.values((l.shortDescription ?? {}) as Record<string, string>)[0] && <p className="mt-1 text-sm italic">{Object.values(l.shortDescription as Record<string, string>)[0]}</p>}
+              {(l.whatsapp || l.starRating || Object.values((l.bestFor ?? {}) as Record<string, string>)[0]) && (
+                <p className="mt-1 text-sm">
+                  {[l.whatsapp && `WhatsApp ${l.whatsapp}`, l.starRating && `${l.starRating}★`, Object.values((l.bestFor ?? {}) as Record<string, string>)[0] && `Best for: ${Object.values(l.bestFor as Record<string, string>)[0]}`].filter(Boolean).join(" · ")}
+                </p>
+              )}
+              {l.requestedCategory && (
+                <p className="mt-2 rounded-lg bg-yellow/40 p-2 text-sm">
+                  Owner chose <strong>Other: “{l.requestedCategory}”</strong>. Pick a real category in <Link className="underline" href={href("/admin/listings")}>Listings</Link> before approving, or it stays hidden.
+                </p>
+              )}
               {l.duplicates.length > 0 && (
                 <p className="mt-2 rounded-lg bg-yellow/40 p-2 text-sm">
                   Possible duplicates:{" "}

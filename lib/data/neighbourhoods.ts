@@ -46,24 +46,16 @@ export async function topNeighbourhoods(citySlug: string, locale: string, limit 
 
 export interface NeighbourhoodDetail extends NeighbourhoodCard {
   intro: string | null;
-  /** GeoJSON geometry string */
-  geojson: string;
-  bbox: [number, number, number, number];
 }
 
 export async function neighbourhoodBySlug(citySlug: string, locale: string, slug: string): Promise<NeighbourhoodDetail | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag(tags.neighbourhoods(citySlug));
-  const row = await one<NeighbourhoodDetail & { xmin: number; ymin: number; xmax: number; ymax: number }>(sql`
-    SELECT x.*, ST_AsGeoJSON(ST_SimplifyPreserveTopology(nn.geom, 0.00005), 6) AS geojson,
-      ST_XMin(nn.geom) AS xmin, ST_YMin(nn.geom) AS ymin, ST_XMax(nn.geom) AS xmax, ST_YMax(nn.geom) AS ymax,
-      ${loc(sql`nn.intro`, locale)} AS intro
+  return (await one<NeighbourhoodDetail>(sql`
+    SELECT x.*, ${loc(sql`nn.intro`, locale)} AS intro
     FROM (${cardSelect(citySlug, locale)} WHERE n.slug = ${slug}) x
-    JOIN neighbourhoods nn ON nn.id = x.id`);
-  if (!row) return null;
-  const { xmin, ymin, xmax, ymax, ...rest } = row;
-  return { ...rest, bbox: [xmin, ymin, xmax, ymax] };
+    JOIN neighbourhoods nn ON nn.id = x.id`)) ?? null;
 }
 
 /** Listing counts per category in a neighbourhood. */
@@ -76,29 +68,6 @@ export async function categoryCountsIn(citySlug: string, neighbourhoodId: string
     JOIN city_categories cc ON cc.city_id = l.city_id AND cc.category_id = c.id AND cc.enabled
     WHERE l.neighbourhood_id = ${neighbourhoodId} AND l.status IN ('seeded','live') GROUP BY c.key`);
   return Object.fromEntries(res.map((r) => [r.key, r.count]));
-}
-
-/**
- * Simplified polygons for the map, as a GeoJSON FeatureCollection with name,
- * slug and listing count on each feature.
- */
-export async function neighbourhoodsGeoJSON(citySlug: string, locale: string): Promise<string> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(tags.neighbourhoods(citySlug), tags.listings(citySlug));
-  const row = await one<{ fc: string }>(sql`
-    SELECT json_build_object('type', 'FeatureCollection', 'features', coalesce(json_agg(json_build_object(
-      'type', 'Feature',
-      'id', row_number,
-      'geometry', ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom, 0.0001), 5)::json,
-      'properties', json_build_object('slug', slug, 'name', name, 'count', count)
-    )), '[]'::json))::text AS fc
-    FROM (
-      SELECT row_number() OVER (ORDER BY n.slug) AS row_number, n.geom, n.slug, ${loc(sql`n.name`, locale)} AS name,
-        (SELECT count(*) FROM listings l WHERE l.neighbourhood_id = n.id AND l.status IN ('seeded','live')) AS count
-      FROM neighbourhoods n JOIN cities ci ON ci.id = n.city_id AND ci.slug = ${citySlug}
-    ) s`);
-  return row?.fc ?? '{"type":"FeatureCollection","features":[]}';
 }
 
 export async function districtsWithNeighbourhoods(citySlug: string, locale: string) {

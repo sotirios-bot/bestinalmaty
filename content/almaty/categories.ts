@@ -10,8 +10,8 @@ import type { CategoryCopy } from "@/content/types";
 
 export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
   hotels: {
-    subtitle: "Where to stay in Almaty: hotels in the Golden Square, along Al-Farabi Avenue and near the mountains, ranked by people who live here.",
-    metaDescription: "Best hotels in Almaty, ranked by local votes. Compare hotels in the Golden Square, Al-Farabi and near Medeu, with maps, scores and videos.",
+    subtitle: "Where to stay in Almaty: hotels in the Golden Square, along Al-Farabi Avenue and near the mountains, curated by locals.",
+    metaDescription: "Best hotels in Almaty, curated by locals. Hotels in the Golden Square, on Al-Farabi and near Medeu, with star ratings, distance from downtown and maps.",
     faqs: [
       {
         q: "Which area of Almaty is best to stay in?",
@@ -26,8 +26,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
         a: "Yes. There are places to stay **around Medeu and at Shymbulak**, but many visitors stay in the city and go up for the day, because **the gondola from Medeu reaches Shymbulak** and the road is short.",
       },
       {
-        q: "How are hotels ranked on Best in Almaty?",
-        a: "By **votes from verified newsletter subscribers**, one vote per person per place. Scores use a confidence formula, so **a handful of votes can't push a hotel to the top**.",
+        q: "How far is each hotel from downtown?",
+        a: "Every hotel card shows **the distance from downtown**, measured from the Golden Square, and **its star rating** where the hotel has told us. Tap **Show on map** to open it in Google Maps.",
       },
       {
         q: "I run a hotel. How do I get it listed?",
@@ -36,8 +36,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
     ],
   },
   hostels: {
-    subtitle: "Budget beds and friendly common rooms: Almaty's hostels near Arbat, the old centre and the train stations, picked by local votes.",
-    metaDescription: "Best hostels in Almaty, ranked by people who live here. Find budget stays near Arbat, Panfilov Park and the train stations, on a map.",
+    subtitle: "Budget beds and friendly common rooms: Almaty's hostels near Arbat, the old centre and the train stations, curated by locals.",
+    metaDescription: "Best hostels in Almaty, curated by locals. Find budget stays near Arbat, Panfilov Park and the train stations, on a map.",
     faqs: [
       {
         q: "Where are most hostels in Almaty?",
@@ -52,8 +52,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
         a: "Almaty has two main stations. **Almaty-2 is closer to the centre**; Almaty-1 is in the north. Use the map to **see what's near the station you're arriving at**.",
       },
       {
-        q: "How do you rank hostels?",
-        a: "Only **verified newsletter subscribers can vote**, one vote each per place. We show **all-time and monthly rankings**, so new places can stand out too.",
+        q: "How are hostels chosen for the guide?",
+        a: "The list is **curated by locals**, and **every listing is checked by our team** before it goes live. Verified hostels are shown first, then the rest **from A to Z**.",
       },
       {
         q: "Can a hostel owner update the listing?",
@@ -62,8 +62,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
     ],
   },
   cafes: {
-    subtitle: "Coffee, breakfast and long work sessions: Almaty's cafés in the Golden Square, on pedestrian Panfilov Street and beyond, ranked by local votes.",
-    metaDescription: "Best cafés in Almaty, voted by locals. Find coffee shops and breakfast spots by neighbourhood, see opening hours and watch our videos.",
+    subtitle: "Coffee, breakfast and long work sessions: Almaty's cafés in the Golden Square, on pedestrian Panfilov Street and beyond, curated by locals.",
+    metaDescription: "Best cafés in Almaty, curated by locals. Find coffee shops and breakfast spots by neighbourhood, see opening hours and watch our videos.",
     faqs: [
       {
         q: "Where are the best areas for cafés in Almaty?",
@@ -82,14 +82,14 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
         a: "Listings with opening hours show **an Open now badge in Almaty time**. Hours come from the owner or from our checks, so **call ahead on public holidays**.",
       },
       {
-        q: "How do votes work for cafés?",
-        a: "Subscribe to the newsletter, **confirm your email, and vote up or down** on any café. Rankings use a confidence formula, so **places need real support to climb**.",
+        q: "Who picks the cafés on this list?",
+        a: "**People who live in Almaty.** Every café is **checked by our team** before it goes live, and owners can **claim their listing for free** to keep it up to date.",
       },
     ],
   },
   restaurants: {
-    subtitle: "From beshbarmak to modern cooking: the restaurants Almaty residents rate highest, by neighbourhood, with maps and videos.",
-    metaDescription: "Best restaurants in Almaty, ranked by local votes. Kazakh, Central Asian and international places by neighbourhood, with maps and scores.",
+    subtitle: "From beshbarmak to modern cooking: Almaty's restaurants curated by locals, by neighbourhood, with maps and videos.",
+    metaDescription: "Best restaurants in Almaty, curated by locals. Kazakh, Central Asian and international places by neighbourhood, with maps and opening hours.",
     faqs: [
       {
         q: "What Kazakh dishes should I try in Almaty?",
@@ -108,14 +108,14 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
         a: "For **Friday and Saturday evenings and holidays, booking is a good idea**, especially for groups. Use the phone number or website on the listing.",
       },
       {
-        q: "Why don't you show star ratings or reviews?",
-        a: "We use **simple up and down votes from verified subscribers** instead of reviews, so rankings are **harder to fake and easy to compare**.",
+        q: "Why don't you show reviews?",
+        a: "Reviews are easy to fake. Our list is **curated by locals** instead, and **every listing is checked by our team** before it goes live.",
       },
     ],
   },
   malls: {
-    subtitle: "Shopping, food courts and indoor fun for winter days: Almaty's malls along Al-Farabi, Dostyk and the main avenues, ranked by locals.",
-    metaDescription: "Best shopping malls in Almaty, voted by residents. Compare malls by neighbourhood with maps, opening hours and scores.",
+    subtitle: "Shopping, food courts and indoor fun for winter days: Almaty's malls along Al-Farabi, Dostyk and the main avenues, curated by locals.",
+    metaDescription: "Best shopping malls in Almaty, curated by locals. Find malls by neighbourhood with maps and opening hours.",
     faqs: [
       {
         q: "Where are the big malls in Almaty?",
@@ -130,8 +130,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
         a: "Most open **from late morning until late evening, every day**. Check each listing, as **hours can change on public holidays**.",
       },
       {
-        q: "How are malls ranked here?",
-        a: "By **votes from verified newsletter subscribers**. We also show a **monthly ranking**, so you can see what people like right now.",
+        q: "How far is each mall from the centre?",
+        a: "Every card shows **the distance from downtown** (the Golden Square). Tap **Show on map** to open the mall in Google Maps and **get directions**.",
       },
       {
         q: "Can shops inside a mall be listed?",
@@ -140,8 +140,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
     ],
   },
   coworking: {
-    subtitle: "Desks, meeting rooms and fast Wi-Fi: the coworking spaces Almaty's freelancers and remote teams rate best, by neighbourhood.",
-    metaDescription: "Best coworking spaces in Almaty, ranked by local votes. Find desks and meeting rooms by neighbourhood, with maps and opening hours.",
+    subtitle: "Desks, meeting rooms and fast Wi-Fi: Almaty's coworking spaces for freelancers and remote teams, curated by locals.",
+    metaDescription: "Best coworking spaces in Almaty, curated by locals. Find desks and meeting rooms by neighbourhood, with maps and opening hours.",
     faqs: [
       {
         q: "Where are most coworking spaces in Almaty?",
@@ -156,8 +156,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
         a: "Yes. Almaty is **on Almaty time (UTC+5)**, which suits **calls with both Europe and Asia**. A coworking desk gives you reliable internet and a quiet room for calls.",
       },
       {
-        q: "How do I compare two spaces?",
-        a: "Use **Compare** to see places side by side: **neighbourhood, score, votes and verified status** in one table.",
+        q: "How do I find a space near me?",
+        a: "Open a **neighbourhood page** and choose **Coworking** to see the spaces in that area **on the map**, or check the **distance from downtown** on each card.",
       },
       {
         q: "I run a coworking space. How do I join?",
@@ -166,8 +166,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
     ],
   },
   nightlife: {
-    subtitle: "Live music, karaoke and late-night lounges: where Almaty goes out after dark, ranked by the people who go.",
-    metaDescription: "Best nightlife and lounges in Almaty, voted by locals. Live music, karaoke and late-night spots by neighbourhood, with maps.",
+    subtitle: "Live music, karaoke and late-night lounges: where Almaty goes out after dark, curated by locals.",
+    metaDescription: "Best nightlife and lounges in Almaty, curated by locals. Live music, karaoke and late-night spots by neighbourhood, with maps.",
     faqs: [
       {
         q: "Where do people go out in Almaty?",
@@ -186,14 +186,14 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
         a: "Some places have **a smart-casual dress code or face control** at the door, especially at weekends. **Call ahead if you're not sure.**",
       },
       {
-        q: "How do you rank nightlife?",
-        a: "By **votes from verified newsletter subscribers**, one per person per place. The **monthly ranking** shows what's popular right now.",
+        q: "How are places chosen?",
+        a: "The list is **curated by locals**, and **every listing is checked by our team** before it goes live. Verified places are shown first, then the rest **from A to Z**.",
       },
     ],
   },
   mountain: {
-    subtitle: "Ski, hike and breathe: Shymbulak, Medeu and the Ile-Alatau mountains above Almaty, with the places locals rate best.",
-    metaDescription: "Best mountain and ski spots near Almaty, ranked by locals. Shymbulak, Medeu and mountain bases with maps, scores and videos.",
+    subtitle: "Ski, hike and breathe: Shymbulak, Medeu and the Ile-Alatau mountains above Almaty, curated by locals.",
+    metaDescription: "Best mountain and ski spots near Almaty, curated by locals. Shymbulak, Medeu and mountain bases with maps and videos.",
     faqs: [
       {
         q: "How do I get to Shymbulak from Almaty?",
@@ -218,8 +218,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
     ],
   },
   spa: {
-    subtitle: "Steam, heat and a cold plunge: Almaty's banyas, saunas and spas for unwinding, ranked by local votes.",
-    metaDescription: "Best spas and banyas in Almaty, voted by locals. Find traditional banyas, saunas and day spas by neighbourhood, with maps.",
+    subtitle: "Steam, heat and a cold plunge: Almaty's banyas, saunas and spas for unwinding, curated by locals.",
+    metaDescription: "Best spas and banyas in Almaty, curated by locals. Find traditional banyas, saunas and day spas by neighbourhood, with maps.",
     faqs: [
       {
         q: "What is a banya?",
@@ -238,14 +238,14 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
         a: "No. **We don't list massage services.** This category covers **banyas, saunas, pools and day spas**.",
       },
       {
-        q: "How are spas ranked?",
-        a: "By **votes from verified newsletter subscribers**, using a confidence formula so **a few votes can't decide the ranking**.",
+        q: "Who chooses the spas on this list?",
+        a: "**Locals.** Every place is **checked by our team** before it goes live, and the details come from the owner or **official map data**.",
       },
     ],
   },
   attractions: {
-    subtitle: "Kok-Tobe, Panfilov Park, the Green Bazaar and more: Almaty's sights, museums and parks, ranked by the people who live here.",
-    metaDescription: "Best attractions, museums and parks in Almaty, voted by locals. Kok-Tobe, Panfilov Park, Medeu and more, with maps and videos.",
+    subtitle: "Kok-Tobe, Panfilov Park, the Green Bazaar and more: Almaty's sights, museums and parks, curated by locals.",
+    metaDescription: "Best attractions, museums and parks in Almaty, curated by locals. Kok-Tobe, Panfilov Park, Medeu and more, with maps and videos.",
     faqs: [
       {
         q: "What are the must-see sights in Almaty?",
@@ -264,8 +264,8 @@ export const ALMATY_CATEGORIES: Record<string, CategoryCopy> = {
         a: "Yes. **Big Almaty Lake** is in the mountains nearby, and **Charyn Canyon** is a popular full-day trip, best with an early start.",
       },
       {
-        q: "How do votes work for attractions?",
-        a: "Subscribers **vote up or down on each place**. Scores use a confidence formula, and we show **all-time and monthly rankings**.",
+        q: "How do I plan a day around the sights?",
+        a: "Start at a **neighbourhood page**: it shows **every attraction in that area on the map**. Panfilov Park, Arbat and the Green Bazaar are **within walking distance of each other**.",
       },
     ],
   },

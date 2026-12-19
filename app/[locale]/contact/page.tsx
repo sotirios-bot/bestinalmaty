@@ -4,10 +4,11 @@ import { MessageForm } from "@/components/forms/MessageForm";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
 import { messageFormLabels } from "@/lib/ui/form-labels";
+import { bundle } from "@/lib/ui/labels";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t("contact.title"), alternates: { canonical: "/contact" } };
+  return { title: t("contact.title"), description: t("contact.lead"), alternates: { canonical: "/contact" } };
 }
 
 export default async function ContactPage() {
@@ -41,7 +42,7 @@ export default async function ContactPage() {
       <section className="mt-10 rounded-[var(--radius-card)] border-2 border-navy p-6 sm:p-8" aria-labelledby="contact-form">
         <h2 id="contact-form" className="text-2xl">{t("forms.contactTitle")}</h2>
         <div className="mt-5">
-          <MessageForm kind="contact" labels={messageFormLabels(t)} privacyHref={href("/privacy")} />
+          <MessageForm kind="collaborate" labels={messageFormLabels(t)} topics={bundle(t, "forms.kinds")} privacyHref={href("/privacy")} />
         </div>
       </section>
     </article>

@@ -50,6 +50,7 @@ async function List({ searchParams }: { searchParams: Promise<Record<string, str
                 <label className="text-sm">Address <input name="address" defaultValue={l.address} className={`${smallInput} w-full`} /></label>
                 <label className="text-sm">Category
                   <select name="categoryKey" defaultValue={l.categoryKey} className={`${smallInput} w-full`}>
+                    {l.categoryKey === "other" && <option value="other">other (hidden until you pick one)</option>}
                     {city.categories.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </label>

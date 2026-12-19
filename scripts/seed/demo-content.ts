@@ -14,6 +14,12 @@ const LABEL: Record<string, string> = {
 };
 
 
+const BEST_FOR: Record<string, string> = {
+  hotels: "Demo: first-time visitors, business trips", hostels: "Demo: backpackers, solo travellers", cafes: "Demo: breakfast, laptop work",
+  restaurants: "Demo: Kazakh dinners, groups", malls: "Demo: rainy days, families", coworking: "Demo: remote workers",
+  nightlife: "Demo: live music, late evenings", mountain: "Demo: skiing, hiking", spa: "Demo: winter evenings", attractions: "Demo: families, photos",
+};
+
 // Deterministic pseudo-random numbers so re-runs give the same map.
 let seed = 42;
 const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -48,11 +54,22 @@ export async function seedDemo(sql: Tag, json: (v: unknown) => unknown, city: Ci
         k++;
         const lng = at.lng + (rand() - 0.5) * 0.006;
         const lat = at.lat + (rand() - 0.5) * 0.005;
-        await sql`
-          INSERT INTO listings (id, city_id, slug, status, tier, category_id, name, address, short_description, location, source, published_at)
-          VALUES (gen_random_uuid(), ${c.id}, ${`demo-${cat.key}-${k}`}, 'live', 'free', ${cat.id}, ${`${LABEL[cat.key] ?? "Demo Place"} ${k}`}, 'Demo address, not a real place',
-            ${json({ en: "Fictional listing created by the local demo seed. Not a real business." })},
-            ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326), 'demo', now())`;
+        // Every 4th demo place shows the Verified look (badge, website, WhatsApp), so the preview has both kinds.
+        const verified = k % 4 === 1;
+        const stars = cat.key === "hotels" ? 2 + Math.floor(rand() * 4) : null;
+        const [row] = await sql`
+          INSERT INTO listings (id, city_id, slug, status, tier, claimed, paid_until, category_id, name, address, short_description, best_for, star_rating, location, source, published_at)
+          VALUES (gen_random_uuid(), ${c.id}, ${`demo-${cat.key}-${k}`}, 'live', ${verified ? "paid" : "free"}, ${verified}, ${verified ? new Date(Date.now() + 10 * 365 * 864e5).toISOString() : null},
+            ${cat.id}, ${`${LABEL[cat.key] ?? "Demo Place"} ${k}`}, 'Demo address, not a real place',
+            ${json({ en: "Fictional listing created by the local demo seed. Not a real business." })}, ${json({ en: BEST_FOR[cat.key] ?? "Demo" })}, ${stars},
+            ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326), 'demo', now())
+          RETURNING id`;
+        if (verified) {
+          await sql`
+            INSERT INTO listing_profiles (listing_id, long_description, whatsapp)
+            VALUES (${row.id}, ${json({ en: "Demo verified profile. This text, the website and the WhatsApp number are placeholders, not a real business." })}, '+70000000000')`;
+          await sql`UPDATE listings SET website = 'https://example.com/' WHERE id = ${row.id}`;
+        }
         n++;
       }
     }

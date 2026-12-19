@@ -19,13 +19,14 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "dashboard": "Dashboard",
-    "allNeighbourhoods": "All neighbourhoods"
+    "allNeighbourhoods": "All neighbourhoods",
+    "popularAreas": "Popular with visitors",
+    "moreAreas": "More areas"
   },
   "home": {
     "eyebrow": "{city}, Kazakhstan",
-    "title": "The best of {city}, picked by the people who live here.",
-    "lead": "Find hotels, cafés, restaurants and more in every neighbourhood of {city}, and watch the street interviews that took us there.",
-    "mapComingSoon": "Explore {city} on the map",
+    "title": "The best of {city}, picked by locals!",
+    "lead": "Find hotels, cafés, restaurants and more in every neighbourhood of {city}, watch videos, street interviews and get a real feel of life in {city}, Kazakhstan.",
     "browseCategories": "Browse by category",
     "neighbourhoodsTitle": "Neighbourhoods",
     "neighbourhoodsEmpty": "Neighbourhoods will appear here soon.",
@@ -36,8 +37,10 @@
     "seeAll": "See all",
     "videosEmpty": "Our latest videos from around the city will appear here.",
     "videosYoutube": "Watch on YouTube",
-    "latestTitle": "New on the guide",
-    "latestEmpty": "Places will appear here as soon as they are added."
+    "mapTitle": "Map of {city}",
+    "bestTitle": "Best in {city}",
+    "bestLead": "The top place in each category.",
+    "bestEmpty": "Places will appear here as soon as they are added."
   },
   "categories": {
     "hotels": "Hotels",
@@ -49,7 +52,8 @@
     "nightlife": "Nightlife & lounges",
     "mountain": "Mountain & ski",
     "spa": "Spa & banya",
-    "attractions": "Attractions, museums & parks"
+    "attractions": "Attractions, museums & parks",
+    "other": "Other"
   },
   "footer": {
     "madeWith": "Made with {heart} in Kazakhstan",
@@ -84,11 +88,30 @@
     "lead": "{brandName} is an interactive guide to {city}'s hospitality, travel and tourism places, made by the team behind the Best in Kazakhstan street-interview channel.",
     "body1": "We go out and ask people where they actually like to go. The site puts those places on a map, by category and neighbourhood, next to the videos we film around the city.",
     "body2": "Businesses can add their place for free. Upgrading adds a verified badge and a richer profile.",
-    "operator": "{brandName} is operated by {entity}, {address}."
+    "operator": "{brandName} is operated by {entity}, {address}.",
+    "cardTitle": "About {city}",
+    "population": "Population",
+    "populationAsOf": "as of {date}",
+    "size": "Size",
+    "weather": "Weather now",
+    "weatherCredit": "Weather data: MET Norway",
+    "historyTitle": "A short history",
+    "sources": "Sources",
+    "sky": {
+      "thunder": "Thunderstorms",
+      "sleet": "Sleet",
+      "snow": "Snow",
+      "rain": "Rain",
+      "fog": "Fog",
+      "clear": "Clear sky",
+      "fair": "Mostly clear",
+      "partlycloudy": "Partly cloudy",
+      "cloudy": "Cloudy"
+    }
   },
   "contact": {
-    "title": "Contact",
-    "lead": "Questions, corrections or partnership ideas? Get in touch.",
+    "title": "Contact & collaborate",
+    "lead": "Questions, corrections, your listing, or working with the Best in Kazakhstan channel: features, sponsored videos and partnerships. Write to us here.",
     "email": "Email us at {email}",
     "emailComingSoon": "Our contact address will be published here shortly.",
     "postal": "Postal address"
@@ -132,7 +155,11 @@
     "neighbourhood": "Neighbourhood",
     "category": "Category",
     "district": "{name} district",
-    "otherArea": "Other areas"
+    "otherArea": "Other areas",
+    "showOnMap": "Show on map",
+    "fromDowntown": "{d} from downtown",
+    "stars": "{n}-star hotel",
+    "open": "Open"
   },
   "listing": {
     "metaTitle": "{name}, {category} in {neighbourhood}",
@@ -171,49 +198,48 @@
     "lastVerified": "Facts last checked {date}",
     "report": "Report a problem",
     "seededNote": "Basic facts for this place were confirmed in two independent map sources. The owner hasn't claimed it yet.",
-    "priceLevel": "Price"
+    "priceLevel": "Price",
+    "aboutName": "About {name}",
+    "bestFor": "Best for:",
+    "location": "Location",
+    "openInGoogleMaps": "Open in Google Maps"
   },
   "category": {
     "metaTitle": "Best {category} in {city}",
     "metaDescription": "The {category} in {city}, by neighbourhood: addresses, opening hours and maps.",
     "title": "Best {category} in {city}",
-    "lead": "Every place we list, verified businesses first.",
+    "lead": "Every place we list, curated by locals.",
     "empty": "There are no listings in this category yet.",
     "emptyCta": "Know a great place? Business owners can add it.",
     "allCategories": "All categories",
-    "faqTitle": "{category} in {city}: questions and answers"
+    "faqTitle": "{category} in {city}: questions and answers",
+    "addTitle": "Run one of the best {category} in {city}?",
+    "addBody": "Add it for free and get found in search, on the map and in AI assistants.",
+    "addCta": "Add your business"
   },
   "neighbourhood": {
     "indexTitle": "Neighbourhoods of {city}",
-    "indexLead": "Every district and microdistrict, with its places and how locals rate it.",
+    "indexLead": "Every area of {city} with its hotels, cafés and restaurants, picked by locals.",
     "metaDescription": "Explore {name} in {city}: hotels, cafés, restaurants and more, on the map and by category.",
     "placesTitle": "Places in {name}",
-    "categoriesTitle": "What's here",
     "noIntro": "",
     "empty": "No neighbourhoods have been loaded yet.",
-    "inDistrict": "In {district}",
     "best": "Best {category} in {name}",
     "allCategories": "Everything",
     "chooseCategory": "Show on the map",
-    "emptyCategory": "Nothing listed in {name} for this category yet."
+    "emptyCategory": "Nothing listed in {name} for this category yet.",
+    "heading": "{name}, {city}",
+    "bestFor": "Best for:"
   },
   "search": {
     "placeholder": "Try a place, or a category like cafés or hotels",
     "noResults": "Nothing found for “{q}”.",
     "places": "Places"
   },
-  "map": {
-    "skip": "Skip flyover",
-    "loading": "Loading the map…",
-    "noKey": "Preview map: the MapTiler key isn't set, so the basemap is hidden.",
-    "reset": "Reset view",
-    "open": "Open",
-    "placesUnit": "places"
-  },
   "videos": {
     "title": "Videos",
-    "lead": "Our long-form street interviews and walks around {city}, linked to the places they show.",
-    "metaDescription": "Watch the Best in Kazakhstan videos filmed in {city} and find every place they mention.",
+    "lead": "Our street interviews and walks around {city}.",
+    "metaDescription": "Watch the Best in Kazakhstan videos filmed in {city}: street interviews, walks and real life in the city.",
     "empty": "Videos appear here after the next sync with our YouTube channel.",
     "watchOnYoutube": "Watch on YouTube",
     "published": "Published {date}",
@@ -223,18 +249,18 @@
     "subscribe": "Subscribe on YouTube"
   },
   "business": {
-    "title": "For businesses",
-    "metaDescription": "List your hotel, café, restaurant or attraction on {brandName} for free, or upgrade for a verified badge and an AI-ready profile.",
-    "lead": "Get found by people looking for the best of {city}: on the map, in every category and neighbourhood, and in AI assistants.",
-    "freeTitle": "Free listing",
+    "title": "List your business",
+    "metaDescription": "List your hotel, café, restaurant or attraction on {brandName} for free and get found in Google search, on the map and in AI assistants. Boost your visibility with a Verified listing.",
+    "lead": "Get **seen by travellers and locals** looking for the best of {city}. Your listing appears **in Google search**, **on the map**, in its **category and neighbourhood**, and in **AI assistants** like ChatGPT and Gemini.",
+    "freeTitle": "Free – Get Found in Search & AI Tools",
     "freePrice": "Free",
     "free": {
-      "f1": "Name, category, address and pin on the 3D map",
+      "f1": "Name, category, address and pin on the map",
       "f2": "Opening hours and phone",
       "f3": "Listed in its category and neighbourhood",
       "f4": "Edit it any time from your dashboard"
     },
-    "paidTitle": "Verified",
+    "paidTitle": "Boost Search & AI Visibility",
     "paidPrice": "{price} per year",
     "paidPriceTbd": "Price coming soon",
     "paid": {
@@ -243,20 +269,29 @@
       "f3": "Logo, long description, up to 10 photos and 6 FAQs",
       "f4": "Website, WhatsApp and social links",
       "f5": "An AI-discovery profile (structured data + llms.txt)",
-      "f6": "Contact-click and view stats"
+      "f6": "Optimised description"
     },
-    "fairTitle": "What the upgrade changes",
-    "fairBody": "Verified places appear first in lists, with a badge and a richer profile. Everything else is listed A–Z.",
     "ctaNew": "Add a new listing",
     "ctaClaim": "Claim an existing listing",
     "claimSearch": "Find your business",
     "claimSearchHelp": "Search by name to see if you're already listed.",
     "collaborateTitle": "Work with the channel",
     "collaborateBody": "Want to be featured in a Best in Kazakhstan video, or sponsor one? Tell us about it.",
-    "collaborateCta": "Get in touch",
-    "rulesTitle": "What we list",
-    "rulesBody": "Hospitality, travel and tourism places only. We don't list alcohol-focused venues or massage and adult services.",
-    "claimNone": "No matches. Add it as a new listing."
+    "collaborateCta": "Contact us",
+    "claimNone": "No matches. Add it as a new listing.",
+    "freeName": "Free",
+    "paidName": "Verified Boost",
+    "howTitle": "How a listing boosts your search & AI visibility",
+    "how": {
+      "h1Title": "Your own page on Google",
+      "h1Body": "Every listing gets its **own page**, built to be **indexed by Google** with your name, category, neighbourhood and address.",
+      "h2Title": "Structured data",
+      "h2Body": "We publish your details as **schema.org data**, the format **search engines and AI tools read** to understand a business: address, hours, phone and location.",
+      "h3Title": "Ready for AI assistants",
+      "h3Body": "Our **llms.txt** guide and clean pages help **ChatGPT, Gemini, Perplexity** and other assistants find and **describe your business correctly**.",
+      "h4Title": "Seen where people browse",
+      "h4Body": "You appear **in your category**, **in your neighbourhood** and **on the map**. Verified places are **shown first** with a badge."
+    }
   },
   "auth": {
     "ownerTitle": "Sign in to manage your listing",
@@ -294,7 +329,7 @@
     "continueClaim": "Claim it"
   },
   "wizard": {
-    "title": "Add your business",
+    "title": "List your business",
     "metaTitle": "Add a listing",
     "step": "Step {n} of {total}",
     "steps": {
@@ -308,13 +343,11 @@
     "name": "Business name",
     "category": "Category",
     "shortDescription": "Short description",
-    "shortDescriptionHelp": "One or two sentences, up to 300 characters. No alcohol or massage services.",
+    "shortDescriptionHelp": "One or two sentences, up to 300 characters.",
     "address": "Street address",
     "addressHelp": "As it appears on 2GIS or Google Maps.",
     "pin": "Drop the pin on the exact entrance",
-    "pinHelp": "Click the map or drag the pin. You can also type coordinates.",
-    "lat": "Latitude",
-    "lng": "Longitude",
+    "pinHelp": "Click the map or drag the pin. You can also paste a Google Maps link.",
     "phone": "Phone (+7)",
     "website": "Website",
     "hoursLead": "Opening hours",
@@ -323,8 +356,8 @@
     "opens": "Opens",
     "closes": "Closes",
     "planFree": "Free",
-    "planPaid": "Verified",
-    "planNote": "You can upgrade later from your dashboard.",
+    "planPaid": "Verified Boost",
+    "planNote": "Every listing is reviewed first. Once yours is live, you can upgrade to Verified Boost from your dashboard in one click.",
     "agree": "I confirm I'm authorised to list this business and the details are accurate.",
     "submit": "Submit for review",
     "submitted": "Thanks! Your listing is in the review queue. We'll email you when it's live, usually within 2 working days.",
@@ -338,14 +371,40 @@
       "content_rules": "Some text breaks our listing rules: {rules}.",
       "duplicate": "This looks like a listing that already exists. Claim it instead.",
       "agree_required": "Please confirm you're authorised.",
-      "too_long": "That's too long."
+      "too_long": "That's too long.",
+      "other_required": "Type your category."
     },
     "dashboardCta": "Go to your dashboard",
     "submitEmail": "Email me a confirmation link",
     "emailHelp": "We'll send a link to confirm it's you. Your listing goes for review when you click it. This email also signs you in to your dashboard.",
     "signedInAs": "Signed in as {email}.",
     "checkEmailTitle": "Check your email",
-    "checkEmail": "We sent a link to {email}. Click it to confirm your email and send your listing for review. It expires in 30 minutes."
+    "checkEmail": "We sent a link to {email}. Click it to confirm your email and send your listing for review. It expires in 30 minutes.",
+    "categoryOther": "Other",
+    "otherCategory": "Your category",
+    "otherCategoryPlaceholder": "e.g. Bakery, Bowling, Bike rental",
+    "otherCategoryHelp": "Our team will review it and file your listing in the right place.",
+    "starRating": "Hotel star rating",
+    "starRatingNone": "Not rated",
+    "starRatingHelp": "Only your official rating, please.",
+    "bestFor": "Best for",
+    "bestForPlaceholder": "e.g. Families, business trips, mountain lovers",
+    "pinHint": "Click the map to drop the pin, then drag it to the exact entrance.",
+    "pinPaste": "Or paste a Google Maps link",
+    "pinPastePlaceholder": "https://maps.google.com/…",
+    "pinPasteError": "We could not find a location in that link.",
+    "pinSet": "Use this link",
+    "pinReview": "Map pin",
+    "pinReviewOpen": "Check it on Google Maps",
+    "whatsapp": "WhatsApp",
+    "whatsappHelp": "Your WhatsApp number, so guests can message you in one tap.",
+    "planFreeTag": "Get found in search & AI tools",
+    "planPaidTag": "Boost your search & AI visibility",
+    "planRecommended": "Recommended",
+    "planSelected": "Selected",
+    "planChoose": "Choose this plan",
+    "reviewLead": "Check everything before you send it. Tap Edit to change anything.",
+    "edit": "Edit"
   },
   "claim": {
     "title": "Claim {name}",
@@ -374,7 +433,7 @@
       "paid": "Verified"
     },
     "paidUntil": "Verified until {date}",
-    "upgrade": "Upgrade to Verified",
+    "upgrade": "Upgrade to Verified Boost",
     "renew": "Renew",
     "edit": "Edit details",
     "stats": "Last 30 days",
@@ -422,10 +481,10 @@
     "sent": "Thanks, we got your message and will reply by email.",
     "consent": "I agree to the processing of these details to answer my message, as described in the Privacy Policy.",
     "contactTitle": "Send us a message",
-    "collaborateTitle": "Collaborate with Best in Kazakhstan",
-    "collaborateLead": "Brand partnerships, sponsored videos, being featured, or anything else. Tell us what you have in mind.",
     "kind": "What's it about?",
     "kinds": {
+      "question": "A question or correction",
+      "listing": "My listing or business",
       "feature": "Being featured in a video",
       "sponsor": "Sponsoring a video",
       "partnership": "Another partnership",

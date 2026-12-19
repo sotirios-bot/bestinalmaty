@@ -36,6 +36,13 @@
       "when": 1797670629120,
       "tag": "0004_listing_short_description",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797685533866,
+      "tag": "0005_listing_extras",
+      "breakpoints": true
     }
   ]
 }

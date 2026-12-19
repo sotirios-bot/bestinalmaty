@@ -5,9 +5,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AtSign, BadgeCheck, Camera, Clock, Globe, MapPin, MessageCircle, Navigation, Phone, PlayCircle, Users } from "lucide-react";
 import { ContactLink, ViewBeacon } from "@/components/listing/ContactLink";
-import { ListingCard, ListingList } from "@/components/listing/ListingCard";
+import { ListingCard, ListingList, Stars } from "@/components/listing/ListingCard";
 import { OpenNow } from "@/components/listing/OpenNow";
-import { CityMap } from "@/components/map/CityMap";
+import { GoogleMap } from "@/components/map/GoogleMap";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CategoryIcon } from "@/components/ui/category-icons";
@@ -19,8 +19,7 @@ import { listingBySlug, nearbyListings, publicListingSlugs } from "@/lib/data/li
 import type { MessageKey } from "@/lib/i18n/messages";
 import { breadcrumbs, faqJsonLd, listingJsonLd } from "@/lib/seo/jsonld";
 import { hhmm, WEEKDAY_KEYS } from "@/lib/time";
-import { mapConfig } from "@/lib/ui/map-config";
-import { mapLabels } from "@/lib/ui/labels";
+import { distanceM, formatDistance, googleMapsUrl } from "@/lib/ui/maps";
 import { slugParams } from "@/lib/ui/static-params";
 
 export async function generateStaticParams() {
@@ -56,6 +55,7 @@ export default async function ListingPage({ params }: PageProps<"/[locale]/p/[sl
   const category = t(`categories.${l.categoryKey}` as MessageKey);
   const path = href(`/p/${l.slug}`);
   const description = l.paidActive && l.longDescription ? (l.longDescription[locale] ?? l.longDescription.en ?? null) : null;
+  const fromDowntown = formatDistance(distanceM({ lng: city.map.center[0], lat: city.map.center[1] }, l));
   const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: city.timezone });
   const byDay = WEEKDAY_KEYS.map((key, i) => ({ key, slots: l.hours.filter((h) => h.weekday === i) }));
   // Lucide ships no brand logos; generic icons + the network name for screen readers.
@@ -96,6 +96,11 @@ export default async function ListingPage({ params }: PageProps<"/[locale]/p/[sl
                     <BadgeCheck className="h-4 w-4" aria-hidden="true" /> {t("listing.verifiedTitle")}
                   </span>
                 )}
+                {l.starRating ? (
+                  <span className="rounded-full border-2 border-navy bg-white px-3 py-0.5">
+                    <Stars n={l.starRating} t={t} />
+                  </span>
+                ) : null}
                 <OpenNow hours={l.hours} timeZone={city.timezone} openLabel={t("common.openNow")} closedLabel={t("common.closedNow")} />
               </div>
               <h1 className="mt-3 text-4xl sm:text-5xl">{l.name}</h1>
@@ -109,7 +114,11 @@ export default async function ListingPage({ params }: PageProps<"/[locale]/p/[sl
                   </>
                 )}
               </p>
-              {l.shortDescription && <p className="mt-4 max-w-2xl text-lg">{l.shortDescription}</p>}
+              {l.bestFor && (
+                <p className="mt-4 text-lg">
+                  <strong>{t("listing.bestFor")}</strong> {l.bestFor}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -117,12 +126,24 @@ export default async function ListingPage({ params }: PageProps<"/[locale]/p/[sl
 
       <div className={`${container} grid gap-10 py-10 lg:grid-cols-[1fr_22rem]`}>
         <div className="min-w-0 space-y-10">
-          {description && (
+          {(l.shortDescription || description) && (
             <section>
-              <h2 className="text-2xl">{t("listing.about")}</h2>
-              <div className="prose-bia mt-3 whitespace-pre-line">{description}</div>
+              <h2 className="text-2xl">{t("listing.aboutName", { name: l.name })}</h2>
+              {l.shortDescription && <p className="mt-3 text-lg">{l.shortDescription}</p>}
+              {description && <div className="prose-bia mt-3 whitespace-pre-line">{description}</div>}
             </section>
           )}
+
+          <section aria-labelledby="map-title">
+            <h2 id="map-title" className="text-2xl">{t("listing.location")}</h2>
+            <div className="mt-3 h-80 overflow-hidden rounded-[var(--radius-card)] border-2 border-navy">
+              <GoogleMap center={{ lat: l.lat, lng: l.lng }} zoom={16} markCenter title={l.name} />
+            </div>
+            <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
+              <span className="text-navy-300">{t("common.fromDowntown", { d: fromDowntown })}</span>
+              <a href={googleMapsUrl(l.lat, l.lng)} target="_blank" rel="noopener" className="font-bold underline">{t("listing.openInGoogleMaps")}</a>
+            </p>
+          </section>
 
           {l.photos.length > 0 && (
             <section>
@@ -162,20 +183,6 @@ export default async function ListingPage({ params }: PageProps<"/[locale]/p/[sl
             </section>
           )}
 
-          <section aria-labelledby="map-title">
-            <h2 id="map-title" className="sr-only">{t("common.viewOnMap")}</h2>
-            <div className="h-72 overflow-hidden rounded-[var(--radius-card)] border-2 border-navy">
-              <CityMap
-                config={mapConfig(city)}
-                mode="mini"
-                labels={mapLabels(t)}
-                pins={[{ slug: l.slug, name: l.name, categoryKey: l.categoryKey, verified: l.verified, lng: l.lng, lat: l.lat }]}
-                focus={{ point: [l.lng, l.lat] }}
-                listingPrefix={href("/p/")}
-                neighbourhoodPrefix={href("/n/")}
-              />
-            </div>
-          </section>
 
           {nearby.length > 0 && (
             <section>

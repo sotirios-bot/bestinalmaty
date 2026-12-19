@@ -145,8 +145,3 @@
   font-weight: 700;
   text-decoration: underline;
 }
-.maplibregl-popup-content {
-  border: 2px solid var(--color-navy);
-  border-radius: 0.9rem;
-  box-shadow: 0 3px 0 0 var(--color-navy);
-}

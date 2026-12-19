@@ -16,7 +16,7 @@ describe("i18n", () => {
 
   it("injects city and brand so copy never hard-codes a city", () => {
     const t = createTranslator("en", { city: "Astana", brandName: "Best in Astana" });
-    expect(t("home.title")).toBe("The best of Astana, picked by the people who live here.");
+    expect(t("home.title")).toBe("The best of Astana, picked by locals!");
     expect(t("about.title")).toBe("About Best in Astana");
   });
 

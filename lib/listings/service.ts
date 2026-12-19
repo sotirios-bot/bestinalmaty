@@ -1,7 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import { auditLog, listingHours, listingOwners, listings } from "@/db/schema/public";
+import { auditLog, listingHours, listingOwners, listingProfiles, listings } from "@/db/schema/public";
 import { rows } from "@/lib/data/sql";
 import type { CleanListing } from "./input";
 import { slugify } from "./input";
@@ -63,6 +63,9 @@ export async function createOwnerListing(cityId: string, personId: string, v: Cl
         name: v.name,
         address: v.address,
         shortDescription: v.shortDescription ? { [locale]: v.shortDescription } : {},
+        bestFor: v.bestFor ? { [locale]: v.bestFor } : {},
+        starRating: v.starRating,
+        requestedCategory: v.requestedCategory,
         location: `SRID=4326;POINT(${v.lng} ${v.lat})`,
         phone: v.phone,
         website: v.website,
@@ -70,6 +73,8 @@ export async function createOwnerListing(cityId: string, personId: string, v: Cl
         source: "owner",
       })
       .returning({ id: listings.id, slug: listings.slug });
+    // WhatsApp lives with the Verified profile fields; it shows once the plan is active.
+    if (v.whatsapp) await tx.insert(listingProfiles).values({ listingId: row.id, whatsapp: v.whatsapp });
     if (v.hours.length) await tx.insert(listingHours).values(v.hours.map((h) => ({ listingId: row.id, ...h })));
     await tx.insert(listingOwners).values({ listingId: row.id, personId });
     await tx.insert(auditLog).values({ cityId, actorId: personId, action: "listing.submit", entityType: "listing", entityId: row.id, after: { ...v } });

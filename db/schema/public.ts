@@ -160,6 +160,12 @@ export const listings = pgTable(
     phone: text("phone"),
     website: text("website"),
     priceLevel: smallint("price_level"),
+    /** Official hotel star rating (1-5) as declared by the owner. Never guessed. */
+    starRating: smallint("star_rating"),
+    /** Short "best for" line, e.g. "Families, business trips". Owner-written. */
+    bestFor: jsonb("best_for").$type<LocalisedText>().notNull().default({}),
+    /** Typed category when the owner picked "Other"; an admin re-files it. */
+    requestedCategory: text("requested_category"),
     paidUntil: timestamp("paid_until", { withTimezone: true }),
     /** When paid content was hidden after expiry; purged 90 days later. */
     paidHiddenAt: timestamp("paid_hidden_at", { withTimezone: true }),
@@ -177,6 +183,7 @@ export const listings = pgTable(
     index("listings_neighbourhood_idx").on(t.neighbourhoodId),
     index("listings_name_trgm").using("gin", sql`${t.name} gin_trgm_ops`),
     check("listings_price_level_ck", sql`${t.priceLevel} is null or ${t.priceLevel} between 1 and 4`),
+    check("listings_star_rating_ck", sql`${t.starRating} is null or ${t.starRating} between 1 and 5`),
   ],
 );
 

@@ -7,23 +7,45 @@ import { PinPicker } from "@/components/map/PinPicker";
 import { btn, errorText, field, help, label } from "@/components/ui/styles";
 import { Turnstile } from "@/components/forms/Turnstile";
 import { track } from "@/lib/analytics/events";
+import { googleMapsUrl } from "@/lib/ui/maps";
 import { HoursEditor, type Slot } from "./HoursEditor";
 
 interface Draft {
   name: string;
   categoryKey: string;
+  otherCategory: string;
   shortDescription: string;
+  bestFor: string;
+  starRating: number | null;
   address: string;
   lat: number | null;
   lng: number | null;
   phone: string;
+  whatsapp: string;
   website: string;
   priceLevel: number | null;
   hours: Slot[];
   plan: "free" | "paid";
 }
 
-const EMPTY: Draft = { name: "", categoryKey: "", shortDescription: "", address: "", lat: null, lng: null, phone: "", website: "", priceLevel: null, hours: [], plan: "free" };
+const EMPTY: Draft = {
+  name: "",
+  categoryKey: "",
+  otherCategory: "",
+  shortDescription: "",
+  bestFor: "",
+  starRating: null,
+  address: "",
+  lat: null,
+  lng: null,
+  phone: "",
+  whatsapp: "",
+  website: "",
+  priceLevel: null,
+  hours: [],
+  plan: "paid",
+};
+const OTHER = "other";
 const STEPS = ["basics", "location", "contact", "plan", "review"] as const;
 /** Progress is kept in this browser only, so nothing needs an account until the last step. */
 const STORE_KEY = "bia_listing_draft";
@@ -32,7 +54,10 @@ export interface WizardProps {
   labels: Record<string, string>;
   categories: { key: string; label: string }[];
   days: string[];
-  center: [number, number];
+  center: { lat: number; lng: number };
+  /** Benefits listed on each plan card. */
+  planFeatures: { free: string[]; paid: string[] };
+  planPrice: { free: string; paid: string };
   claimPrefix: string;
   dashboardHref: string;
   priceLabel: string;
@@ -97,13 +122,14 @@ export function ListingWizard(p: WizardProps) {
     if (STEPS[step] === "basics") {
       if (d.name.trim().length < 2) errs.name = "name_required";
       if (!d.categoryKey) errs.category = "category_required";
+      if (d.categoryKey === OTHER && d.otherCategory.trim().length < 2) errs.otherCategory = "other_required";
       if (d.shortDescription.length > 300) errs.shortDescription = "too_long";
     }
     if (STEPS[step] === "location") {
       if (d.address.trim().length < 4) errs.address = "address_required";
       if (d.lat == null || d.lng == null) errs.location = "outside_city";
     }
-    if (STEPS[step] === "contact" && d.website && !/^https?:\/\/.+\..+/i.test(d.website)) errs.website = "website_invalid";
+    if (STEPS[step] === "contact" && d.website && !/^(https?:\/\/)?[^\s.]+\.[^\s]+$/i.test(d.website)) errs.website = "website_invalid";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   }
@@ -116,7 +142,7 @@ export function ListingWizard(p: WizardProps) {
     setBusy(true);
     setErrors({});
     const r = await submitListingAction({
-      listing: { ...d, lat: d.lat ?? 0, lng: d.lng ?? 0 },
+      listing: { ...d, lat: d.lat ?? 0, lng: d.lng ?? 0, starRating: d.categoryKey === "hotels" ? d.starRating : null },
       email: owner.signedIn ? undefined : email,
       agree,
       turnstileToken: token,
@@ -156,6 +182,38 @@ export function ListingWizard(p: WizardProps) {
     );
 
   const key = STEPS[step];
+  const dash = "—";
+  const catLabel = d.categoryKey === OTHER ? `${L.categoryOther}: ${d.otherCategory}` : (p.categories.find((c) => c.key === d.categoryKey)?.label ?? dash);
+  const hoursText = p.days
+    .map((day, i) => {
+      const slots = d.hours.filter((h) => h.weekday === i);
+      return slots.length ? `${day}: ${slots.map((h) => `${h.opens}–${h.closes}`).join(", ")}` : null;
+    })
+    .filter(Boolean)
+    .join("\n");
+  const review: [string, React.ReactNode, number][] = [
+    [L.name, d.name || dash, 0],
+    [L.category, catLabel, 0],
+    ...(d.categoryKey === "hotels" ? ([[L.starRating, d.starRating ? `${"★".repeat(d.starRating)} (${d.starRating})` : L.starRatingNone, 0]] as [string, string, number][]) : []),
+    [L.shortDescription, d.shortDescription || dash, 0],
+    [L.bestFor, d.bestFor || dash, 0],
+    [L.address, d.address || dash, 1],
+    [
+      L.pinReview,
+      d.lat != null && d.lng != null ? (
+        <a href={googleMapsUrl(d.lat, d.lng)} target="_blank" rel="noopener" className="underline">{L.pinReviewOpen}</a>
+      ) : (
+        dash
+      ),
+      1,
+    ],
+    [L.phone, d.phone || dash, 2],
+    [L.whatsapp, d.whatsapp || dash, 2],
+    [L.website, d.website || dash, 2],
+    [p.priceLabel, d.priceLevel ? "₸".repeat(d.priceLevel) : dash, 2],
+    [L.hoursLead, hoursText || dash, 2],
+    [L["steps.plan"], d.plan === "free" ? L.planFree : L.planPaid, 3],
+  ];
   const submitError = errors.submit ? (L[`errors.${errors.submit}`] ?? p.authErrors[errors.submit] ?? p.common.error) : null;
   return (
     <div>
@@ -180,14 +238,37 @@ export function ListingWizard(p: WizardProps) {
               <select id="w-cat" className={`${field} mt-1`} value={d.categoryKey} onChange={(ev) => set("categoryKey", ev.target.value)}>
                 <option value="">—</option>
                 {p.categories.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+                <option value={OTHER}>{L.categoryOther}</option>
               </select>
               {e("category")}
             </div>
+            {d.categoryKey === OTHER && (
+              <div>
+                <label className={label} htmlFor="w-other">{L.otherCategory}</label>
+                <input id="w-other" className={`${field} mt-1`} value={d.otherCategory} maxLength={60} placeholder={L.otherCategoryPlaceholder} onChange={(ev) => set("otherCategory", ev.target.value)} />
+                <p className={help}>{L.otherCategoryHelp}</p>
+                {e("otherCategory")}
+              </div>
+            )}
+            {d.categoryKey === "hotels" && (
+              <div>
+                <label className={label} htmlFor="w-stars">{L.starRating} <span className="font-normal text-navy-300">({p.common.optional})</span></label>
+                <select id="w-stars" className={`${field} mt-1 max-w-xs`} value={d.starRating ?? ""} onChange={(ev) => set("starRating", ev.target.value ? Number(ev.target.value) : null)}>
+                  <option value="">{L.starRatingNone}</option>
+                  {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{"★".repeat(n)} ({n})</option>)}
+                </select>
+                <p className={help}>{L.starRatingHelp}</p>
+              </div>
+            )}
             <div>
               <label className={label} htmlFor="w-desc">{L.shortDescription} <span className="font-normal text-navy-300">({p.common.optional})</span></label>
               <textarea id="w-desc" className={`${field} mt-1`} rows={3} maxLength={300} value={d.shortDescription} onChange={(ev) => set("shortDescription", ev.target.value)} />
               <p className={help}>{L.shortDescriptionHelp} {d.shortDescription.length}/300</p>
               {e("shortDescription")}
+            </div>
+            <div>
+              <label className={label} htmlFor="w-best">{L.bestFor} <span className="font-normal text-navy-300">({p.common.optional})</span></label>
+              <input id="w-best" className={`${field} mt-1`} value={d.bestFor} maxLength={120} placeholder={L.bestForPlaceholder} onChange={(ev) => set("bestFor", ev.target.value)} />
             </div>
           </>
         )}
@@ -204,17 +285,12 @@ export function ListingWizard(p: WizardProps) {
               <p className={label}>{L.pin}</p>
               <p className={help}>{L.pinHelp}</p>
               <div className="mt-2">
-                <PinPicker center={p.center} value={d.lat != null && d.lng != null ? { lat: d.lat, lng: d.lng } : null} onChange={(v) => setD((x) => ({ ...x, ...v }))} neighbourhoodsUrl="/api/map/neighbourhoods" />
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div>
-                  <label className={label} htmlFor="w-lat">{L.lat}</label>
-                  <input id="w-lat" inputMode="decimal" className={`${field} mt-1`} value={d.lat ?? ""} onChange={(ev) => set("lat", ev.target.value ? Number(ev.target.value) : null)} />
-                </div>
-                <div>
-                  <label className={label} htmlFor="w-lng">{L.lng}</label>
-                  <input id="w-lng" inputMode="decimal" className={`${field} mt-1`} value={d.lng ?? ""} onChange={(ev) => set("lng", ev.target.value ? Number(ev.target.value) : null)} />
-                </div>
+                <PinPicker
+                  center={p.center}
+                  value={d.lat != null && d.lng != null ? { lat: d.lat, lng: d.lng } : null}
+                  onChange={(v) => setD((x) => ({ ...x, ...v }))}
+                  labels={{ hint: L.pinHint, paste: L.pinPaste, pastePlaceholder: L.pinPastePlaceholder, pasteError: L.pinPasteError, set: L.pinSet }}
+                />
               </div>
               {e("location")}
             </div>
@@ -230,6 +306,12 @@ export function ListingWizard(p: WizardProps) {
                 {e("phone")}
               </div>
               <div>
+                <label className={label} htmlFor="w-wa">{L.whatsapp} <span className="font-normal text-navy-300">({p.common.optional})</span></label>
+                <input id="w-wa" type="tel" className={`${field} mt-1`} placeholder="+7 7xx xxx xx xx" value={d.whatsapp} onChange={(ev) => set("whatsapp", ev.target.value)} />
+                <p className={help}>{L.whatsappHelp}</p>
+                {e("whatsapp")}
+              </div>
+              <div className="sm:col-span-2">
                 <label className={label} htmlFor="w-web">{L.website} <span className="font-normal text-navy-300">({p.common.optional})</span></label>
                 <input id="w-web" type="url" className={`${field} mt-1`} placeholder="https://" value={d.website} onChange={(ev) => set("website", ev.target.value)} />
                 {e("website")}
@@ -254,26 +336,46 @@ export function ListingWizard(p: WizardProps) {
         {key === "plan" && (
           <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="sr-only">{L["steps.plan"]}</legend>
-            {(["free", "paid"] as const).map((plan) => (
-              <label key={plan} className={`cursor-pointer rounded-[var(--radius-card)] border-2 border-navy p-5 ${d.plan === plan ? "bg-yellow" : "bg-white"}`}>
-                <input type="radio" name="plan" value={plan} checked={d.plan === plan} onChange={() => set("plan", plan)} className="sr-only" />
-                <span className="block text-xl font-extrabold">{plan === "free" ? L.planFree : L.planPaid}</span>
-              </label>
-            ))}
+            {(["paid", "free"] as const).map((plan) => {
+              const on = d.plan === plan;
+              return (
+                <label key={plan} className={`relative cursor-pointer rounded-[var(--radius-card)] border-2 border-navy p-5 transition ${on ? (plan === "paid" ? "bg-navy text-white shadow-[var(--shadow-pop)]" : "bg-yellow") : "bg-white hover:bg-grey"}`}>
+                  <input type="radio" name="plan" value={plan} checked={on} onChange={() => set("plan", plan)} className="sr-only" />
+                  {plan === "paid" && <span className="absolute -top-3 right-4 rounded-full border-2 border-navy bg-yellow px-3 py-0.5 text-xs font-bold text-navy">{L.planRecommended}</span>}
+                  <span className={`block text-xl font-extrabold ${on && plan === "paid" ? "text-yellow" : ""}`}>{plan === "free" ? L.planFree : L.planPaid}</span>
+                  <span className="mt-0.5 block text-sm font-semibold">{plan === "free" ? L.planFreeTag : L.planPaidTag}</span>
+                  <span className="mt-1 block font-bold">{p.planPrice[plan]}</span>
+                  <ul className="mt-4 space-y-2 text-sm">
+                    {p.planFeatures[plan].map((f) => (
+                      <li key={f} className="flex gap-2">
+                        <span aria-hidden="true" className={on && plan === "paid" ? "text-yellow" : ""}>✓</span>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className={`mt-4 inline-block rounded-full border-2 px-3 py-1 text-sm font-bold ${on ? (plan === "paid" ? "border-yellow text-yellow" : "border-navy") : "border-navy/30 text-navy-300"}`}>
+                    {on ? L.planSelected : L.planChoose}
+                  </span>
+                </label>
+              );
+            })}
             <p className={`${help} sm:col-span-2`}>{L.planNote}</p>
           </fieldset>
         )}
 
         {key === "review" && (
           <>
+            <p className={help}>{L.reviewLead}</p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-xl bg-grey p-5">
-              <dt className="font-bold">{L.name}</dt><dd>{d.name}</dd>
-              <dt className="font-bold">{L.category}</dt><dd>{p.categories.find((c) => c.key === d.categoryKey)?.label}</dd>
-              <dt className="font-bold">{L.address}</dt><dd>{d.address}</dd>
-              <dt className="font-bold">{L.lat}/{L.lng}</dt><dd className="tabular-nums">{d.lat}, {d.lng}</dd>
-              {d.phone && (<><dt className="font-bold">{L.phone}</dt><dd>{d.phone}</dd></>)}
-              {d.website && (<><dt className="font-bold">{L.website}</dt><dd className="break-all">{d.website}</dd></>)}
-              <dt className="font-bold">{L["steps.plan"]}</dt><dd>{d.plan === "free" ? L.planFree : L.planPaid}</dd>
+              {review.map(([k, v, stepIndex]) => (
+                <div key={k} className="contents">
+                  <dt className="font-bold">{k}</dt>
+                  <dd className="flex min-w-0 items-start justify-between gap-3">
+                    <span className="min-w-0 whitespace-pre-line break-words">{v}</span>
+                    <button type="button" className="shrink-0 text-sm font-semibold underline" onClick={() => setStep(stepIndex)}>{L.edit}</button>
+                  </dd>
+                </div>
+              ))}
             </dl>
             {Object.entries(errors).filter(([k]) => k !== "submit" && k !== "duplicate").map(([k, v]) => (
               <p key={k} className={errorText} role="alert">{L[`errors.${v}`] ?? v}</p>
