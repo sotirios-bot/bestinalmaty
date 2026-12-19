@@ -7,7 +7,8 @@
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { CITIES, requireCity } from "@/config/cities";
-import { PREVIEW_DIR, previewClient } from "@/db/preview/pglite";
+import { rmSync } from "node:fs";
+import { PREVIEW_DIR, previewClient, resetPreviewClient } from "@/db/preview/pglite";
 import { syncCitiesWith } from "@/db/sync-cities";
 import { seedDemo, type Tag } from "../seed/demo-content";
 
@@ -15,7 +16,17 @@ async function main() {
   if (process.env.DATABASE_URL || process.env.PREVIEW_DB === "off") return;
   const started = Date.now();
   console.log("Preparing the local preview database…");
-  const pg = previewClient(PREVIEW_DIR);
+  let pg = previewClient(PREVIEW_DIR);
+  try {
+    await pg.waitReady;
+  } catch {
+    // Usually a preview stopped mid-write. It only holds demo data, so start over.
+    console.log("The preview database didn't open cleanly; recreating it (demo data only).");
+    resetPreviewClient();
+    rmSync(PREVIEW_DIR, { recursive: true, force: true });
+    pg = previewClient(PREVIEW_DIR);
+    await pg.waitReady;
+  }
   const db = drizzle(pg);
   for (const t of [
     { folder: "drizzle/public", table: "__drizzle_migrations_public", schema: "public" },
@@ -28,8 +39,9 @@ async function main() {
     const text = strings.reduce((acc, s, i) => acc + s + (i < values.length ? `$${i + 1}` : ""), "");
     return (await pg.query(text, values)).rows as never[];
   };
-  const [{ n }] = await tag`SELECT count(*)::int AS n FROM listings WHERE source = 'demo'`;
-  if (n === 0) console.log(await seedDemo(tag, (v) => JSON.stringify(v), requireCity(process.env.DEFAULT_CITY ?? "almaty")));
+  // Seed once, and again when an older demo layout (grid "Demo area" squares) is found.
+  const [{ n, old }] = await tag`SELECT (SELECT count(*)::int FROM listings WHERE source = 'demo') AS n, (SELECT count(*)::int FROM neighbourhoods WHERE slug LIKE 'demo-%') + (SELECT CASE WHEN count(*) BETWEEN 1 AND 50 THEN 1 ELSE 0 END FROM listings WHERE source = 'demo')::int AS old`;
+  if (n === 0 || old > 0) console.log(await seedDemo(tag, (v) => JSON.stringify(v), requireCity(process.env.DEFAULT_CITY ?? "almaty")));
   await pg.close();
   console.log(`✓ Local preview database ready (${((Date.now() - started) / 1000).toFixed(1)}s). Demo content is fictional.`);
 }

@@ -3,10 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListingCard, ListingList } from "@/components/listing/ListingCard";
 import { ScoreBadge } from "@/components/listing/ScoreBadge";
-import { CityMap } from "@/components/map/CityMap";
+import { NeighbourhoodExplorer } from "@/components/listing/NeighbourhoodExplorer";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { CategoryIcon } from "@/components/ui/category-icons";
 import { card, container } from "@/components/ui/styles";
 import { VideoCardGrid } from "@/components/video/VideoCard";
 import { VoteButtons } from "@/components/vote/VoteButtons";
@@ -46,7 +45,7 @@ export default async function NeighbourhoodPage({ params }: PageProps<"/[city]/[
   ]);
   const vl = voteLabels(t);
   const path = href(`/n/${n.slug}`);
-  const byCategory = city.categories.filter((k) => counts[k]).map((k) => ({ key: k, count: counts[k], items: listings.filter((l) => l.categoryKey === k).slice(0, 5) }));
+  const byCategory = city.categories.filter((k) => counts[k]).map((k) => ({ key: k, count: counts[k], items: listings.filter((l) => l.categoryKey === k).slice(0, 10) }));
   const crumbs = [
     { name: t("common.breadcrumbHome"), path: href("/") },
     { name: t("nav.neighbourhoods"), path: href("/n") },
@@ -58,7 +57,7 @@ export default async function NeighbourhoodPage({ params }: PageProps<"/[city]/[
       <JsonLd data={neighbourhoodJsonLd(city, n, path, n.intro)} />
       <JsonLd data={breadcrumbs(city, crumbs)} />
       <section className="border-b-2 border-navy bg-yellow">
-        <div className={`${container} grid gap-8 py-10 lg:grid-cols-[1fr_28rem] lg:py-14`}>
+        <div className={`${container} py-10 lg:py-14`}>
           <div>
             <Breadcrumbs items={[{ name: crumbs[0].name, href: crumbs[0].path }, { name: crumbs[1].name, href: crumbs[1].path }, { name: n.name }]} />
             <h1 className="mt-4 text-5xl sm:text-6xl">{n.name}</h1>
@@ -74,56 +73,46 @@ export default async function NeighbourhoodPage({ params }: PageProps<"/[city]/[
               </div>
             </div>
           </div>
-          <div className="h-80 overflow-hidden rounded-[var(--radius-card)] border-2 border-navy bg-white lg:h-auto lg:min-h-96">
-            <CityMap
-              config={mapConfig(city)}
-              mode="hero"
-              labels={mapLabels(t)}
-              pins={listings.map((l) => ({ slug: l.slug, name: l.name, categoryKey: l.categoryKey, verified: l.verified, hasVideo: l.hasVideo, score: l.score, lng: l.lng, lat: l.lat }))}
-              neighbourhoodsUrl="/api/map/neighbourhoods"
-              focus={{ bbox: n.bbox, neighbourhoodSlug: n.slug }}
-              listingPrefix={href("/p/")}
-              neighbourhoodPrefix={href("/n/")}
-            />
-          </div>
         </div>
       </section>
 
       <div className={`${container} space-y-14 py-10`}>
-        {byCategory.length > 0 && (
-          <nav aria-labelledby="whats-here">
-            <h2 id="whats-here" className="text-3xl">{t("neighbourhood.categoriesTitle")}</h2>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {byCategory.map((c) => {
-                return (
-                  <li key={c.key}>
-                    <Link href={href(`/c/${c.key}/${n.slug}`)} className="inline-flex items-center gap-2 rounded-full border-2 border-navy bg-white px-4 py-2 font-bold hover:bg-yellow">
-                      <CategoryIcon categoryKey={c.key} className="h-4 w-4" />
-                      {t(`categories.${c.key}` as MessageKey)} <span className="text-navy-300">{c.count}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        )}
-
-        {byCategory.map((c) => (
-          <section key={c.key} aria-labelledby={`cat-${c.key}`}>
-            <div className="flex items-end justify-between gap-4">
-              <h2 id={`cat-${c.key}`} className="text-2xl">{t("neighbourhood.best", { category: t(`categories.${c.key}` as MessageKey).toLowerCase(), name: n.name })}</h2>
-              {c.count > c.items.length && <Link href={href(`/c/${c.key}/${n.slug}`)} className="shrink-0 font-bold underline">{t("home.seeAll")}</Link>}
-            </div>
-            <div className="mt-4">
-              <ListingList>
-                {c.items.map((l, i) => (
-                  <ListingCard key={l.id} card={l} rank={i + 1} t={t} href={href} voteLabels={vl} />
-                ))}
-              </ListingList>
-            </div>
-          </section>
-        ))}
-        {listings.length === 0 && <p className="text-lg">{t("common.noListings")}</p>}
+        <section aria-labelledby="whats-here">
+          <h2 id="whats-here" className="text-3xl">{t("neighbourhood.categoriesTitle")}</h2>
+          <div className="mt-5">
+            <NeighbourhoodExplorer
+              categories={city.categories.map((k) => ({ key: k, label: t(`categories.${k}` as MessageKey), count: counts[k] ?? 0 }))}
+              sections={Object.fromEntries(
+                byCategory.map((c) => [
+                  c.key,
+                  <section key={c.key} aria-labelledby={`cat-${c.key}`}>
+                    <div className="flex items-end justify-between gap-4">
+                      <h3 id={`cat-${c.key}`} className="text-2xl">{t("neighbourhood.best", { category: t(`categories.${c.key}` as MessageKey).toLowerCase(), name: n.name })}</h3>
+                      {c.count > c.items.length && <Link href={href(`/c/${c.key}/${n.slug}`)} className="shrink-0 font-bold underline">{t("home.seeAll")}</Link>}
+                    </div>
+                    <div className="mt-4">
+                      <ListingList>
+                        {c.items.map((l, i) => (
+                          <ListingCard key={l.id} card={l} rank={i + 1} t={t} href={href} voteLabels={vl} />
+                        ))}
+                      </ListingList>
+                    </div>
+                  </section>,
+                ]),
+              )}
+              map={{
+                config: mapConfig(city),
+                labels: mapLabels(t),
+                pins: listings.map((l) => ({ slug: l.slug, name: l.name, categoryKey: l.categoryKey, verified: l.verified, hasVideo: l.hasVideo, score: l.score, lng: l.lng, lat: l.lat })),
+                neighbourhoodsUrl: "/api/map/neighbourhoods",
+                focus: { bbox: n.bbox, neighbourhoodSlug: n.slug },
+                listingPrefix: href("/p/"),
+                neighbourhoodPrefix: href("/n/"),
+              }}
+              labels={{ all: t("neighbourhood.allCategories"), empty: t("neighbourhood.emptyCategory", { name: n.name }), choose: t("neighbourhood.chooseCategory") }}
+            />
+          </div>
+        </section>
 
         {videos.length > 0 && (
           <section aria-labelledby="nb-videos">

@@ -20,7 +20,8 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "dashboard": "Dashboard",
-    "compare": "Compare"
+    "compare": "Compare",
+    "allNeighbourhoods": "All neighbourhoods"
   },
   "home": {
     "eyebrow": "{city}, Kazakhstan",
@@ -38,7 +39,9 @@
     "businessTitle": "Run a place in {city}?",
     "businessBody": "Claim your free listing or add a new one. Upgrading adds a verified badge and a richer profile, but never a higher ranking.",
     "businessCta": "List your business",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "videosEmpty": "Our latest videos from around the city will appear here.",
+    "videosYoutube": "Watch on YouTube"
   },
   "categories": {
     "hotels": "Hotels",
@@ -233,7 +236,8 @@
     "emptyCta": "Know a great place? Business owners can add it.",
     "filterNeighbourhood": "Filter by neighbourhood",
     "allCategories": "All categories",
-    "thin": "Only a few places are listed here so far."
+    "thin": "Only a few places are listed here so far.",
+    "faqTitle": "{category} in {city}: questions and answers"
   },
   "neighbourhood": {
     "indexTitle": "Neighbourhoods of {city}",
@@ -246,7 +250,10 @@
     "noIntro": "",
     "empty": "No neighbourhoods have been loaded yet.",
     "inDistrict": "In {district}",
-    "best": "Best {category} in {name}"
+    "best": "Best {category} in {name}",
+    "allCategories": "Everything",
+    "chooseCategory": "Show on the map",
+    "emptyCategory": "Nothing listed in {name} for this category yet."
   },
   "leaderboards": {
     "title": "Leaderboards",

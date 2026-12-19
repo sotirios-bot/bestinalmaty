@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus } from "lucide-react";
 import { CompareTable, scoreText } from "@/components/compare/CompareTable";
 import { VerifiedBadge } from "@/components/listing/VerifiedBadge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { btn, container, field } from "@/components/ui/styles";
+import { SearchBox } from "@/components/forms/SearchBox";
+import { container } from "@/components/ui/styles";
 import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
-import { listingCardsBySlugs, search } from "@/lib/data/listings";
+import { categoriesFor } from "@/lib/data/city";
+import { listingCardsBySlugs } from "@/lib/data/listings";
 import type { MessageKey } from "@/lib/i18n/messages";
 
 const MAX = 4;
@@ -38,36 +39,22 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
   const sp = await searchParams;
   const [city, locale, t, href] = await Promise.all([getCity(), getLocale(), getT(), getHref()]);
   const ids = parseIds(sp.ids);
-  const q = String(sp.q ?? "").trim().slice(0, 80);
   const cards = await listingCardsBySlugs(city.slug, locale, ids);
   const ordered = ids.map((id) => cards.find((c) => c.slug === id)).filter((c) => c !== undefined);
   const link = (list: string[]) => href(`/compare/places${list.length ? `?ids=${list.join(",")}` : ""}`);
-  const results = q.length >= 2 && ordered.length < MAX ? (await search(city.slug, locale, q)).listings.filter((l) => !ids.includes(l.slug)).slice(0, 8) : [];
 
   return (
     <>
       {ordered.length < MAX && (
-        <form action={href("/compare/places")} method="get" className="mt-6 flex max-w-xl gap-2" role="search">
-          {ordered.length > 0 && <input type="hidden" name="ids" value={ordered.map((c) => c.slug).join(",")} />}
-          <label htmlFor="cq" className="sr-only">{t("compare.pickPlaces")}</label>
-          <input id="cq" name="q" defaultValue={q} placeholder={t("compare.pickPlaces")} className={field} autoComplete="off" />
-          <button className={btn.primary}>{t("nav.search")}</button>
-        </form>
-      )}
-      {results.length > 0 && (
-        <ul className="mt-3 max-w-xl divide-y-2 divide-line rounded-2xl border-2 border-navy bg-white">
-          {results.map((r) => (
-            <li key={r.slug}>
-              <Link href={link([...ordered.map((c) => c.slug), r.slug])} className="flex items-center justify-between gap-3 px-4 py-2 hover:bg-grey" prefetch={false}>
-                <span>
-                  <span className="font-bold">{r.name}</span>{" "}
-                  <span className="text-sm text-navy-300">{t(`categories.${r.categoryKey}` as MessageKey)}{r.neighbourhoodName ? ` · ${r.neighbourhoodName}` : ""}</span>
-                </span>
-                <span className="inline-flex items-center gap-1 text-sm font-bold"><Plus className="h-4 w-4" aria-hidden="true" />{t("compare.add")}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-6">
+          <SearchBox
+            categories={(await categoriesFor(city)).map((c) => ({ key: c.key, label: t(`categories.${c.key}` as MessageKey), href: href(`/c/${c.key}`) }))}
+            listingPrefix={href("/p/")}
+            pickHref={link([...ordered.map((c) => c.slug), "{slug}"]).replace("%7Bslug%7D", "{slug}")}
+            exclude={ordered.map((c) => c.slug)}
+            labels={{ label: t("compare.pickPlaces"), placeholder: t("compare.pickPlaces"), submit: t("compare.add"), noResults: t("search.noResults", { q: "{q}" }), categories: t("nav.categories"), places: t("search.places") }}
+          />
+        </div>
       )}
       {ordered.length < 2 && <p className="mt-6 text-navy-300">{t("compare.empty")}</p>}
       {ordered.length > 0 && (

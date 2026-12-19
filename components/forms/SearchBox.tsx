@@ -11,6 +11,10 @@ import { track } from "@/lib/analytics/events";
 export interface SearchBoxProps {
   categories: { key: string; label: string; href: string }[];
   listingPrefix: string;
+  /** Picking mode (compare page): where a chosen place goes, with {slug}; categories are not suggested. */
+  pickHref?: string;
+  /** Places not to suggest (already picked). */
+  exclude?: string[];
   labels: { label: string; placeholder: string; submit: string; noResults: string; categories: string; places: string };
 }
 
@@ -29,9 +33,10 @@ function matchCategories(term: string, cats: SearchBoxProps["categories"]) {
 
 /**
  * Search as you type: matching categories and places appear under the box.
- * Pressing Search opens the best matching category page.
+ * Enter (or the button) opens the highlighted suggestion, else the best
+ * matching category page. In picking mode it adds the top place instead.
  */
-export function SearchBox({ categories, listingPrefix, labels }: SearchBoxProps) {
+export function SearchBox({ categories, listingPrefix, labels, pickHref, exclude = [] }: SearchBoxProps) {
   const router = useRouter();
   const id = useId();
   const [q, setQ] = useState("");
@@ -42,12 +47,13 @@ export function SearchBox({ categories, listingPrefix, labels }: SearchBoxProps)
   const seq = useRef(0);
   const box = useRef<HTMLDivElement>(null);
 
-  const cats = matchCategories(q, categories).slice(0, 3);
+  const cats = pickHref ? [] : matchCategories(q, categories).slice(0, 3);
+  const shownPlaces = places.filter((p) => !exclude.includes(p.slug));
   const options = [
     ...cats.map((c) => ({ id: `c-${c.key}`, href: c.href, kind: "category" as const, title: c.label, sub: labels.categories, icon: c.key })),
-    ...places.map((p) => ({
+    ...shownPlaces.map((p) => ({
       id: `p-${p.slug}`,
-      href: listingPrefix + p.slug,
+      href: pickHref ? pickHref.replace("{slug}", p.slug) : listingPrefix + p.slug,
       kind: "place" as const,
       title: p.name,
       sub: [categories.find((c) => c.key === p.categoryKey)?.label, p.neighbourhoodName].filter(Boolean).join(" · "),
@@ -88,6 +94,12 @@ export function SearchBox({ categories, listingPrefix, labels }: SearchBoxProps)
     if (term.length < 2) return;
     track({ event: "search", search_term: term.slice(0, 100) });
     if (active >= 0 && options[active]) return go(options[active].href);
+    if (pickHref) {
+      if (options[0]) return go(options[0].href);
+      setNotFound(true);
+      setOpen(true);
+      return;
+    }
     const cat = cats[0] ?? categories.find((c) => c.key === places[0]?.categoryKey);
     if (cat) return go(cat.href);
     setNotFound(true);

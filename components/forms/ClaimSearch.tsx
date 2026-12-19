@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { findExistingAction } from "@/app/actions/listing";
 import { field } from "@/components/ui/styles";
@@ -8,6 +9,7 @@ import { field } from "@/components/ui/styles";
 type Result = Awaited<ReturnType<typeof findExistingAction>>[number];
 
 export function ClaimSearch(props: { claimPrefix: string; placeholder: string; claimLabel: string; claimedLabel: string; noneLabel: string; addLabel: string; addHref: string }) {
+  const router = useRouter();
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Result[] | null>(null);
   useEffect(() => {
@@ -18,7 +20,24 @@ export function ClaimSearch(props: { claimPrefix: string; placeholder: string; c
   const shown = q.trim().length < 2 ? null : results;
   return (
     <div>
-      <input value={q} onChange={(e) => setQ(e.target.value)} className={field} placeholder={props.placeholder} aria-label={props.placeholder} />
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        onKeyDown={async (e) => {
+          if (e.key !== "Enter" || q.trim().length < 2) return;
+          e.preventDefault();
+          // Enter: search now, then open the first claimable match.
+          const r = shown ?? (await findExistingAction(q).catch(() => []));
+          setResults(r);
+          const first = r.find((x) => !x.claimed);
+          if (first) router.push(props.claimPrefix + first.slug);
+        }}
+        className={field}
+        placeholder={props.placeholder}
+        aria-label={props.placeholder}
+        autoComplete="off"
+      />
       {shown && (
         <ul className="mt-3 divide-y divide-line rounded-xl border-2 border-navy/20" aria-live="polite">
           {shown.map((r) => (

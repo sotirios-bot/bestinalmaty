@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, List } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { SocialIcon } from "@/components/brand/SocialIcon";
 import { CategoryChips } from "@/components/listing/CategoryChips";
 import { ListingCard, ListingList } from "@/components/listing/ListingCard";
 import { NeighbourhoodCard } from "@/components/listing/NeighbourhoodCard";
@@ -141,15 +142,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {videos.length > 0 && (
-        <section className={`${container} py-16`}>
-          <SectionHead title={t("home.videosTitle")} href={href("/videos")} more={t("home.seeAll")} />
-          <div className="mt-6">
-            <VideoCardGrid videos={videos} href={href} t={t} locale={locale} />
-          </div>
-        </section>
-      )}
-
       <section className="bg-navy py-16 text-white on-navy">
         <div className={`${container} flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between`}>
           <div>
@@ -157,6 +149,31 @@ export default async function HomePage() {
             <p className="mt-3 max-w-2xl text-lg">{t("home.businessBody")}</p>
           </div>
           <Link href={href("/for-business")} className={btn.yellow}>{t("home.businessCta")}</Link>
+        </div>
+      </section>
+
+      <section className={`${container} py-16`} aria-labelledby="home-videos">
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="home-videos" className="text-3xl sm:text-4xl">{t("home.videosTitle")}</h2>
+          {videos.length > 0 && (
+            <Link href={href("/videos")} className="inline-flex shrink-0 items-center gap-1 font-bold underline">
+              {t("home.seeAll")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+        <div className="mt-6">
+          {videos.length > 0 ? (
+            <VideoCardGrid videos={videos} href={href} t={t} locale={locale} />
+          ) : (
+            <div className="flex flex-col items-start gap-4 rounded-[var(--radius-card)] border-2 border-dashed border-navy p-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-lg">{t("home.videosEmpty")}</p>
+              {city.social.youtube && (
+                <a href={city.social.youtube} target="_blank" rel="noopener" className={btn.primary}>
+                  <SocialIcon network="youtube" className="h-5 w-5" /> {t("home.videosYoutube")}
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </>

@@ -22,7 +22,26 @@ const g = globalThis as unknown as { __biaPglite?: PGlite };
 
 /** One PGlite per process (survives hot reloads, which would otherwise open the folder twice). */
 export function previewClient(dir = PREVIEW_DIR): PGlite {
-  return (g.__biaPglite ??= new PGlite(dir, { extensions: { postgis, pg_trgm, unaccent, citext } }));
+  if (!g.__biaPglite) {
+    const db = new PGlite(dir, { extensions: { postgis, pg_trgm, unaccent, citext } });
+    g.__biaPglite = db;
+    // Close cleanly on Ctrl+C: a database killed mid-write may not open again.
+    let closing = false;
+    const close = (signal: NodeJS.Signals) => {
+      if (closing) return;
+      closing = true;
+      db.close()
+        .catch(() => {})
+        .finally(() => process.kill(process.pid, signal));
+    };
+    for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.once(sig, () => close(sig));
+  }
+  return g.__biaPglite;
+}
+
+/** Forgets the open client (used by setup to recreate a folder that won't open). */
+export function resetPreviewClient() {
+  g.__biaPglite = undefined;
 }
 
 /**
