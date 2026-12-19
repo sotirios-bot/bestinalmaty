@@ -3,8 +3,8 @@
 # database, fills it with clearly fictional demo content, writes .env.local.
 set -euo pipefail
 
-corepack enable
-corepack prepare pnpm@10.28.0 --activate
+# npm's global folder is writable by the container user (corepack enable needs root).
+command -v pnpm >/dev/null 2>&1 || npm install -g pnpm@10.28.0
 pnpm install --frozen-lockfile
 
 if [ ! -f .env.local ]; then
