@@ -40,9 +40,13 @@ All maps are Google Maps under the Google Maps Platform terms. With `NEXT_PUBLIC
 
 The homepage "Weather now" tile uses MET Norway's free Locationforecast API (no key, CC BY 4.0, credited on the card), cached for 30 minutes. If it can't be reached, the tile is hidden.
 
+## 3b2. Exchange rates (National Bank of Kazakhstan)
+
+USD and EUR tiles use the official daily rates from the NBK's public feed (nationalbank.kz/rss/rates_all.xml, no key), cached for an hour. Hidden as "not available" if the feed can't be reached.
+
 ## 3c. City facts
 
-Population: Bureau of National Statistics (stat.gov.kz, region Almaty). Area: the Almaty city page on gov.kz. Both are in `content/almaty/about.ts` with their source links; update the population when a new figure is published.
+Population: Bureau of National Statistics (stat.gov.kz, region Almaty). Area: the Almaty city page on gov.kz. Monthly cost of living: the official subsistence minimum set by the budget law (50,851 ₸ per person per month in 2026). All are in `content/almaty/about.ts` with their source links; update them when new figures are published. The homepage "Useful information" (`content/almaty/useful.ts`) quotes a 2026 visitor guide for taxi fares, with the source shown.
 
 ## 4. Videos (YouTube Data API v3)
 

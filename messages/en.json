@@ -28,7 +28,7 @@
     "title": "The best of {city}, picked by locals!",
     "lead": "Find hotels, cafés, restaurants and more in every neighbourhood of {city}, watch videos, street interviews and get a real feel of life in {city}, Kazakhstan.",
     "browseCategories": "Browse by category",
-    "neighbourhoodsTitle": "Neighbourhoods",
+    "neighbourhoodsTitle": "{city} Neighbourhoods",
     "neighbourhoodsEmpty": "Neighbourhoods will appear here soon.",
     "videosTitle": "Latest videos",
     "businessTitle": "Run a place in {city}?",
@@ -95,8 +95,7 @@
     "size": "Size",
     "weather": "Weather now",
     "weatherCredit": "Weather data: MET Norway",
-    "historyTitle": "A short history",
-    "sources": "Sources",
+    "historyTitle": "Short history of {city}",
     "sky": {
       "thunder": "Thunderstorms",
       "sleet": "Sleet",
@@ -107,7 +106,20 @@
       "fair": "Mostly clear",
       "partlycloudy": "Partly cloudy",
       "cloudy": "Cloudy"
-    }
+    },
+    "forecast": "Weather forecast",
+    "costOfLiving": "Monthly cost of living",
+    "perMonth": "/ month",
+    "usd": "Tenge to US dollar",
+    "eur": "Tenge to euro",
+    "ratesDate": "Official rate, {date}",
+    "ratesCredit": "National Bank of Kazakhstan",
+    "localTime": "Local time",
+    "timeZone": "UTC+5 all year",
+    "emergency": "Emergency",
+    "emergencyNote": "Police, fire and ambulance",
+    "unavailable": "Not available right now",
+    "source": "Source"
   },
   "contact": {
     "title": "Contact & collaborate",
@@ -503,5 +515,9 @@
   "badge": {
     "verified": "Verified on {brandName}",
     "inactive": "{brandName} listing"
+  },
+  "useful": {
+    "title": "Useful information for {city}",
+    "lead": "SIM cards, taxis, food apps and the other things worth knowing on your first day."
   }
 }

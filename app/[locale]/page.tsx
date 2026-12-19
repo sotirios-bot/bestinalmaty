@@ -5,6 +5,7 @@ import { CategoryChips } from "@/components/listing/CategoryChips";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { NeighbourhoodCard } from "@/components/listing/NeighbourhoodCard";
 import { AboutCity } from "@/components/home/AboutCity";
+import { UsefulInfo } from "@/components/home/UsefulInfo";
 import { GoogleMap } from "@/components/map/GoogleMap";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SearchBox } from "@/components/forms/SearchBox";
@@ -144,7 +145,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <AboutCity t={t} cityName={city.name} lat={lat} lng={lng} />
+      <AboutCity t={t} cityName={city.name} lat={lat} lng={lng} timeZone={city.timezone} locale={locale} />
+      <UsefulInfo t={t} cityName={city.name} />
     </>
   );
 }

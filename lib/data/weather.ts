@@ -14,23 +14,69 @@ export interface WeatherNow {
   symbol: string;
 }
 
-async function fetchWeather(lat: number, lng: number): Promise<WeatherNow> {
+export interface ForecastDay {
+  /** YYYY-MM-DD in Almaty time. */
+  date: string;
+  minC: number;
+  maxC: number;
+  symbol: string;
+}
+
+export interface Weather {
+  now: WeatherNow;
+  /** The next three days. */
+  days: ForecastDay[];
+}
+
+interface Step {
+  time: string;
+  data: {
+    instant: { details: { air_temperature: number } };
+    next_1_hours?: { summary: { symbol_code: string } };
+    next_6_hours?: { summary: { symbol_code: string } };
+  };
+}
+
+const clean = (s?: string) => (s ?? "").replace(/_(day|night|polartwilight)$/, "");
+
+async function fetchWeather(lat: number, lng: number, timeZone: string): Promise<Weather> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 1800, expire: 7200 });
   const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat.toFixed(3)}&lon=${lng.toFixed(3)}`;
   const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(4000) });
   if (!res.ok) throw new Error(`MET ${res.status}`);
-  const body = (await res.json()) as {
-    properties: { timeseries: { data: { instant: { details: { air_temperature: number } }; next_1_hours?: { summary: { symbol_code: string } } } }[] };
+  const steps = ((await res.json()) as { properties: { timeseries: Step[] } }).properties.timeseries;
+  const first = steps[0]?.data;
+  if (!first) throw new Error("MET: no data");
+  const dayOf = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+  const hourOf = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" });
+  const today = dayOf.format(new Date(steps[0].time));
+  const byDay = new Map<string, { temps: number[]; symbol: string; noonGap: number }>();
+  for (const s of steps) {
+    const t = new Date(s.time);
+    const d = dayOf.format(t);
+    if (d === today) continue;
+    const e = byDay.get(d) ?? { temps: [], symbol: "", noonGap: 99 };
+    e.temps.push(s.data.instant.details.air_temperature);
+    // The day's sky: the 6-hour summary starting closest to noon.
+    const gap = Math.abs(Number(hourOf.format(t)) - 12);
+    const sym = clean(s.data.next_6_hours?.summary.symbol_code);
+    if (sym && gap < e.noonGap) {
+      e.symbol = sym;
+      e.noonGap = gap;
+    }
+    byDay.set(d, e);
+  }
+  const days = [...byDay.entries()].slice(0, 3).map(([date, e]) => ({ date, minC: Math.round(Math.min(...e.temps)), maxC: Math.round(Math.max(...e.temps)), symbol: e.symbol }));
+  return {
+    now: { tempC: Math.round(first.instant.details.air_temperature), symbol: clean(first.next_1_hours?.summary.symbol_code ?? first.next_6_hours?.summary.symbol_code) },
+    days,
   };
-  const now = body.properties.timeseries[0]?.data;
-  if (!now) throw new Error("MET: no data");
-  return { tempC: Math.round(now.instant.details.air_temperature), symbol: (now.next_1_hours?.summary.symbol_code ?? "").replace(/_(day|night|polartwilight)$/, "") };
 }
 
-/** null when the weather service can't be reached: the card then hides the tile. */
-export async function weatherNow(lat: number, lng: number): Promise<WeatherNow | null> {
-  return fetchWeather(lat, lng).catch(() => null);
+/** null when the weather service can't be reached: the card then hides those tiles. */
+export async function weather(lat: number, lng: number, timeZone: string): Promise<Weather | null> {
+  return fetchWeather(lat, lng, timeZone).catch(() => null);
 }
 
 const KINDS: [RegExp, WeatherKind][] = [

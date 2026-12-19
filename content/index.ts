@@ -22,4 +22,5 @@ export function neighbourhoodCopy(citySlug: string, slug: string): Neighbourhood
 }
 
 export { CITY_FACTS } from "./almaty/about";
-export type { CityFacts } from "./types";
+export { USEFUL_INFO } from "./almaty/useful";
+export type { CityFacts, UsefulInfo } from "./types";

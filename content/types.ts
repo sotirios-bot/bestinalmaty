@@ -27,6 +27,26 @@ export interface NeighbourhoodSeed {
 export interface CityFacts {
   population: { value: string; asOf: string; source: string };
   area: { value: string; source: string };
-  /** Short history. Wrap key points in **double asterisks**. */
-  history: string[];
+  /** Official monthly subsistence minimum per person (a floor, not a typical budget). */
+  costOfLiving: { value: string; note: string; source: string };
+  /** Three short paragraphs. Plain text. */
+  history: { title: string; text: string }[];
+}
+
+export interface UsefulLink {
+  name: string;
+  url: string;
+  note?: string;
+}
+
+/** The homepage "Useful information" section. Facts only; prices carry their source. */
+export interface UsefulInfo {
+  sections: {
+    key: string;
+    title: string;
+    text: string;
+    links?: UsefulLink[];
+    /** Small print, e.g. where a figure comes from. */
+    source?: { label: string; url: string };
+  }[];
 }

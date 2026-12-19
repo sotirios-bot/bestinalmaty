@@ -1,0 +1,46 @@
+import "server-only";
+import { cacheLife } from "next/cache";
+
+/**
+ * Official tenge exchange rates from the National Bank of Kazakhstan's public
+ * rates feed (no key). Cached for an hour; the NBK sets the rate once a day.
+ */
+const FEED = "https://nationalbank.kz/rss/rates_all.xml";
+
+export interface Rates {
+  /** Tenge for 1 unit of each currency. */
+  USD: number;
+  EUR: number;
+  /** Date the NBK set the rates, as published (e.g. "19.12.2026"). */
+  date: string;
+}
+
+/** Reads <item><title>USD</title><pubDate>…</pubDate><description>470.12</description><quant>1</quant></item>. */
+export function parseNbkRates(xml: string): Rates | null {
+  const get = (code: string) => {
+    const item = xml.split(/<item>/i).find((x) => new RegExp(`<title>\\s*${code}\\s*</title>`, "i").test(x));
+    if (!item) return null;
+    const value = Number(item.match(/<description>\s*([\d.,]+)\s*<\/description>/i)?.[1]?.replace(",", "."));
+    const quant = Number(item.match(/<quant>\s*(\d+)\s*<\/quant>/i)?.[1] ?? 1) || 1;
+    const date = item.match(/<pubDate>\s*([^<]+?)\s*<\/pubDate>/i)?.[1] ?? "";
+    return Number.isFinite(value) && value > 0 ? { rate: value / quant, date } : null;
+  };
+  const usd = get("USD");
+  const eur = get("EUR");
+  return usd && eur ? { USD: usd.rate, EUR: eur.rate, date: usd.date } : null;
+}
+
+async function fetchRates(): Promise<Rates> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+  const res = await fetch(FEED, { signal: AbortSignal.timeout(4000) });
+  if (!res.ok) throw new Error(`NBK ${res.status}`);
+  const r = parseNbkRates(await res.text());
+  if (!r) throw new Error("NBK: rates not found");
+  return r;
+}
+
+/** null when the National Bank can't be reached: the card then hides the rate tiles. */
+export async function tengeRates(): Promise<Rates | null> {
+  return fetchRates().catch(() => null);
+}
