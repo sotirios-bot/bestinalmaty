@@ -1,13 +1,12 @@
 import "server-only";
 import { headers } from "next/headers";
 import type { CityConfig } from "@/config/cities";
-import { cityForHost, publicPath } from "@/lib/city/routing";
-import { CITIES } from "@/config/cities";
+import { publicPath } from "@/lib/city/routing";
 
-/** Absolute origin for the request's city: the real domain in production or on the city host, else the request host. */
+/** Absolute origin: the real domain in production, else the request host. */
 export async function originFor(city: CityConfig): Promise<string> {
+  if (process.env.VERCEL_ENV === "production") return `https://${city.domain}`;
   const host = (await headers()).get("host");
-  if (process.env.VERCEL_ENV === "production" || cityForHost(CITIES, host)) return `https://${city.domain}`;
   return `http://${host ?? "localhost:3000"}`;
 }
 

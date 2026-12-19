@@ -6,3 +6,13 @@ export interface CategoryCopy {
   /** Exactly five. Wrap key phrases of answers in **double asterisks**. */
   faqs: { q: string; a: string }[];
 }
+
+export interface NeighbourhoodSeed {
+  slug: string;
+  name: string;
+  /** Approximate centre. */
+  lng: number;
+  lat: number;
+  /** One sentence shown on the neighbourhood page. */
+  note: string;
+}

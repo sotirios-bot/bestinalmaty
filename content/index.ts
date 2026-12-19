@@ -1,5 +1,6 @@
 import { ALMATY_CATEGORIES } from "./almaty/categories";
-import type { CategoryCopy } from "./types";
+import { ALMATY_NEIGHBOURHOODS } from "./almaty/neighbourhoods";
+import type { CategoryCopy, NeighbourhoodSeed } from "./types";
 
 const BY_CITY: Record<string, Record<string, CategoryCopy>> = { almaty: ALMATY_CATEGORIES };
 
@@ -8,4 +9,9 @@ export function categoryCopy(citySlug: string, category: string): CategoryCopy |
   return BY_CITY[citySlug]?.[category] ?? null;
 }
 
-export type { CategoryCopy };
+/** The curated neighbourhood list for a city. */
+export function neighbourhoodList(citySlug: string): NeighbourhoodSeed[] {
+  return citySlug === "almaty" ? ALMATY_NEIGHBOURHOODS : [];
+}
+
+export type { CategoryCopy, NeighbourhoodSeed };

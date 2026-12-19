@@ -25,15 +25,11 @@ Pushed with `track()` from `lib/analytics/events.ts` (typed, so names stay consi
 | `filter_category` | `category` | M2 |
 | `search` | `search_term` | M3 |
 | `view_listing` | `listing_id`, `category` | M3 |
-| `vote_start`, `vote_cast` | `target_type`, `target_id`, `value` | M4 |
-| `subscribe_start`, `subscribe_verified` | | M4 |
 | `video_play` | `video_id` | M5 |
 | `click_contact` | `listing_id`, `contact_type` | M3/M6 |
 | `biz_landing_cta` | `cta` | M6 |
 | `listing_wizard_step` | `step`, `plan` | M6 |
-| `claim_start`, `claim_verified` | `listing_id` | M6 |
 | `begin_checkout` | `listing_id`, `value`, `currency` | M7 |
 | `purchase` | sent server-side via the Measurement Protocol | M7 |
-| `compare_view` | `compare_type`, `ids` | M9 |
 
 Owner dashboard stats (views, contact clicks) are counted first-party without cookies or personal data, so they work whatever the visitor chooses.

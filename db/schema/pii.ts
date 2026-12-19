@@ -86,7 +86,7 @@ export const contactMessages = pii.table(
   {
     id: id(),
     citySlug: text("city_slug").notNull(),
-    kind: text("kind").$type<"contact" | "collaborate">().notNull(),
+    kind: text("kind").$type<"contact" | "collaborate" | "claim">().notNull(),
     name: text("name").notNull(),
     email: citext("email").notNull(),
     company: text("company"),

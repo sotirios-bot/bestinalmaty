@@ -1,55 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { base32Decode, base32Encode, generateTotpSecret, totpAt, verifyTotp } from "@/lib/auth/totp";
 import { formatKzPhone, normaliseKzPhone, whatsappUrl } from "@/lib/content/phone";
 import { checkContent } from "@/lib/content/rules";
 import { hhmm, isOpenAt, monthKey, previousMonthKey } from "@/lib/time";
-import { displayScore, wilsonScore } from "@/lib/votes/score";
-
-describe("wilson score", () => {
-  it("is null without votes and rewards volume", () => {
-    expect(wilsonScore(0, 0)).toBeNull();
-    expect(wilsonScore(1, 0)!).toBeCloseTo(20.65, 1);
-    expect(wilsonScore(10, 0)!).toBeCloseTo(72.25, 1);
-    expect(wilsonScore(100, 0)!).toBeGreaterThan(96);
-    expect(wilsonScore(50, 50)!).toBeCloseTo(40.38, 1);
-    // A place with many mostly-positive votes beats one with a single vote.
-    expect(wilsonScore(90, 10)!).toBeGreaterThan(wilsonScore(3, 0)!);
-    expect(wilsonScore(0, 5)!).toBeCloseTo(0, 5);
-  });
-
-  it("stays within 0–100", () => {
-    for (const [u, d] of [[0, 1], [1, 1], [7, 3], [1000, 1], [0, 1000]]) {
-      const s = wilsonScore(u, d)!;
-      expect(s).toBeGreaterThanOrEqual(0);
-      expect(s).toBeLessThanOrEqual(100);
-    }
-  });
-
-  it("rounds for display", () => {
-    expect(displayScore(72.4)).toBe(72);
-    expect(displayScore(null)).toBeNull();
-  });
-});
-
-describe("TOTP (RFC 6238)", () => {
-  // RFC 6238 test secret "12345678901234567890" (SHA-1), truncated to 6 digits.
-  const secret = base32Encode(Buffer.from("12345678901234567890"));
-  it("matches the RFC test vectors", () => {
-    expect(totpAt(secret, 59_000)).toBe("287082");
-    expect(totpAt(secret, 1111111109_000)).toBe("081804");
-    expect(totpAt(secret, 1234567890_000)).toBe("005924");
-  });
-  it("accepts ±1 step and rejects others", () => {
-    const now = 1_700_000_000_000;
-    expect(verifyTotp(secret, totpAt(secret, now - 30_000), now)).toBe(true);
-    expect(verifyTotp(secret, totpAt(secret, now - 90_000), now)).toBe(false);
-    expect(verifyTotp(secret, "abc", now)).toBe(false);
-  });
-  it("round-trips base32", () => {
-    const s = generateTotpSecret();
-    expect(base32Encode(base32Decode(s))).toBe(s);
-  });
-});
 
 describe("Kazakhstan phone numbers", () => {
   it("normalises common formats to E.164", () => {

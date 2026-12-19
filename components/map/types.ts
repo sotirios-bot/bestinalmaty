@@ -16,8 +16,6 @@ export interface PinFeature {
   name: string;
   categoryKey: string;
   verified: boolean;
-  hasVideo: boolean;
-  score: number | null;
   lng: number;
   lat: number;
 }
@@ -28,7 +26,5 @@ export interface MapLabels {
   noKey: string;
   reset: string;
   places: string;
-  score: string;
-  newLabel: string;
   open: string;
 }

@@ -9,7 +9,6 @@ export interface NavItem {
 
 /** Primary navigation (after the Categories and Neighbourhoods dropdowns). */
 export const PRIMARY_NAV: readonly NavItem[] = [
-  { path: "/leaderboards", labelKey: "nav.leaderboards", live: true },
   { path: "/videos", labelKey: "nav.videos", live: true },
 ];
 

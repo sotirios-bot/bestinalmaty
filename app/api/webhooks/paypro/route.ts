@@ -4,14 +4,12 @@ import { getDb } from "@/db/client";
 import { listings } from "@/db/schema/public";
 import { getPerson } from "@/lib/auth/people";
 import { tags } from "@/lib/cache-tags";
-import { CITIES } from "@/config/cities";
+import { CITY } from "@/config/cities";
 import { getEmailProvider } from "@/lib/email";
 import { receiptEmail } from "@/lib/email/templates";
 import { sendPurchase } from "@/lib/integrations/ga4";
 import { parseIpn, verifyIpnSignature } from "@/lib/payments/paypro";
 import { handleIpn } from "@/lib/payments/service";
-import { rows } from "@/lib/data/sql";
-import { sql } from "drizzle-orm";
 
 /** PayPro Global IPN endpoint. Raw events are always stored; processing is idempotent. */
 export async function POST(req: Request) {
@@ -30,8 +28,7 @@ export async function POST(req: Request) {
 
   if (result.outcome === "processed" && result.listingId) {
     const [l] = await getDb().select({ name: listings.name, cityId: listings.cityId }).from(listings).where(eq(listings.id, result.listingId)).limit(1);
-    const [c] = await rows<{ slug: string }>(sql`SELECT slug FROM cities WHERE id = ${l?.cityId}`);
-    const city = CITIES.find((x) => x.slug === c?.slug);
+    const city = l ? CITY : undefined;
     if (city) revalidateTag(tags.listings(city.slug), "max");
     if (city && result.paidUntil && (ipn.kind === "order_charged" || ipn.kind === "subscription_charged")) {
       const owner = ipn.ownerId ? await getPerson(ipn.ownerId) : undefined;

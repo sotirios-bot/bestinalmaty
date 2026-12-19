@@ -50,7 +50,6 @@ export const cityConfigSchema = z
     youtubeChannelId: tbd(z.string()),
     /** Videos at or under this length are treated as Shorts and excluded. */
     shortsMaxSeconds: z.number().int().positive(),
-    beehiivPublicationId: tbd(z.string()),
     social: z.object({
       youtube: tbd(z.url()),
       tiktok: tbd(z.url()),

@@ -14,7 +14,7 @@ export async function resetTestDb() {
   await sql.unsafe(`DROP SCHEMA IF EXISTS pii CASCADE; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;`);
   await sql.end();
   await runMigrations({ DATABASE_URL: TEST_DB, PII_DATABASE_URL: TEST_DB } as unknown as NodeJS.ProcessEnv);
-  await syncCities(TEST_DB, CITIES);
+  await syncCities(TEST_DB, CITIES, { neighbourhoods: false });
 }
 
 /** A square polygon (EWKT MultiPolygon) around a point, ±d degrees. */

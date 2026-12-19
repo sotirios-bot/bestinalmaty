@@ -17,22 +17,6 @@ function wrap(city: CityConfig, bodyHtml: string): string {
 </div></body></html>`;
 }
 
-const codeBlock = (code: string) =>
-  `<p style="font-size:34px;font-weight:800;letter-spacing:8px;background:#F4F4F2;border-radius:12px;padding:12px 0;text-align:center">${esc(code)}</p>`;
-
-export function signInCodeEmail(city: CityConfig, to: string, code: string, purpose: "voter" | "owner" | "admin"): EmailMessage {
-  const why =
-    purpose === "voter" ? "to confirm your email and start voting" : purpose === "owner" ? "to sign in to your business dashboard" : "to sign in to the admin panel";
-  return {
-    to,
-    subject: `${code} is your ${city.brandName} code`,
-    tag: `signin-${purpose}`,
-    text: `Your ${city.brandName} code is ${code}\n\nUse it ${why}. It expires in 10 minutes.\n\nIf you didn't ask for this, you can ignore this email.`,
-    html: wrap(city, `<p>Use this code ${esc(why)}:</p>${codeBlock(code)}<p style="color:#5b6b7c">It expires in 10 minutes. If you didn't ask for it, ignore this email.</p>`),
-  };
-}
-
-/** One-click sign-in link for business owners. With a listing name, it also confirms that listing's submission. */
 export function signInLinkEmail(city: CityConfig, to: string, url: string, listingName?: string | null): EmailMessage {
   const what = listingName ? `confirm your email and send ${listingName} for review` : "sign in to your business dashboard";
   return {
@@ -44,16 +28,6 @@ export function signInLinkEmail(city: CityConfig, to: string, url: string, listi
       city,
       `<p>Click the button to ${esc(what)}.</p><p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;background:#0B1F33;color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px">${listingName ? "Confirm my email" : "Sign in"}</a></p><p style="color:#5b6b7c">The link works once and expires in 30 minutes. If you didn't ask for it, ignore this email.</p>`,
     ),
-  };
-}
-
-export function claimCodeEmail(city: CityConfig, to: string, code: string, listingName: string): EmailMessage {
-  return {
-    to,
-    subject: `Confirm you manage ${listingName}`,
-    tag: "claim-code",
-    text: `Someone asked to manage "${listingName}" on ${city.brandName}. If that's you, enter this code: ${code}\n\nIt expires in 10 minutes. If it wasn't you, ignore this email.`,
-    html: wrap(city, `<p>Someone asked to manage <strong>${esc(listingName)}</strong> on ${esc(city.brandName)}. If that's you, enter this code:</p>${codeBlock(code)}<p style="color:#5b6b7c">It expires in 10 minutes. If it wasn't you, ignore this email.</p>`),
   };
 }
 
@@ -92,22 +66,8 @@ export function receiptEmail(city: CityConfig, to: string, listingName: string, 
   };
 }
 
-export function planReminderEmail(city: CityConfig, to: string, listingName: string, kind: "14d" | "3d" | "expired", renews: boolean, dashboardUrl: string): EmailMessage {
-  const subject =
-    kind === "expired"
-      ? `${listingName} is back on the free plan`
-      : `${listingName}: your paid plan ${renews ? "renews" : "ends"} in ${kind === "14d" ? "14" : "3"} days`;
-  const text =
-    kind === "expired"
-      ? `The paid plan for "${listingName}" has ended, so the listing is on the free plan again. Your logo, photos, description and AI profile are kept for 90 days: renew to bring them back.\n\n${dashboardUrl}`
-      : renews
-        ? `The yearly plan for "${listingName}" renews automatically in ${kind === "14d" ? "14" : "3"} days. To cancel, use your dashboard.\n\n${dashboardUrl}`
-        : `The paid plan for "${listingName}" ends in ${kind === "14d" ? "14" : "3"} days. Renew from your dashboard to keep the verified badge and paid features.\n\n${dashboardUrl}`;
-  return { to, subject, tag: `plan-${kind}`, text, html: wrap(city, text.split("\n\n").map((p) => `<p>${esc(p)}</p>`).join("")) };
-}
-
-export function contactNotificationEmail(city: CityConfig, to: string, kind: "contact" | "collaborate", from: { name: string; email: string; company?: string | null }, message: string): EmailMessage {
-  const label = kind === "collaborate" ? "Collaboration request" : "Contact message";
+export function contactNotificationEmail(city: CityConfig, to: string, kind: "contact" | "collaborate" | "claim", from: { name: string; email: string; company?: string | null }, message: string): EmailMessage {
+  const label = kind === "collaborate" ? "Collaboration request" : kind === "claim" ? "Listing claim" : "Contact message";
   const text = `${label} from ${from.name} <${from.email}>${from.company ? ` (${from.company})` : ""}\n\n${message}`;
   return { to, subject: `${label}: ${from.name}`, tag: `form-${kind}`, replyTo: from.email, text, html: wrap(city, `<p><strong>${esc(label)}</strong> from ${esc(from.name)} &lt;${esc(from.email)}&gt;${from.company ? ` (${esc(from.company)})` : ""}</p><p style="white-space:pre-wrap">${esc(message)}</p>`) };
 }

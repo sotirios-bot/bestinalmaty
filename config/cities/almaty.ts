@@ -42,7 +42,6 @@ export default defineCity({
   /** Channel ID (UC…) or @handle. */
   youtubeChannelId: "@bestinkz",
   shortsMaxSeconds: 180, // Shorts can be up to 3 min; confirm with owner
-  beehiivPublicationId: null, // TBD
   social: { youtube: "https://www.youtube.com/@bestinkz", tiktok: "https://www.tiktok.com/@bestinkz", beehiiv: null, instagram: null }, // beehiiv, instagram: TBD
   contactEmail: null, // TBD
   legalEntity: {

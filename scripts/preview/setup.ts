@@ -6,7 +6,7 @@
  */
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { CITIES, requireCity } from "@/config/cities";
+import { CITIES, CITY } from "@/config/cities";
 import { rmSync } from "node:fs";
 import { PREVIEW_DIR, previewClient, resetPreviewClient } from "@/db/preview/pglite";
 import { syncCitiesWith } from "@/db/sync-cities";
@@ -41,7 +41,7 @@ async function main() {
   };
   // Seed once, and again when an older demo layout (grid "Demo area" squares) is found.
   const [{ n, old }] = await tag`SELECT (SELECT count(*)::int FROM listings WHERE source = 'demo') AS n, (SELECT count(*)::int FROM neighbourhoods WHERE slug LIKE 'demo-%') + (SELECT CASE WHEN count(*) BETWEEN 1 AND 50 THEN 1 ELSE 0 END FROM listings WHERE source = 'demo')::int AS old`;
-  if (n === 0 || old > 0) console.log(await seedDemo(tag, (v) => JSON.stringify(v), requireCity(process.env.DEFAULT_CITY ?? "almaty")));
+  if (n === 0 || old > 0) console.log(await seedDemo(tag, (v) => JSON.stringify(v), CITY));
   await pg.close();
   console.log(`✓ Local preview database ready (${((Date.now() - started) / 1000).toFixed(1)}s). Demo content is fictional.`);
 }

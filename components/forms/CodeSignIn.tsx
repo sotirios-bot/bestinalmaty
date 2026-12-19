@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { startOwnerSignin } from "@/app/actions/owner";
 import { btn, errorText, field, label } from "@/components/ui/styles";
-import { Turnstile } from "@/components/vote/Turnstile";
+import { Turnstile } from "@/components/forms/Turnstile";
 
 export interface CodeSignInLabels {
   email: string;

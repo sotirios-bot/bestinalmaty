@@ -2,7 +2,6 @@ import type { CityConfig } from "@/config/cities/schema";
 import type { ListingDetail } from "@/lib/data/listings";
 import type { NeighbourhoodDetail } from "@/lib/data/neighbourhoods";
 import type { VideoDetail } from "@/lib/data/videos";
-import { displayScore } from "@/lib/votes/score";
 
 type Json = Record<string, unknown>;
 
@@ -35,24 +34,6 @@ export function website(city: CityConfig, description: string): Json {
   };
 }
 
-/**
- * Votes are published as interaction counts plus our own score property.
- * Never `aggregateRating`: these are thumbs, not star reviews (brief 10.1).
- */
-function voteStats(city: CityConfig, up: number, down: number, score: number | null): Json {
-  const out: Json = {
-    interactionStatistic: [
-      { "@type": "InteractionCounter", interactionType: { "@type": "LikeAction" }, userInteractionCount: up },
-      { "@type": "InteractionCounter", interactionType: { "@type": "DislikeAction" }, userInteractionCount: down },
-    ],
-  };
-  const s = displayScore(score);
-  if (s != null) {
-    out.additionalProperty = [{ "@type": "PropertyValue", name: `${city.brandName} vote score`, value: s, minValue: 0, maxValue: 100 }];
-  }
-  return out;
-}
-
 export function listingJsonLd(city: CityConfig, l: ListingDetail, path: string, opts: { categoryLabel: string; description?: string | null }): Json {
   const url = siteOrigin(city) + path;
   const hours = l.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: DAY_URIS[h.weekday], opens: h.opens.slice(0, 5), closes: h.closes.slice(0, 5) }));
@@ -70,7 +51,6 @@ export function listingJsonLd(city: CityConfig, l: ListingDetail, path: string, 
     ...(hours.length ? { openingHoursSpecification: hours } : {}),
     ...(opts.description ? { description: opts.description } : {}),
     additionalType: opts.categoryLabel,
-    ...voteStats(city, l.up, l.down, l.score),
   };
   if (l.paidActive) {
     const sameAs = [l.website, ...Object.values(l.socials ?? {})].filter(Boolean);
@@ -87,9 +67,6 @@ export function listingJsonLd(city: CityConfig, l: ListingDetail, path: string, 
         ...(ai.priceExamples ?? []).map((p) => ({ "@type": "Offer", price: p.priceKZT, priceCurrency: "KZT", itemOffered: { "@type": "Thing", name: p.item } })),
       ];
     }
-  }
-  if (l.videos.length) {
-    data.subjectOf = l.videos.map((v) => ({ "@type": "VideoObject", name: v.title, url: `${siteOrigin(city)}/videos/${v.slug}`, embedUrl: `https://www.youtube-nocookie.com/embed/${v.youtubeId}` }));
   }
   return data;
 }
@@ -109,7 +86,6 @@ export function itemList(city: CityConfig, name: string, items: { name: string; 
     "@type": "ItemList",
     name,
     numberOfItems: items.length,
-    itemListOrder: "https://schema.org/ItemListOrderDescending",
     itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: siteOrigin(city) + it.path })),
   };
 }
@@ -126,7 +102,6 @@ export function neighbourhoodJsonLd(city: CityConfig, n: NeighbourhoodDetail, pa
       ? { "@type": "AdministrativeArea", name: n.districtName, containedInPlace: { "@type": "City", name: city.name } }
       : { "@type": "City", name: city.name },
     ...(description ? { description } : {}),
-    ...voteStats(city, n.up, n.down, n.score),
   };
 }
 
@@ -143,6 +118,5 @@ export function videoJsonLd(city: CityConfig, v: VideoDetail, path: string): Jso
     contentUrl: `https://www.youtube.com/watch?v=${v.youtubeId}`,
     url: siteOrigin(city) + path,
     contentLocation: { "@type": "City", name: city.name },
-    mentions: v.tagged.listings.map((l) => ({ "@type": "Place", name: l.name, url: `${siteOrigin(city)}/p/${l.slug}` })),
   };
 }

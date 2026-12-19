@@ -10,7 +10,7 @@
  * Refused unless DATABASE_URL points at localhost and VERCEL_ENV is unset.
  */
 import postgres from "postgres";
-import { requireCity } from "@/config/cities";
+import { CITY } from "@/config/cities";
 import { seedDemo, type Tag } from "./demo-content";
 
 async function main() {
@@ -23,7 +23,7 @@ async function main() {
   }
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {
-    const msg = await seedDemo(sql as unknown as Tag, (v) => sql.json(v as never), requireCity(process.env.DEFAULT_CITY ?? "almaty"), process.argv.includes("--remove"));
+    const msg = await seedDemo(sql as unknown as Tag, (v) => sql.json(v as never), CITY, process.argv.includes("--remove"));
     console.log(msg);
   } finally {
     await sql.end();

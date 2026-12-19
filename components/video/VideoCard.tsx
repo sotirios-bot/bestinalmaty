@@ -22,7 +22,6 @@ export function VideoCardGrid({ videos, href, t, locale }: { videos: Card[]; hre
           </h3>
           <p className="mt-1 text-sm text-navy-300">
             {fmt.format(new Date(v.publishedAt))}
-            {v.places.length > 0 && ` · ${v.places.slice(0, 3).map((p) => p.name).join(", ")}${v.places.length > 3 ? "…" : ""}`}
           </p>
         </li>
       ))}

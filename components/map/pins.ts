@@ -53,7 +53,5 @@ export function addPinImages(map: MlMap) {
     if (!map.hasImage(id)) map.addImage(id, img, { pixelRatio: 2 });
   };
   add("pin", drawPin(22, { fill: YELLOW }));
-  add("pin-video", drawPin(24, { fill: YELLOW, play: true }));
   add("pin-paid", drawPin(32, { fill: NAVY, check: true }));
-  add("pin-paid-video", drawPin(32, { fill: NAVY, play: true }));
 }

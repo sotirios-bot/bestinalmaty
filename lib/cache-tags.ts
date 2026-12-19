@@ -6,7 +6,6 @@ export const tags = {
   listings: (city: string) => `listings:${city}`,
   listing: (id: string) => `listing:${id}`,
   neighbourhoods: (city: string) => `neighbourhoods:${city}`,
-  votes: (city: string) => `votes:${city}`,
   videos: (city: string) => `videos:${city}`,
   categories: (city: string) => `categories:${city}`,
 };

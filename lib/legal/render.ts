@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife } from "next/cache";
 import { marked } from "marked";
-import { requireCity } from "@/config/cities";
+import { CITY } from "@/config/cities";
 import type { Locale } from "@/config/cities/schema";
 import { prepareLegal } from "./prepare";
 
@@ -16,7 +16,8 @@ export const LEGAL_LAST_UPDATED = "2026-12-19";
 export async function renderLegal(doc: LegalDoc, citySlug: string, locale: Locale) {
   "use cache";
   cacheLife("days"); // content ships with deploys; this just bounds staleness
-  const city = requireCity(citySlug);
+  void citySlug;
+  const city = CITY;
   const file = path.join(process.cwd(), "content/legal", locale, `${doc}.md`);
   const fallback = path.join(process.cwd(), "content/legal/en", `${doc}.md`);
   const source = await readFile(file, "utf8").catch(() => readFile(fallback, "utf8"));

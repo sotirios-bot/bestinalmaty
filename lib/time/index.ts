@@ -24,7 +24,7 @@ function parts(date: Date, timeZone: string) {
   };
 }
 
-/** Calendar month in the city's timezone, e.g. "2026-12". Drives monthly votes. */
+/** Calendar month in the city's timezone, e.g. "2026-12". */
 export function monthKey(date: Date, timeZone: string): string {
   const p = parts(date, timeZone);
   return `${p.year}-${p.month}`;

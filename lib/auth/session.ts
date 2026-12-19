@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { getPiiDb } from "@/db/client";
@@ -16,7 +16,6 @@ const ADMIN_SESSION_HOURS = 12;
 export interface Session {
   id: string;
   person: Person;
-  secondFactorAt: Date | null;
 }
 
 /** Starts a session and sets the httpOnly cookie. Admin sessions are short-lived. */
@@ -41,21 +40,17 @@ export const getSession = cache(async (): Promise<Session | null> => {
   if (!token) return null;
   const db = getPiiDb();
   const [row] = await db
-    .select({ id: sessions.id, secondFactorAt: sessions.secondFactorAt, lastSeenAt: sessions.lastSeenAt, person: people })
+    .select({ id: sessions.id, stale: sql<boolean>`${sessions.lastSeenAt} < now() - interval '1 hour'`, person: people })
     .from(sessions)
     .innerJoin(people, eq(people.id, sessions.personId))
-    .where(and(eq(sessions.tokenHash, sha256(token)), gt(sessions.expiresAt, new Date())))
+    .where(and(eq(sessions.tokenHash, sha256(token)), gt(sessions.expiresAt, sql`now()`)))
     .limit(1);
   if (!row || row.person.bannedAt) return null;
-  if (Date.now() - row.lastSeenAt.getTime() > 3600_000) {
-    await db.update(sessions).set({ lastSeenAt: new Date() }).where(eq(sessions.id, row.id));
+  if (row.stale) {
+    await db.update(sessions).set({ lastSeenAt: sql`now()` }).where(eq(sessions.id, row.id));
   }
-  return { id: row.id, person: row.person, secondFactorAt: row.secondFactorAt };
+  return { id: row.id, person: row.person };
 });
-
-export async function markSecondFactor(sessionId: string) {
-  await getPiiDb().update(sessions).set({ secondFactorAt: new Date() }).where(eq(sessions.id, sessionId));
-}
 
 export async function destroySession() {
   const jar = await cookies();
@@ -63,8 +58,4 @@ export async function destroySession() {
   if (token) await getPiiDb().delete(sessions).where(eq(sessions.tokenHash, sha256(token)));
   jar.delete(SESSION_COOKIE);
   jar.delete(SIGNED_IN_HINT_COOKIE);
-}
-
-export async function pruneSessions() {
-  await getPiiDb().delete(sessions).where(lt(sessions.expiresAt, sql`now()`));
 }

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { sendMessageAction } from "@/app/actions/contact";
 import { btn, errorText, field, label } from "@/components/ui/styles";
-import { Turnstile } from "@/components/vote/Turnstile";
+import { Turnstile } from "@/components/forms/Turnstile";
 
-/** Contact and collaborate forms (stored in the pii schema, emailed to the team). */
-export function MessageForm({ kind, labels, topics, privacyHref }: { kind: "contact" | "collaborate"; labels: Record<string, string>; topics?: Record<string, string>; privacyHref: string }) {
+/** Contact, collaborate and claim forms (stored in the pii schema, emailed to the team). */
+export function MessageForm({ kind, labels, topics, privacyHref, listingSlug, defaultMessage }: { kind: "contact" | "collaborate" | "claim"; labels: Record<string, string>; topics?: Record<string, string>; privacyHref: string; listingSlug?: string; defaultMessage?: string }) {
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -23,6 +23,7 @@ export function MessageForm({ kind, labels, topics, privacyHref }: { kind: "cont
         setError(null);
         const r = await sendMessageAction({
           kind,
+          listingSlug,
           name: String(f.get("name") ?? ""),
           email: String(f.get("email") ?? ""),
           company: String(f.get("company") ?? ""),
@@ -49,7 +50,7 @@ export function MessageForm({ kind, labels, topics, privacyHref }: { kind: "cont
           <input id="mf-email" name="email" type="email" required autoComplete="email" className={`${field} mt-1`} />
         </div>
       </div>
-      {kind === "collaborate" && (
+      {kind !== "contact" && (
         <div>
           <label className={label} htmlFor="mf-company">{labels.company}</label>
           <input id="mf-company" name="company" autoComplete="organization" className={`${field} mt-1`} />
@@ -67,7 +68,7 @@ export function MessageForm({ kind, labels, topics, privacyHref }: { kind: "cont
       )}
       <div>
         <label className={label} htmlFor="mf-message">{labels.message}</label>
-        <textarea id="mf-message" name="message" required minLength={20} rows={6} className={`${field} mt-1`} />
+        <textarea id="mf-message" name="message" required minLength={20} rows={6} defaultValue={defaultMessage} className={`${field} mt-1`} />
       </div>
       <input ref={hp} name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <label className="flex gap-3 text-sm">

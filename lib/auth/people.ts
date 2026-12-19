@@ -37,9 +37,13 @@ export function hasRole(person: Pick<Person, "roles"> | null | undefined, role: 
   return !!person?.roles.includes(role);
 }
 
-/** Admins are people with the admin role whose email is on the ADMIN_EMAILS allowlist. */
+/** Used as the admin when ADMIN_EMAILS is empty in `pnpm dev`, so the preview admin works out of the box. */
+export const DEV_ADMIN_EMAIL = "admin@example.com";
+
+/** Admins are the emails on the ADMIN_EMAILS allowlist. */
 export function isAdminEmail(email: string): boolean {
-  const list = (process.env.ADMIN_EMAILS ?? "")
+  const fallback = process.env.NODE_ENV === "development" && process.env.VERCEL_ENV !== "production" ? DEV_ADMIN_EMAIL : "";
+  const list = (process.env.ADMIN_EMAILS || fallback)
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);

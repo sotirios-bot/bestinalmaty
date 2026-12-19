@@ -4,5 +4,5 @@ import { originFor, textResponse } from "@/lib/seo/site";
 
 export async function GET() {
   const city = await requestCity();
-  return textResponse(await llmsTxt(city, await originFor(city), false), "text/markdown; charset=utf-8");
+  return textResponse(await llmsTxt(city, await originFor(city)), "text/markdown; charset=utf-8");
 }

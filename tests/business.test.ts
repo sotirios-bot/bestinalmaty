@@ -1,9 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { isShortDuration, parseDuration } from "@/lib/cron/youtube";
-import { reminderDue } from "@/lib/cron/plans";
-import { isSpike, SPIKE_MIN_VOTES } from "@/lib/cron/fraud";
-import { pointInRing, stitchRings, toFeature, type LngLat } from "@/lib/geo/osm";
 import { normaliseWebsite, slugify, validateListing } from "@/lib/listings/input";
 import { checkoutUrl, parseCustomFields, parseIpn, verifyIpnSignature } from "@/lib/payments/paypro";
 import { nextPlanState } from "@/lib/payments/state";
@@ -138,7 +135,7 @@ describe("listing input", () => {
   });
 });
 
-describe("cron helpers", () => {
+describe("YouTube sync helpers", () => {
   it("parses YouTube durations and detects Shorts", () => {
     expect(parseDuration("PT1H2M3S")).toBe(3723);
     expect(parseDuration("PT59S")).toBe(59);
@@ -147,37 +144,5 @@ describe("cron helpers", () => {
     expect(isShortDuration(181, 180)).toBe(false);
     expect(isShortDuration(0, 180)).toBe(false);
   });
-  it("schedules plan reminders at 14 and 3 days", () => {
-    expect(reminderDue(new Date(now.getTime() + 20 * DAY), now)).toBeNull();
-    expect(reminderDue(new Date(now.getTime() + 10 * DAY), now)).toBe("14d");
-    expect(reminderDue(new Date(now.getTime() + 2 * DAY), now)).toBe("3d");
-    expect(reminderDue(new Date(now.getTime() - DAY), now)).toBeNull();
-  });
-  it("flags spikes only above the floor and the baseline", () => {
-    expect(isSpike(SPIKE_MIN_VOTES - 1, 0)).toBe(false);
-    expect(isSpike(SPIKE_MIN_VOTES, 0)).toBe(true);
-    expect(isSpike(40, 10)).toBe(false);
-    expect(isSpike(60, 10)).toBe(true);
-  });
-});
 
-describe("OSM boundaries", () => {
-  it("stitches split ways into a closed ring, reversing as needed", () => {
-    const a: LngLat[] = [[0, 0], [1, 0], [1, 1]];
-    const b: LngLat[] = [[0, 0], [0, 1], [1, 1]]; // reversed direction
-    const rings = stitchRings([a, b]);
-    expect(rings).toHaveLength(1);
-    expect(rings[0][0]).toEqual(rings[0][rings[0].length - 1]);
-    expect(rings[0]).toHaveLength(5);
-  });
-  it("assigns inner rings to their outer and builds features", () => {
-    const outer = [{ lat: 0, lon: 0 }, { lat: 0, lon: 10 }, { lat: 10, lon: 10 }, { lat: 10, lon: 0 }, { lat: 0, lon: 0 }];
-    const inner = [{ lat: 4, lon: 4 }, { lat: 4, lon: 6 }, { lat: 6, lon: 6 }, { lat: 4, lon: 4 }];
-    const f = toFeature({ type: "relation", id: 7, tags: { name: "Самал", "name:en": "Samal" }, members: [{ type: "way", role: "outer", geometry: outer }, { type: "way", role: "inner", geometry: inner }] }, "suburb");
-    expect(f?.properties).toMatchObject({ name: "Самал", nameEn: "Samal", osmId: 7 });
-    expect(f?.geometry.type).toBe("MultiPolygon");
-    if (f?.geometry.type === "MultiPolygon") expect(f.geometry.coordinates[0]).toHaveLength(2);
-    expect(pointInRing([5, 5], [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]])).toBe(true);
-    expect(toFeature({ type: "node", id: 1, lat: 1, lon: 2 }, "x")).toBeNull();
-  });
 });

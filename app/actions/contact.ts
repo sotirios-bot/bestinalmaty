@@ -11,9 +11,12 @@ import { ipHash } from "@/lib/security/crypto";
 import { hitAll } from "@/lib/security/rate-limit";
 import { clientIp } from "@/lib/security/request";
 import { verifyTurnstile } from "@/lib/security/turnstile";
+import { originFor } from "@/lib/seo/site";
 
 export async function sendMessageAction(input: {
-  kind: "contact" | "collaborate";
+  kind: "contact" | "collaborate" | "claim";
+  /** For claims: the listing the sender says they run. */
+  listingSlug?: string;
   name: string;
   email: string;
   company?: string;
@@ -35,7 +38,8 @@ export async function sendMessageAction(input: {
   if (!input.consent) return { ok: false, error: "consent_required" };
   if (!(await verifyTurnstile(input.turnstileToken, ip))) return { ok: false, error: "bot_check_failed" };
   if (!(await hitAll([{ key: `contact:${ipHash(ip)}`, max: 5, windowSeconds: 3600 }]))) return { ok: false, error: "rate_limited" };
-  const body = input.topic ? `[${input.topic}] ${message}` : message;
+  const prefix = input.kind === "claim" && input.listingSlug ? `[claim: ${await originFor(city)}/p/${input.listingSlug.slice(0, 200)}] ` : input.topic ? `[${input.topic}] ` : "";
+  const body = prefix + message;
   await getPiiDb().insert(contactMessages).values({ citySlug: city.slug, kind: input.kind, name, email, company: input.company?.trim().slice(0, 120) || null, message: body });
   const to = city.contactEmail ?? process.env.ADMIN_EMAILS?.split(",")[0]?.trim();
   if (to) await getEmailProvider().send(contactNotificationEmail(city, to, input.kind, { name, email, company: input.company }, body));

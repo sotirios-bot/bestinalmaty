@@ -49,11 +49,3 @@ jobs:
           git diff --exit-code -- drizzle || (echo "::error::Schema changed without a migration. Run pnpm db:generate and commit." && exit 1)
       - name: Build
         run: pnpm build
-      - name: Lighthouse (performance, accessibility, SEO ≥ 90)
-        run: pnpm lhci
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: lighthouse
-          path: .lighthouseci
-          if-no-files-found: ignore

@@ -4,6 +4,7 @@ import type { PgDatabase } from "drizzle-orm/pg-core";
 import postgres from "postgres";
 import { CATEGORIES } from "@/config/categories";
 import type { CityConfig } from "@/config/cities/schema";
+import { neighbourhoodList } from "@/content";
 import { bboxToEwkt } from "@/lib/geo/bbox";
 import { categories, cities, cityCategories } from "./schema/public";
 
@@ -15,7 +16,7 @@ import { categories, cities, cityCategories } from "./schema/public";
 export async function syncCities(
   url: string,
   configs: readonly CityConfig[],
-  opts: { resetCategoryToggles?: boolean } = {},
+  opts: SyncOptions = {},
 ) {
   const client = postgres(url, { max: 1, onnotice: () => {} });
   try {
@@ -25,9 +26,15 @@ export async function syncCities(
   }
 }
 
+interface SyncOptions {
+  resetCategoryToggles?: boolean;
+  /** Create/update the curated neighbourhoods from content/. Default true. */
+  neighbourhoods?: boolean;
+}
+
 /** Same, on an open Drizzle connection (used by the local preview database). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function syncCitiesWith(db: PgDatabase<any, any, any>, configs: readonly CityConfig[], opts: { resetCategoryToggles?: boolean } = {}) {
+export async function syncCitiesWith(db: PgDatabase<any, any, any>, configs: readonly CityConfig[], opts: SyncOptions = {}) {
   {
     await db.transaction(async (tx) => {
       for (const c of CATEGORIES) {
@@ -65,6 +72,30 @@ export async function syncCitiesWith(db: PgDatabase<any, any, any>, configs: rea
           await (opts.resetCategoryToggles
             ? insert.onConflictDoUpdate({ target: [cityCategories.cityId, cityCategories.categoryId], set: { enabled } })
             : insert.onConflictDoNothing());
+        }
+
+        const areas = opts.neighbourhoods === false ? [] : neighbourhoodList(city.slug);
+        if (areas.length) {
+          // Shapes are Voronoi cells around each centre, clipped to a box around the city
+          // centre: rough on purpose ("estimated"). Hand-drawn shapes are never overwritten.
+          const [cx, cy] = city.map.center;
+          const [w, s, e, n] = [Math.max(city.bounds[0], cx - 0.2), Math.max(city.bounds[1], cy - 0.13), Math.min(city.bounds[2], cx + 0.2), Math.min(city.bounds[3], cy + 0.13)];
+          const values = dsql.join(
+            areas.map((a) => dsql`(${a.slug}::text, ${JSON.stringify({ [city.defaultLocale]: a.name })}::jsonb, ${JSON.stringify({ [city.defaultLocale]: a.note })}::jsonb, ST_SetSRID(ST_MakePoint(${a.lng}::float8, ${a.lat}::float8), 4326))`),
+            dsql`, `,
+          );
+          await tx.execute(dsql`
+            WITH env AS (SELECT ST_MakeEnvelope(${w}::float8, ${s}::float8, ${e}::float8, ${n}::float8, 4326) AS g),
+                 pts (slug, name, intro, pt) AS (VALUES ${values}),
+                 cells AS (SELECT (ST_Dump(ST_VoronoiPolygons(ST_Collect(pt), 0, (SELECT g FROM env)))).geom AS cell FROM pts)
+            INSERT INTO neighbourhoods (id, city_id, slug, name, intro, geom, geom_source)
+            SELECT gen_random_uuid(), ${row.id}::uuid, p.slug, p.name, p.intro, ST_Multi(ST_Intersection(c.cell, env.g)), 'estimated'
+            FROM pts p JOIN cells c ON ST_Contains(c.cell, p.pt) CROSS JOIN env
+            ON CONFLICT (city_id, slug) DO UPDATE SET
+              name = neighbourhoods.name || excluded.name,
+              intro = neighbourhoods.intro || excluded.intro,
+              geom = CASE WHEN neighbourhoods.geom_source = 'estimated' THEN excluded.geom ELSE neighbourhoods.geom END`);
+          await tx.execute(dsql`SELECT reassign_listing_neighbourhoods(${row.id}::uuid)`);
         }
       }
 

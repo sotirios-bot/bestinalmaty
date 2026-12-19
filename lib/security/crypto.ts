@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 
 export function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -39,21 +39,4 @@ export function requireSecret(name: string): string {
 export function ipHash(ip: string | null | undefined): string | null {
   if (!ip) return null;
   return hmac(ip, requireSecret("IP_HASH_SALT")).slice(0, 32);
-}
-
-/** AES-256-GCM, key derived from an env secret. Used for TOTP secrets. */
-export function encrypt(plain: string, secretName = "TOTP_ENCRYPTION_KEY"): string {
-  const key = createHash("sha256").update(requireSecret(secretName)).digest();
-  const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", key, iv);
-  const data = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
-  return [iv, cipher.getAuthTag(), data].map((b) => b.toString("base64url")).join(".");
-}
-
-export function decrypt(payload: string, secretName = "TOTP_ENCRYPTION_KEY"): string {
-  const [iv, tag, data] = payload.split(".").map((p) => Buffer.from(p, "base64url"));
-  const key = createHash("sha256").update(requireSecret(secretName)).digest();
-  const decipher = createDecipheriv("aes-256-gcm", key, iv);
-  decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");
 }

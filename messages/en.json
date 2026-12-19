@@ -1,14 +1,13 @@
 {
   "meta": {
     "titleTemplate": "%s · {brandName}",
-    "defaultTitle": "{brandName}: the city's favourite places, voted by locals",
-    "description": "An interactive guide to {city}'s hotels, cafés, restaurants, mountains and more. Explore the 3D map, vote for your favourites and watch the Best in Kazakhstan street interviews."
+    "defaultTitle": "{brandName}: the best places in {city}",
+    "description": "A guide to {city}'s hotels, cafés, restaurants, mountains and more, by neighbourhood, with the Best in Kazakhstan street interviews."
   },
   "nav": {
     "skipToContent": "Skip to content",
     "home": "Home",
     "neighbourhoods": "Neighbourhoods",
-    "leaderboards": "Leaderboards",
     "videos": "Videos",
     "forBusiness": "For businesses",
     "about": "About",
@@ -20,28 +19,25 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "dashboard": "Dashboard",
-    "compare": "Compare",
     "allNeighbourhoods": "All neighbourhoods"
   },
   "home": {
     "eyebrow": "{city}, Kazakhstan",
     "title": "The best of {city}, picked by the people who live here.",
-    "lead": "Explore every microdistrict on a 3D map, vote for your favourite places and watch the street interviews that took us there.",
+    "lead": "Find hotels, cafés, restaurants and more in every neighbourhood of {city}, and watch the street interviews that took us there.",
     "mapComingSoon": "Explore {city} on the map",
-    "showAsList": "Show as list",
     "browseCategories": "Browse by category",
-    "trendingTitle": "Trending this month",
-    "trendingEmpty": "No trending places yet this month. Votes from verified subscribers will show up here.",
-    "topTitle": "All-time favourites",
-    "neighbourhoodsTitle": "Top neighbourhoods",
-    "neighbourhoodsEmpty": "Neighbourhood rankings appear once people start voting.",
+    "neighbourhoodsTitle": "Neighbourhoods",
+    "neighbourhoodsEmpty": "Neighbourhoods will appear here soon.",
     "videosTitle": "Latest videos",
     "businessTitle": "Run a place in {city}?",
-    "businessBody": "Claim your free listing or add a new one. Upgrading adds a verified badge and a richer profile, but never a higher ranking.",
+    "businessBody": "Add your place for free. Upgrading adds a verified badge and a richer profile.",
     "businessCta": "List your business",
     "seeAll": "See all",
     "videosEmpty": "Our latest videos from around the city will appear here.",
-    "videosYoutube": "Watch on YouTube"
+    "videosYoutube": "Watch on YouTube",
+    "latestTitle": "New on the guide",
+    "latestEmpty": "Places will appear here as soon as they are added."
   },
   "categories": {
     "hotels": "Hotels",
@@ -86,8 +82,8 @@
   "about": {
     "title": "About {brandName}",
     "lead": "{brandName} is an interactive guide to {city}'s hospitality, travel and tourism places, made by the team behind the Best in Kazakhstan street-interview channel.",
-    "body1": "We go out and ask people where they actually like to go. The site puts those places on a map, lets everyone vote for their favourites and links each place to the videos it appears in.",
-    "body2": "Rankings come from votes cast by verified subscribers, not from payments. Businesses can upgrade their listing, but an upgrade never buys a higher position.",
+    "body1": "We go out and ask people where they actually like to go. The site puts those places on a map, by category and neighbourhood, next to the videos we film around the city.",
+    "body2": "Businesses can add their place for free. Upgrading adds a verified badge and a richer profile.",
     "operator": "{brandName} is operated by {entity}, {address}."
   },
   "contact": {
@@ -103,15 +99,8 @@
     "home": "Back to the homepage"
   },
   "common": {
-    "new": "New",
-    "score": "Score",
-    "votes": "{n} votes",
-    "vote": "1 vote",
-    "upVotes": "{n} up",
-    "downVotes": "{n} down",
     "verified": "Verified",
     "claimed": "Claimed",
-    "video": "In a video",
     "priceLevel": "Price level {n} of 4",
     "allNeighbourhoods": "All neighbourhoods",
     "listings": "{n} places",
@@ -138,57 +127,17 @@
     "openNow": "Open now",
     "closedNow": "Closed now",
     "sortBy": "Sort by",
-    "sortScore": "Top rated",
-    "sortTrending": "Trending",
     "sortName": "A–Z",
     "filter": "Filter",
     "neighbourhood": "Neighbourhood",
     "category": "Category",
     "district": "{name} district",
-    "otherArea": "Other areas",
-    "scoreExplain": "Score from 0 to 100, based on up and down votes from verified subscribers. Places with few votes score lower until more people vote."
-  },
-  "vote": {
-    "up": "Vote up",
-    "down": "Vote down",
-    "yourVote": "Your vote",
-    "thanks": "Thanks for voting!",
-    "retracted": "Vote removed",
-    "signinTitle": "Vote with the {brandName} newsletter",
-    "signinBody": "Only newsletter subscribers can vote. It keeps the rankings fair: one person, one vote. Subscribe with your email and confirm the 6-digit code we send you.",
-    "email": "Email address",
-    "newsletterConsent": "Subscribe me to the {brandName} newsletter (beehiiv). I can unsubscribe at any time.",
-    "dataConsent": "I agree to the processing of my email address as described in the Privacy Policy.",
-    "privacyLink": "Privacy Policy",
-    "sendCode": "Send my code",
-    "codeSent": "We sent a 6-digit code to {email}. It expires in 10 minutes.",
-    "code": "6-digit code",
-    "verify": "Confirm and vote",
-    "changeEmail": "Use a different email",
-    "resend": "Send a new code",
-    "notSubscribed": "Your newsletter subscription isn't active yet. Check your inbox for the beehiiv confirmation, then try again.",
-    "errors": {
-      "consent_required": "Please tick both boxes to continue.",
-      "invalid_email": "Please enter a valid email address.",
-      "disposable_email": "Please use a permanent email address, not a temporary one.",
-      "bot_check_failed": "The security check failed. Please try again.",
-      "rate_limited": "Too many attempts. Please wait a little and try again.",
-      "banned": "This email can't be used to vote.",
-      "newsletter_unavailable": "The newsletter service isn't reachable right now. Please try again later.",
-      "code_invalid": "That code isn't right.",
-      "code_expired": "That code has expired. Request a new one.",
-      "code_too_many_attempts": "Too many wrong codes. Request a new one.",
-      "invalid": "That vote couldn't be saved.",
-      "not_subscribed": "Your newsletter subscription isn't active.",
-      "signin_required": "Please sign in to vote."
-    },
-    "securityCheck": "Quick security check",
-    "signedInAs": "Signed in as {email}"
+    "otherArea": "Other areas"
   },
   "listing": {
     "metaTitle": "{name}, {category} in {neighbourhood}",
     "metaTitleNoArea": "{name}, {category} in {city}",
-    "metaDescription": "{name} is a {category} in {area}, {city}. See the address, opening hours, vote score and videos.",
+    "metaDescription": "{name} is a {category} in {area}, {city}. See the address, opening hours and how to get there.",
     "address": "Address",
     "phone": "Phone",
     "website": "Website",
@@ -222,31 +171,24 @@
     "lastVerified": "Facts last checked {date}",
     "report": "Report a problem",
     "seededNote": "Basic facts for this place were confirmed in two independent map sources. The owner hasn't claimed it yet.",
-    "compareWith": "Compare with another place",
     "priceLevel": "Price"
   },
   "category": {
     "metaTitle": "Best {category} in {city}",
-    "metaDescription": "The {category} in {city} ranked by votes from local newsletter subscribers. Browse by neighbourhood, see scores and watch our videos.",
+    "metaDescription": "The {category} in {city}, by neighbourhood: addresses, opening hours and maps.",
     "title": "Best {category} in {city}",
-    "inNeighbourhood": "Best {category} in {neighbourhood}",
-    "inNeighbourhoodMeta": "The {category} in {neighbourhood}, {city}, ranked by votes from local subscribers.",
-    "lead": "Ranked by votes from verified newsletter subscribers.",
+    "lead": "Every place we list, verified businesses first.",
     "empty": "There are no listings in this category yet.",
     "emptyCta": "Know a great place? Business owners can add it.",
-    "filterNeighbourhood": "Filter by neighbourhood",
     "allCategories": "All categories",
-    "thin": "Only a few places are listed here so far.",
     "faqTitle": "{category} in {city}: questions and answers"
   },
   "neighbourhood": {
     "indexTitle": "Neighbourhoods of {city}",
     "indexLead": "Every district and microdistrict, with its places and how locals rate it.",
-    "metaDescription": "Explore {name} in {city}: the best places in each category, the neighbourhood's vote score and our videos filmed there.",
-    "voteTitle": "How do you rate {name}?",
+    "metaDescription": "Explore {name} in {city}: hotels, cafés, restaurants and more, on the map and by category.",
     "placesTitle": "Places in {name}",
     "categoriesTitle": "What's here",
-    "videosTitle": "Videos from {name}",
     "noIntro": "",
     "empty": "No neighbourhoods have been loaded yet.",
     "inDistrict": "In {district}",
@@ -255,41 +197,16 @@
     "chooseCategory": "Show on the map",
     "emptyCategory": "Nothing listed in {name} for this category yet."
   },
-  "leaderboards": {
-    "title": "Leaderboards",
-    "lead": "Who's winning in {city}, by votes from verified newsletter subscribers.",
-    "allTime": "All time",
-    "month": "This month",
-    "places": "Places",
-    "neighbourhoods": "Neighbourhoods",
-    "allCategories": "All categories",
-    "empty": "No votes here yet. Be the first!",
-    "rank": "Rank",
-    "minVotes": "Trending needs at least {n} votes this month.",
-    "metaDescription": "The top-voted places and neighbourhoods in {city}, all time and this month."
-  },
   "search": {
     "placeholder": "Try a place, or a category like cafés or hotels",
     "noResults": "Nothing found for “{q}”.",
     "places": "Places"
   },
   "map": {
-    "title": "Map of {city}",
-    "metaDescription": "A 3D map of {city}'s neighbourhoods and the best places in each, from hotels to mountain resorts.",
     "skip": "Skip flyover",
-    "list": "List view",
-    "mapView": "Map view",
-    "filters": "Categories",
-    "all": "All",
     "loading": "Loading the map…",
-    "noWebgl": "Your browser can't show the 3D map, so here's the list instead.",
     "noKey": "Preview map: the MapTiler key isn't set, so the basemap is hidden.",
-    "results": "{n} places on the map",
-    "legendPaid": "Verified",
-    "legendVideo": "In a video",
     "reset": "Reset view",
-    "resultsTitle": "Places",
-    "attribution": "© MapTiler © OpenStreetMap contributors",
     "open": "Open",
     "placesUnit": "places"
   },
@@ -298,50 +215,24 @@
     "lead": "Our long-form street interviews and walks around {city}, linked to the places they show.",
     "metaDescription": "Watch the Best in Kazakhstan videos filmed in {city} and find every place they mention.",
     "empty": "Videos appear here after the next sync with our YouTube channel.",
-    "placesIn": "Places in this video",
-    "neighbourhoodsIn": "Neighbourhoods in this video",
     "watchOnYoutube": "Watch on YouTube",
     "published": "Published {date}",
     "duration": "{min} min",
     "playConsent": "Play the video",
     "playNote": "Playing loads YouTube (youtube-nocookie.com), which may set its own cookies.",
-    "subscribe": "Subscribe on YouTube",
-    "jumpTo": "Jump to {time}"
-  },
-  "compare": {
-    "title": "Compare",
-    "placesTitle": "Compare places",
-    "neighbourhoodsTitle": "Compare neighbourhoods",
-    "lead": "Pick two to four and see them side by side.",
-    "add": "Add",
-    "remove": "Remove",
-    "pickPlaces": "Search for a place to add",
-    "pickNeighbourhoods": "Choose a neighbourhood",
-    "empty": "Add at least two to compare.",
-    "metaDescription": "Compare places and neighbourhoods in {city} side by side: vote scores, categories and videos.",
-    "rows": {
-      "category": "Category",
-      "neighbourhood": "Neighbourhood",
-      "score": "Score (all time)",
-      "monthScore": "Score (this month)",
-      "votes": "Votes",
-      "verified": "Verified",
-      "videos": "Videos",
-      "places": "Places",
-      "price": "Price level"
-    }
+    "subscribe": "Subscribe on YouTube"
   },
   "business": {
     "title": "For businesses",
     "metaDescription": "List your hotel, café, restaurant or attraction on {brandName} for free, or upgrade for a verified badge and an AI-ready profile.",
-    "lead": "Get found by people looking for the best of {city}: on the map, in rankings and in AI assistants.",
+    "lead": "Get found by people looking for the best of {city}: on the map, in every category and neighbourhood, and in AI assistants.",
     "freeTitle": "Free listing",
     "freePrice": "Free",
     "free": {
       "f1": "Name, category, address and pin on the 3D map",
       "f2": "Opening hours and phone",
-      "f3": "Ranked by votes, like everyone else",
-      "f4": "Show up in category and neighbourhood pages"
+      "f3": "Listed in its category and neighbourhood",
+      "f4": "Edit it any time from your dashboard"
     },
     "paidTitle": "Verified",
     "paidPrice": "{price} per year",
@@ -354,8 +245,8 @@
       "f5": "An AI-discovery profile (structured data + llms.txt)",
       "f6": "Contact-click and view stats"
     },
-    "fairTitle": "Rankings can't be bought",
-    "fairBody": "Paying never changes your position. Rankings come only from verified subscribers' votes.",
+    "fairTitle": "What the upgrade changes",
+    "fairBody": "Verified places appear first in lists, with a badge and a richer profile. Everything else is listed A–Z.",
     "ctaNew": "Add a new listing",
     "ctaClaim": "Claim an existing listing",
     "claimSearch": "Find your business",
@@ -364,7 +255,7 @@
     "collaborateBody": "Want to be featured in a Best in Kazakhstan video, or sponsor one? Tell us about it.",
     "collaborateCta": "Get in touch",
     "rulesTitle": "What we list",
-    "rulesBody": "Hospitality, travel and tourism places only. We don't list alcohol-focused venues or massage and adult services, and we don't publish written reviews.",
+    "rulesBody": "Hospitality, travel and tourism places only. We don't list alcohol-focused venues or massage and adult services.",
     "claimNone": "No matches. Add it as a new listing."
   },
   "auth": {
@@ -459,29 +350,12 @@
   "claim": {
     "title": "Claim {name}",
     "metaTitle": "Claim a listing",
-    "lead": "Prove you run this business and you'll be able to update it.",
-    "method": "How would you like to verify?",
-    "methodEmail": "A code to an email on the business's website domain",
-    "methodPhone": "A call to the listed phone number",
-    "methodDocument": "Upload a document (business registration or similar)",
-    "businessEmail": "Business email",
-    "businessEmailHelp": "Must end in @{domain}.",
-    "noWebsite": "This listing has no website, so email verification isn't available.",
-    "phoneHelp": "Our team will call {phone} to confirm. This can take a couple of working days.",
-    "documentHelp": "PDF, JPG or PNG up to 5 MB. Only our admins can see it; it's deleted 90 days after the decision.",
-    "submit": "Submit claim",
-    "codeSent": "We sent a code to {email}.",
-    "verify": "Verify",
-    "submitted": "Claim received. We'll email you once it's reviewed.",
-    "verifiedNow": "Verified! The listing is now yours.",
-    "alreadyClaimed": "This listing has already been claimed. If you think that's wrong, contact us.",
-    "errors": {
-      "domain_mismatch": "That email isn't on the business's website domain.",
-      "file_required": "Choose a file.",
-      "file_type": "Use a PDF, JPG or PNG.",
-      "file_size": "The file must be 5 MB or smaller.",
-      "upload_unavailable": "File upload isn't configured yet. Choose another method."
-    }
+    "lead": "Tell us who you are and how we can check that you run this place. We verify every claim by hand, usually within a couple of working days, and email you when the listing is yours.",
+    "role": "Your role (owner, manager…)",
+    "defaultMessage": "I run {name} and would like to manage this listing. You can verify me by: ",
+    "send": "Send claim",
+    "sent": "Thanks! We'll check and email you once the listing is yours.",
+    "alreadyClaimed": "This listing has already been claimed. If you think that's wrong, contact us."
   },
   "dashboard": {
     "title": "Your listings",
@@ -564,7 +438,8 @@
       "consent_required": "Please tick the consent box.",
       "rate_limited": "Too many messages. Please try again later.",
       "bot_check_failed": "The security check failed."
-    }
+    },
+    "privacyLink": "Privacy Policy"
   },
   "badge": {
     "verified": "Verified on {brandName}",

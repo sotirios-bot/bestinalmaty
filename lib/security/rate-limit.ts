@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 
 export interface Limit {
-  /** e.g. "vote:person:<id>" — must not contain raw personal data. */
+  /** e.g. "contact:<ip hash>" — must not contain raw personal data. */
   key: string;
   max: number;
   windowSeconds: number;

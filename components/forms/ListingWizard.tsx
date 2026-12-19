@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ownerStatusAction, submitListingAction } from "@/app/actions/listing";
 import { PinPicker } from "@/components/map/PinPicker";
 import { btn, errorText, field, help, label } from "@/components/ui/styles";
-import { Turnstile } from "@/components/vote/Turnstile";
+import { Turnstile } from "@/components/forms/Turnstile";
 import { track } from "@/lib/analytics/events";
 import { HoursEditor, type Slot } from "./HoursEditor";
 

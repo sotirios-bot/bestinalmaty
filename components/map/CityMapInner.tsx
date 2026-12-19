@@ -37,7 +37,7 @@ function pinsToGeoJSON(pins: PinFeature[], category?: string | null): GeoJSON.Fe
       .map((p) => ({
         type: "Feature",
         geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-        properties: { slug: p.slug, name: p.name, verified: p.verified, video: p.hasVideo, score: p.score == null ? null : Math.round(p.score), category: p.categoryKey },
+        properties: { slug: p.slug, name: p.name, verified: p.verified, category: p.categoryKey },
       })),
   };
 }
@@ -48,7 +48,7 @@ export default function CityMapInner(props: CityMapProps) {
   const mapRef = useRef<MlMap | null>(null);
   const [flying, setFlying] = useState(false);
   const [ready, setReady] = useState(false);
-  const [tip, setTip] = useState<{ x: number; y: number; name: string; count: number; score: number | null } | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; name: string; count: number } | null>(null);
   const latest = useRef(props);
   useEffect(() => {
     latest.current = props;
@@ -143,7 +143,7 @@ export default function CityMapInner(props: CityMapProps) {
             hovered = f.id;
             if (hovered !== undefined) map.setFeatureState({ source: "nb", id: hovered }, { hover: true });
             map.getCanvas().style.cursor = "pointer";
-            setTip({ x: e.point.x, y: e.point.y, name: String(f.properties.name), count: Number(f.properties.count), score: f.properties.score == null || f.properties.score === "null" ? null : Number(f.properties.score) });
+            setTip({ x: e.point.x, y: e.point.y, name: String(f.properties.name), count: Number(f.properties.count) });
           });
           map.on("mouseleave", "nb-fill", () => {
             if (hovered !== undefined) map.setFeatureState({ source: "nb", id: hovered }, { hover: false });
@@ -199,7 +199,7 @@ export default function CityMapInner(props: CityMapProps) {
         source: "pins",
         filter: ["!", ["has", "point_count"]],
         layout: {
-          "icon-image": ["case", ["get", "verified"], ["case", ["get", "video"], "pin-paid-video", "pin-paid"], ["case", ["get", "video"], "pin-video", "pin"]],
+          "icon-image": ["case", ["get", "verified"], "pin-paid", "pin"],
           "icon-anchor": "bottom",
           "icon-allow-overlap": true,
           "symbol-sort-key": ["case", ["get", "verified"], 0, 1],
@@ -215,10 +215,9 @@ export default function CityMapInner(props: CityMapProps) {
         const f = e.features?.[0];
         if (!f) return;
         const p = f.properties;
-        const score = p.score == null || p.score === "null" ? labels.newLabel : `${labels.score} ${p.score}`;
         new Popup({ closeButton: true, offset: 28, maxWidth: "260px" })
           .setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
-          .setHTML(`<div class="bia-popup"><strong>${esc(String(p.name))}</strong><br><span>${esc(score)}</span><br><a href="${esc(latest.current.listingPrefix + p.slug)}">${esc(labels.open)} →</a></div>`)
+          .setHTML(`<div class="bia-popup"><strong>${esc(String(p.name))}</strong><br><a href="${esc(latest.current.listingPrefix + p.slug)}">${esc(labels.open)} →</a></div>`)
           .addTo(map);
       });
       for (const layer of ["pins", "clusters"]) {
@@ -285,7 +284,7 @@ export default function CityMapInner(props: CityMapProps) {
         <div className="pointer-events-none absolute z-10 rounded-xl border-2 border-navy bg-white px-3 py-2 text-sm shadow-[0_3px_0_0_var(--color-navy)]" style={{ left: tip.x + 12, top: tip.y + 12 }}>
           <strong className="block">{tip.name}</strong>
           <span>
-            {tip.count} {labels.places} · {tip.score == null ? labels.newLabel : `${labels.score} ${tip.score}`}
+            {tip.count} {labels.places}
           </span>
         </div>
       )}
