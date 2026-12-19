@@ -92,7 +92,6 @@
     "cardTitle": "About {city}",
     "population": "Population",
     "populationAsOf": "as of {date}",
-    "size": "Size",
     "weather": "Weather now",
     "weatherCredit": "Weather data: MET Norway",
     "historyTitle": "Short history of {city}",
@@ -110,16 +109,19 @@
     "forecast": "Weather forecast",
     "costOfLiving": "Monthly cost of living",
     "perMonth": "/ month",
-    "usd": "Tenge to US dollar",
-    "eur": "Tenge to euro",
+    "usd": "US dollar to tenge",
+    "eur": "Euro to tenge",
     "ratesDate": "Official rate, {date}",
     "ratesCredit": "National Bank of Kazakhstan",
     "localTime": "Local time",
-    "timeZone": "UTC+5 all year",
+    "timeZone": "UTC+5 all year · time converter",
     "emergency": "Emergency",
     "emergencyNote": "Police, fire and ambulance",
     "unavailable": "Not available right now",
-    "source": "Source"
+    "source": "Source",
+    "currency": "Currency",
+    "amountIn": "Amount in {currency}",
+    "languages": "Languages"
   },
   "contact": {
     "title": "Contact & collaborate",
@@ -518,6 +520,11 @@
   },
   "useful": {
     "title": "Useful information for {city}",
-    "lead": "SIM cards, taxis, food apps and the other things worth knowing on your first day."
+    "lead": "SIM cards, taxis, food apps and the other things worth knowing on your first day.",
+    "transitTitle": "Metro and bus map",
+    "transitLead": "Metro and bus lines across {city}. Tap a stop for its routes, or plan a trip in Google Maps.",
+    "transitPlan": "Plan a trip in Google Maps",
+    "transitNoKey": "Metro and bus lines appear here once the Google Maps key is set.",
+    "plugAlt": "Type C / F plug: two round pins"
   }
 }

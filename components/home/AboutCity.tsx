@@ -1,9 +1,10 @@
-import { Banknote, CalendarDays, Clock, CloudSun, DollarSign, Euro, Phone, Ruler, Users } from "lucide-react";
+import { Banknote, CalendarDays, Clock, CloudSun, DollarSign, Euro, Languages, Phone, Users } from "lucide-react";
 import { container } from "@/components/ui/styles";
 import { CITY_FACTS } from "@/content";
 import { tengeRates } from "@/lib/data/rates";
 import { weather, weatherKind } from "@/lib/data/weather";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
+import { CostOfLiving, Converter } from "./CurrencyTools";
 import { LocalTime } from "./LocalTime";
 
 function Tile({ icon, label, children, note }: { icon: React.ReactNode; label: string; children: React.ReactNode; note?: React.ReactNode }) {
@@ -32,8 +33,7 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
     return k ? t(`about.sky.${k}` as MessageKey) : "";
   };
   const deg = (c: number) => `${c > 0 ? "+" : ""}${c}°`;
-  const num = (n: number, digits: number) => new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
-  const dayName = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+  const dayName = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
   const unavailable = <span className="text-lg font-semibold text-navy-300">{t("about.unavailable")}</span>;
   const met = <Src href="https://www.met.no/en">{t("about.weatherCredit")}</Src>;
   const nbk = <Src href="https://nationalbank.kz/en">{t("about.ratesCredit")}</Src>;
@@ -55,7 +55,7 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
               <ul className="space-y-1 text-base font-semibold">
                 {w.days.map((d) => (
                   <li key={d.date} className="flex justify-between gap-3">
-                    <span className="w-12">{dayName(d.date)}</span>
+                    <span className="w-24 shrink-0">{dayName(d.date)}</span>
                     <span className="flex-1 truncate font-normal">{sky(d.symbol)}</span>
                     <span className="tabular-nums">{deg(d.maxC)} / {deg(d.minC)}</span>
                   </li>
@@ -65,33 +65,19 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
               unavailable
             )}
           </Tile>
-          <Tile icon={<Banknote className={ico} aria-hidden="true" />} label={t("about.costOfLiving")} note={<>{f.costOfLiving.note} · <Src href={f.costOfLiving.source}>{t("about.source")}</Src></>}>
-            {f.costOfLiving.value} <span className="text-lg font-semibold">{t("about.perMonth")}</span>
+          <Tile icon={<Banknote className={ico} aria-hidden="true" />} label={t("about.costOfLiving")} note={<>{f.costOfLiving.note} · <Src href={f.costOfLiving.source}>{f.costOfLiving.sourceLabel}</Src></>}>
+            <CostOfLiving usd={f.costOfLiving.usd} rates={rates} labels={{ perMonth: t("about.perMonth"), toggle: t("about.currency") }} />
           </Tile>
           <Tile icon={<DollarSign className={ico} aria-hidden="true" />} label={t("about.usd")} note={rates ? <>{t("about.ratesDate", { date: rates.date })} · {nbk}</> : nbk}>
-            {rates ? (
-              <>
-                1 $ = {num(rates.USD, 2)} ₸
-                <span className="block text-base font-semibold">1,000 ₸ = {num(1000 / rates.USD, 2)} $</span>
-              </>
-            ) : (
-              unavailable
-            )}
+            {rates ? <Converter symbol="$" code="USD" rate={rates.USD} label={t("about.amountIn", { currency: "USD" })} /> : unavailable}
           </Tile>
           <Tile icon={<Euro className={ico} aria-hidden="true" />} label={t("about.eur")} note={rates ? <>{t("about.ratesDate", { date: rates.date })} · {nbk}</> : nbk}>
-            {rates ? (
-              <>
-                1 € = {num(rates.EUR, 2)} ₸
-                <span className="block text-base font-semibold">1,000 ₸ = {num(1000 / rates.EUR, 2)} €</span>
-              </>
-            ) : (
-              unavailable
-            )}
+            {rates ? <Converter symbol="€" code="EUR" rate={rates.EUR} label={t("about.amountIn", { currency: "EUR" })} /> : unavailable}
           </Tile>
-          <Tile icon={<Ruler className={ico} aria-hidden="true" />} label={t("about.size")} note={<Src href={f.area.source}>gov.kz</Src>}>
-            {f.area.value}
+          <Tile icon={<Languages className={ico} aria-hidden="true" />} label={t("about.languages")} note={f.languages.note}>
+            {f.languages.value}
           </Tile>
-          <Tile icon={<Clock className={ico} aria-hidden="true" />} label={t("about.localTime")} note={t("about.timeZone")}>
+          <Tile icon={<Clock className={ico} aria-hidden="true" />} label={t("about.localTime")} note={<Src href="https://www.timeanddate.com/worldclock/converter.html">{t("about.timeZone")}</Src>}>
             <LocalTime timeZone={timeZone} locale={locale} />
           </Tile>
           <Tile icon={<Phone className={ico} aria-hidden="true" />} label={t("about.emergency")} note={t("about.emergencyNote")}>
@@ -101,7 +87,7 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
 
         <div className="mt-6 rounded-[var(--radius-card)] border-2 border-navy bg-white p-6 sm:p-8">
           <h3 className="text-2xl">{t("about.historyTitle", { city: cityName })}</h3>
-          <div className="mt-4 grid gap-6 lg:grid-cols-3">
+          <div className="mt-4 max-w-3xl space-y-6">
             {f.history.map((p) => (
               <div key={p.title}>
                 <h4 className="text-lg font-extrabold">{p.title}</h4>

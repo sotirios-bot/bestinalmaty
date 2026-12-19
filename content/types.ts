@@ -27,8 +27,10 @@ export interface NeighbourhoodSeed {
 export interface CityFacts {
   population: { value: string; asOf: string; source: string };
   area: { value: string; source: string };
-  /** Official monthly subsistence minimum per person (a floor, not a typical budget). */
-  costOfLiving: { value: string; note: string; source: string };
+  /** Typical monthly spend for one person, in US dollars, with its source. */
+  costOfLiving: { usd: number; note: string; sourceLabel: string; source: string };
+  /** Short "languages spoken" line. */
+  languages: { value: string; note: string };
   /** Three short paragraphs. Plain text. */
   history: { title: string; text: string }[];
 }
@@ -44,8 +46,11 @@ export interface UsefulInfo {
   sections: {
     key: string;
     title: string;
-    text: string;
+    /** Short bullet points. */
+    points: string[];
     links?: UsefulLink[];
+    /** Small illustration shown with the section. */
+    image?: "plug";
     /** Small print, e.g. where a figure comes from. */
     source?: { label: string; url: string };
   }[];

@@ -6,6 +6,7 @@ import { CategoryChips } from "@/components/listing/CategoryChips";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { NeighbourhoodCard } from "@/components/listing/NeighbourhoodCard";
 import { AboutCity } from "@/components/home/AboutCity";
+import { TransitMap } from "@/components/home/TransitMap";
 import { UsefulInfo } from "@/components/home/UsefulInfo";
 import { GoogleMap } from "@/components/map/GoogleMap";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -151,6 +152,7 @@ export default async function HomePage() {
         <AboutCity t={t} cityName={city.name} lat={lat} lng={lng} timeZone={city.timezone} locale={locale} />
       </Suspense>
       <UsefulInfo t={t} cityName={city.name} />
+      <TransitMap t={t} cityName={city.name} lat={lat} lng={lng} />
     </>
   );
 }

@@ -46,7 +46,7 @@ USD and EUR tiles use the official daily rates from the NBK's public feed (natio
 
 ## 3c. City facts
 
-Population: Bureau of National Statistics (stat.gov.kz, region Almaty). Area: the Almaty city page on gov.kz. Monthly cost of living: the official subsistence minimum set by the budget law (50,851 ₸ per person per month in 2026). All are in `content/almaty/about.ts` with their source links; update them when new figures are published. The homepage "Useful information" (`content/almaty/useful.ts`) quotes a 2026 visitor guide for taxi fares, with the source shown.
+Population: Bureau of National Statistics (stat.gov.kz, region Almaty). Area: the Almaty city page on gov.kz. Monthly cost of living: Wise's 2026 estimate for one person excluding rent ($696), shown in USD or EUR at the day's National Bank rate. All are in `content/almaty/about.ts` with their source links; update them when new figures are published. The homepage "Useful information" (`content/almaty/useful.ts`) quotes a 2026 visitor guide for taxi fares, with the source shown.
 
 ## 4. Videos (YouTube Data API v3)
 

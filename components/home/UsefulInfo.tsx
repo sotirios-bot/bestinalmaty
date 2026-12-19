@@ -1,4 +1,5 @@
-import { Bus, CreditCard, ExternalLink, Info, Phone, Plug, Smartphone, Car, UtensilsCrossed, Wallet } from "lucide-react";
+import Image from "next/image";
+import { Bus, Car, Check, CreditCard, ExternalLink, Info, Phone, Plug, Smartphone, UtensilsCrossed, Wallet } from "lucide-react";
 import { container } from "@/components/ui/styles";
 import { USEFUL_INFO } from "@/content";
 import type { Translator } from "@/lib/i18n/messages";
@@ -11,10 +12,10 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   money: CreditCard,
   transport: Bus,
   emergency: Phone,
-  practical: Plug,
+  plugs: Plug,
 };
 
-/** Homepage: what a visitor needs on day one (SIM, taxis, food apps, money…). */
+/** Homepage: what a visitor needs on day one, as short bullet points. */
 export function UsefulInfo({ t, cityName }: { t: Translator; cityName: string }) {
   return (
     <section className="border-t-2 border-navy bg-grey py-16" aria-labelledby="useful">
@@ -32,9 +33,19 @@ export function UsefulInfo({ t, cityName }: { t: Translator; cityName: string })
                   </span>
                   {s.title}
                 </h3>
-                <p className="mt-3">{s.text}</p>
+                <div className="mt-3 flex gap-3">
+                  <ul className="flex-1 space-y-1.5">
+                    {s.points.map((p) => (
+                      <li key={p} className="flex gap-2">
+                        <Check className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{p}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {s.image === "plug" && <Image src="/img/plug-type-cf.svg" alt={t("useful.plugAlt")} width={72} height={72} className="h-18 w-18 shrink-0" />}
+                </div>
                 {s.links && (
-                  <ul className="mt-3 flex flex-wrap gap-2">
+                  <ul className="mt-4 flex flex-wrap gap-2">
                     {s.links.map((l) => (
                       <li key={l.url}>
                         <a href={l.url} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1 rounded-full border-2 border-navy px-3 py-1 text-sm font-bold hover:bg-yellow">

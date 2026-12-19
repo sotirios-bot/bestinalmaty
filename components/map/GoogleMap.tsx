@@ -27,6 +27,8 @@ export interface GoogleMapProps {
   title: string;
   /** Label of the popup link. */
   openLabel?: string;
+  /** Show public transport lines (metro, buses). Needs the API key. */
+  transit?: boolean;
   className?: string;
 }
 
@@ -68,7 +70,7 @@ function pinElement(verified: boolean) {
 
 /** A Google map. With NEXT_PUBLIC_GOOGLE_MAPS_API_KEY it shows our pins; without it, a plain embed. */
 export function GoogleMap(props: GoogleMapProps) {
-  const { center, zoom, pins = [], category = null, markCenter, title, openLabel = "Open", className } = props;
+  const { center, zoom, pins = [], category = null, markCenter, title, openLabel = "Open", className, transit } = props;
   const ref = useRef<HTMLDivElement>(null);
   const map = useRef<google.maps.Map | null>(null);
   const markers = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
@@ -84,6 +86,7 @@ export function GoogleMap(props: GoogleMapProps) {
         if (cancelled || !ref.current) return;
         map.current = new google.maps.Map(ref.current, { center, zoom, mapId: MAP_ID, streetViewControl: false, mapTypeControl: false, fullscreenControl: true });
         info.current = new google.maps.InfoWindow();
+        if (transit) new google.maps.TransitLayer().setMap(map.current);
         setReady(true);
       })
       .catch(() => setFailed(true));
