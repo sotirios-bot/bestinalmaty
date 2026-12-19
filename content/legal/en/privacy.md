@@ -1,8 +1,8 @@
 <!-- DRAFT for legal review. Notes for the lawyer are marked "Lawyer:". -->
 
-# Privacy Policy
+# Privacy & Cookie Policy
 
-This policy explains how **{{entityName}}**, {{entityAddress}} ("we", "us"), the owner and operator of the database of personal data for {{domain}} (the "Site"), collects and processes personal data, in line with the Law of the Republic of Kazakhstan "On Personal Data and Their Protection" (No. 94-V of 21 May 2013, the "Law").
+This policy explains how **{{entityName}}**, {{entityAddress}} ("we", "us"), the owner and operator of the database of personal data for {{domain}} (the "Site"), collects and processes personal data and how the Site uses cookies, in line with the Law of the Republic of Kazakhstan "On Personal Data and Their Protection" (No. 94-V of 21 May 2013, the "Law").
 
 We collect as little personal data as we can.
 
@@ -58,14 +58,40 @@ We protect personal data with encryption in transit (HTTPS), access controls, ha
 
 Under the Law you have the right to know whether we process your data, to access it, to correct it, to withdraw consent, to ask us to block or delete it, and to complain to the authorised body for personal data protection. To use these rights, email {{contactEmail}}. We reply within the time limits set by the Law.
 
-## 8. Children
+<h2 id="cookies">8. Cookies</h2>
+
+When you first visit, we ask whether you accept analytics cookies. **Until you choose, and if you choose "Essential only", no analytics cookies are set and Google Tag Manager is not loaded.** You can change your choice at any time with the "Cookie settings" link in the footer.
+
+### Essential cookies (always on)
+
+| Name | Purpose | Duration |
+|---|---|---|
+| `bia_consent` | Remembers your cookie choice | 180 days |
+| `bia_session` | Keeps you signed in after you confirm your email (voters and business owners) | Up to 180 days |
+| Cloudflare Turnstile | Protects forms and votes from bots | Session |
+
+### Analytics cookies (only with your consent)
+
+| Name | Provider | Purpose | Duration |
+|---|---|---|---|
+| `_ga`, `_ga_*` | Google Analytics 4 (via Google Tag Manager) | Count visits and see which pages and features are used | Up to 2 years |
+
+We use Google Consent Mode v2. We never enable advertising or personalisation signals.
+
+### Embedded content
+
+Videos are embedded from YouTube in privacy-enhanced mode (youtube-nocookie.com). YouTube may set cookies once you play a video. Maps are loaded from MapTiler, which does not set cookies for map display.
+
+*Lawyer: please confirm whether YouTube playback cookies require prior consent under Kazakh law; if so we will show a click-to-load placeholder.*
+
+## 9. Children
 
 The Site is not intended for children under 16, and we do not knowingly collect their personal data.
 
-## 9. Changes
+## 10. Changes
 
 We will post any change to this policy here with a new date, and tell account holders about material changes by email.
 
-## 10. Contact
+## 11. Contact
 
 {{entityName}}, {{entityAddress}}. Email: {{contactEmail}}.

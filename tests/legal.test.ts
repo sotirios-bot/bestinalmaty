@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import almaty from "@/config/cities/almaty";
 import { fillTemplate, legalVariables, prepareLegal } from "@/lib/legal/prepare";
 
-const DOCS = ["terms", "privacy", "cookies"] as const;
+const DOCS = ["terms", "privacy"] as const;
 const read = (doc: string) => readFileSync(`content/legal/en/${doc}.md`, "utf8");
 
 describe("legal drafts", () => {
@@ -30,6 +30,12 @@ describe("legal drafts", () => {
   it("block publishing approved texts that still hold lawyer notes", () => {
     expect(() => prepareLegal(read("privacy"), { ...almaty, legalDraft: false }, "privacy")).toThrow(/lawyer notes/);
     expect(() => prepareLegal("# T\n\nClean text.", { ...almaty, legalDraft: false }, "x")).not.toThrow();
+  });
+
+  it("privacy policy covers cookies, with an anchor the banner links to", () => {
+    const html = read("privacy");
+    expect(html).toContain('<h2 id="cookies">');
+    expect(html).toContain("bia_consent");
   });
 
   it("privacy policy cites the Kazakh personal data law", () => {

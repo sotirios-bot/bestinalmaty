@@ -6,7 +6,7 @@ import { requireCity } from "@/config/cities";
 import type { Locale } from "@/config/cities/schema";
 import { prepareLegal } from "./prepare";
 
-export const LEGAL_DOCS = ["terms", "privacy", "cookies"] as const;
+export const LEGAL_DOCS = ["terms", "privacy"] as const;
 export type LegalDoc = (typeof LEGAL_DOCS)[number];
 
 /** Date the drafts were last edited; bump when the text changes. */

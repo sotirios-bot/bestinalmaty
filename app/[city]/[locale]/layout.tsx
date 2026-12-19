@@ -68,7 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[city]/[loc
         </main>
         <SiteFooter year={year} />
         <ConsentBanner
-          cookiesHref={href("/cookies")}
+          cookiesHref={href("/privacy#cookies")}
           labels={{
             title: t("consent.title"),
             body: t("consent.body"),

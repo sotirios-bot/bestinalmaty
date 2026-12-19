@@ -32,6 +32,6 @@ Each item names the env var or config value that holds its placeholder.
 | Rate limiting in Postgres instead of Redis | `rate_limits` table | Proposed (plan Q5) |
 | Map camera settings (centre, bounds, flyover start) | `map`, `bounds` in `config/cities/almaty.ts` | First estimates; tuned in M2 |
 | Minimum age for accounts (draft says 16) | `content/legal/en/terms.md` | Lawyer |
-| YouTube embeds: cookie consent before playback? | `content/legal/en/cookies.md` | Lawyer |
+| YouTube embeds: cookie consent before playback? | `content/legal/en/privacy.md` (section 8) | Lawyer |
 | Payment record retention period | `content/legal/en/privacy.md` | Lawyer |
 | Launch date | | TBD |

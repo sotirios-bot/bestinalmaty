@@ -1,7 +1,7 @@
 /**
  * Cookie consent state, shared by the banner and the GTM loader.
  * Stored in a first-party, essential cookie. Bump CONSENT_VERSION when the
- * Cookie Policy changes materially, so people are asked again.
+ * Privacy & Cookie Policy changes materially, so people are asked again.
  */
 export const CONSENT_COOKIE = "bia_consent";
 export const CONSENT_VERSION = 1;

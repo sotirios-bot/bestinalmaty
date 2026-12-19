@@ -97,7 +97,7 @@ All public pages are server-rendered with full HTML. "Static/ISR" means built ah
 | `/for-business` | Static | |
 | `/list`, `/claim/[slug]`, `/dashboard` | Dynamic, `noindex` | |
 | `/collaborate`, `/about`, `/contact` | Static (form posts to a server action) | |
-| `/terms`, `/privacy`, `/cookies` | Static, DRAFT banner until approved | |
+| `/terms`, `/privacy` (Privacy & Cookie Policy; `/cookies` redirects to `/privacy#cookies`) | Static, DRAFT banner until approved | |
 | `/admin/*` | Dynamic, `noindex`, admin session + TOTP | |
 | `/sitemap.xml` (index) → `sitemap-listings.xml`, `-neighbourhoods`, `-categories`, `-videos`, `-pages` | Route handlers | Per city via host |
 | `/robots.txt`, `/llms.txt`, `/llms-full.txt` | Route handlers | |

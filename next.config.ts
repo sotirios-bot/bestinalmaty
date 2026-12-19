@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   poweredByHeader: false,
+  async redirects() {
+    // The Cookie Policy was merged into the Privacy & Cookie Policy.
+    return [{ source: "/cookies", destination: "/privacy#cookies", permanent: true }];
+  },
   async headers() {
     return [
       {

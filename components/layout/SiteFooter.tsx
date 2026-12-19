@@ -46,7 +46,6 @@ export async function SiteFooter({ year }: { year: number }) {
           <ul className="mt-4 space-y-2">
             <li><Link prefetch={false} className="hover:underline" href={href("/terms")}>{t("footer.terms")}</Link></li>
             <li><Link prefetch={false} className="hover:underline" href={href("/privacy")}>{t("footer.privacy")}</Link></li>
-            <li><Link prefetch={false} className="hover:underline" href={href("/cookies")}>{t("footer.cookies")}</Link></li>
             <li><CookieSettingsButton label={t("footer.cookieSettings")} /></li>
             <li><Link prefetch={false} className="hover:underline" href={href("/about")}>{t("nav.about")}</Link></li>
             <li><Link prefetch={false} className="hover:underline" href={href("/contact")}>{t("nav.contact")}</Link></li>

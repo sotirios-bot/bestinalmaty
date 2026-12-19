@@ -47,8 +47,7 @@
     "heartLabel": "love",
     "legal": "Legal",
     "terms": "Terms of Use",
-    "privacy": "Privacy Policy",
-    "cookies": "Cookie Policy",
+    "privacy": "Privacy & Cookie Policy",
     "cookieSettings": "Cookie settings",
     "follow": "Follow Best in Kazakhstan",
     "credits": "Map data © OpenStreetMap contributors.",
@@ -65,7 +64,7 @@
     "body": "We use essential cookies to run the site. With your permission we also use analytics cookies (Google Analytics) to see which pages people use. Nothing is set until you choose.",
     "accept": "Accept analytics",
     "reject": "Essential only",
-    "learnMore": "Read the Cookie Policy"
+    "learnMore": "How we use cookies"
   },
   "legal": {
     "draftBanner": "Draft for legal review. This text has not been approved yet and may change.",
