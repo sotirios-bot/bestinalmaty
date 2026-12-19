@@ -122,7 +122,7 @@ export const neighbourhoods = pgTable(
     /** Admin-editable editorial intro. */
     intro: jsonb("intro").$type<LocalisedText>().notNull().default({}),
     geom: geometry("geom", "MultiPolygon").notNull(),
-    geomSource: text("geom_source").$type<"osm" | "manual">().notNull().default("osm"),
+    geomSource: text("geom_source").$type<"osm" | "manual" | "estimated">().notNull().default("osm"),
     osmId: bigint("osm_id", { mode: "number" }),
     ...timestamps,
   },
@@ -134,7 +134,8 @@ export type ListingStatus = (typeof LISTING_STATUSES)[number];
 /** Statuses shown to the public. Seeded listings are verified-to-exist free listings. */
 export const PUBLIC_STATUSES: ListingStatus[] = ["seeded", "live"];
 export type ListingTier = "free" | "paid";
-export type ListingSource = "google" | "2gis" | "owner" | "admin" | "osm";
+/** "demo" rows come only from `pnpm seed:demo` (local preview; refused on non-local databases). */
+export type ListingSource = "google" | "2gis" | "owner" | "admin" | "osm" | "demo";
 
 export const listings = pgTable(
   "listings",

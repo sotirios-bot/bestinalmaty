@@ -6,10 +6,11 @@ import { getDb, getPiiDb } from "@/db/client";
 import { contactMessages, people } from "@/db/schema/pii";
 import { cityCategories, claims, fraudFlags, listingRevisions, listings, neighbourhoods, pageIntros, seedCandidates, seedRuns, videoTags, videos } from "@/db/schema/public";
 import type { ActionResult } from "@/lib/actions";
+import { ownerEmails } from "@/lib/listings/owners";
 import { audit } from "@/lib/admin/audit";
 import { issueCode, verifyCode } from "@/lib/auth/codes";
 import { adminSession } from "@/lib/auth/guards";
-import { ensurePerson, findPersonByEmail, getPerson, isAdminEmail } from "@/lib/auth/people";
+import { ensurePerson, findPersonByEmail, isAdminEmail } from "@/lib/auth/people";
 import { createSession, getSession, markSecondFactor } from "@/lib/auth/session";
 import { generateTotpSecret, otpauthUrl, verifyTotp } from "@/lib/auth/totp";
 import { tags } from "@/lib/cache-tags";
@@ -82,16 +83,6 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 function invalidate(citySlug: string) {
   for (const tag of [tags.listings(citySlug), tags.neighbourhoods(citySlug), tags.votes(citySlug), tags.videos(citySlug), tags.categories(citySlug)]) revalidateTag(tag, "max");
   refresh();
-}
-
-async function ownerEmails(listingId: string): Promise<string[]> {
-  const owners = (await getDb().execute(sql`SELECT person_id FROM listing_owners WHERE listing_id = ${listingId}`)) as unknown as { person_id: string }[];
-  const out: string[] = [];
-  for (const o of owners) {
-    const p = await getPerson(o.person_id);
-    if (p) out.push(p.email);
-  }
-  return out;
 }
 
 // ─── Review queue ───────────────────────────────────────────────────────

@@ -21,7 +21,7 @@ async function Runs() {
   return (
     <ul className="space-y-6">
       {runs.map((r) => {
-        const accepted = r.candidates.filter((c) => c.decision === "accept");
+        const accepted = r.candidates.filter((c) => c.decision === "import");
         return (
           <li key={r.id} className="rounded-2xl border-2 border-navy/15 bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -50,7 +50,7 @@ async function Runs() {
                         <td className={td}>{c.nameSimilarity?.toFixed(2) ?? "—"}</td>
                         <td className={td}>{c.distanceM != null ? `${Math.round(c.distanceM)} m` : "—"}</td>
                         <td className={td}>
-                          {r.status === "dry_run" && c.decision === "accept" && (
+                          {r.status === "dry_run" && c.decision === "import" && (
                             <form action={excludeSeedCandidateAction}>
                               <input type="hidden" name="id" value={c.id} />
                               <input type="hidden" name="excluded" value={c.excluded ? "0" : "1"} />

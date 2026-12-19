@@ -15,7 +15,11 @@
     "db:sync-cities": "tsx scripts/db/sync-cities.ts",
     "db:setup": "pnpm db:migrate && pnpm db:sync-cities",
     "new-city": "tsx scripts/new-city.ts",
-    "lhci": "lhci collect && lhci upload && lhci assert"
+    "lhci": "lhci collect && lhci upload && lhci assert",
+    "boundaries:fetch": "tsx scripts/boundaries/fetch.ts",
+    "boundaries:import": "tsx scripts/boundaries/import.ts",
+    "seed:dry-run": "tsx scripts/seed/dry-run.ts",
+    "seed:demo": "tsx scripts/seed/demo.ts"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.0",

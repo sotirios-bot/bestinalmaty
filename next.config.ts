@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
     // The Cookie Policy was merged into the Privacy & Cookie Policy.
     return [{ source: "/cookies", destination: "/privacy#cookies", permanent: true }];
   },
+  async rewrites() {
+    // IndexNow key file: /<key>.txt (keys are 8-128 hex/dash characters).
+    return [{ source: "/:key([a-zA-Z0-9-]{8,128}).txt", destination: "/api/indexnow-key/:key" }];
+  },
   async headers() {
     return [
       {

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "crons": [
+    { "path": "/api/cron/youtube-sync", "schedule": "0 22 * * *" },
+    { "path": "/api/cron/beehiiv-reconcile", "schedule": "0 23 * * *" },
+    { "path": "/api/cron/plans", "schedule": "0 4 * * *" },
+    { "path": "/api/cron/prune", "schedule": "30 23 * * *" },
+    { "path": "/api/cron/fraud-scan", "schedule": "15 * * * *" },
+    { "path": "/api/cron/indexnow", "schedule": "45 * * * *" }
+  ]
+}
