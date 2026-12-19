@@ -5,7 +5,13 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
 const require = createRequire(import.meta.url);
-const pkgPath = require.resolve("maplibre-gl/package.json");
+let pkgPath;
+try {
+  pkgPath = require.resolve("maplibre-gl/package.json");
+} catch {
+  console.error("Packages are not installed yet. Run: pnpm install");
+  process.exit(1);
+}
 const { version } = JSON.parse(readFileSync(pkgPath, "utf8"));
 const out = join(process.cwd(), "public", "vendor", "maplibre");
 mkdirSync(out, { recursive: true });
