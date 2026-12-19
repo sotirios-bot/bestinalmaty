@@ -34,7 +34,8 @@ describe.skipIf(!url)("database (PostGIS)", () => {
   });
 
   it("keeps personal data out of the public schema", async () => {
-    const cols = await sql`select column_name from information_schema.columns where table_schema = 'public' and column_name in ('email','phone','name_full','ip')`;
+    // A business's phone (listing or seed candidate) is its public contact, not personal data.
+    const cols = await sql`select table_name, column_name from information_schema.columns where table_schema = 'public' and column_name in ('email','phone','name_full','ip') and table_name not in ('listings','seed_candidates')`;
     expect(cols).toHaveLength(0);
   });
 

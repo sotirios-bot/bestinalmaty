@@ -15,6 +15,20 @@
       "when": 1797668096007,
       "tag": "0001_base",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797669846722,
+      "tag": "0002_places_votes_videos_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797669865325,
+      "tag": "0003_functions_triggers",
+      "breakpoints": true
     }
   ]
 }

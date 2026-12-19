@@ -79,3 +79,20 @@ export const consents = pii.table(
   },
   (t) => [index("consents_person_idx").on(t.personId)],
 );
+
+/** Contact and "Collaborate with us" form submissions. */
+export const contactMessages = pii.table(
+  "contact_messages",
+  {
+    id: id(),
+    citySlug: text("city_slug").notNull(),
+    kind: text("kind").$type<"contact" | "collaborate">().notNull(),
+    name: text("name").notNull(),
+    email: citext("email").notNull(),
+    company: text("company"),
+    message: text("message").notNull(),
+    handledAt: timestamp("handled_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("contact_messages_created_idx").on(t.createdAt)],
+);
