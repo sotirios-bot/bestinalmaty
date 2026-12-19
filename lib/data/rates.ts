@@ -31,8 +31,6 @@ export function parseNbkRates(xml: string): Rates | null {
 }
 
 async function fetchRates(): Promise<Rates> {
-  "use cache";
-  cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
   const res = await fetch(FEED, { signal: AbortSignal.timeout(4000) });
   if (!res.ok) throw new Error(`NBK ${res.status}`);
   const r = parseNbkRates(await res.text());
@@ -40,7 +38,15 @@ async function fetchRates(): Promise<Rates> {
   return r;
 }
 
-/** null when the National Bank can't be reached: the card then hides the rate tiles. */
+/** Cached for an hour. null when the National Bank can't be reached; that answer is kept only a minute. */
 export async function tengeRates(): Promise<Rates | null> {
-  return fetchRates().catch(() => null);
+  "use cache";
+  try {
+    const r = await fetchRates();
+    cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+    return r;
+  } catch {
+    cacheLife({ stale: 30, revalidate: 60, expire: 120 });
+    return null;
+  }
 }

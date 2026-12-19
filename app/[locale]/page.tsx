@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowRight } from "lucide-react";
 import { SocialIcon } from "@/components/brand/SocialIcon";
 import { CategoryChips } from "@/components/listing/CategoryChips";
@@ -145,7 +146,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <AboutCity t={t} cityName={city.name} lat={lat} lng={lng} timeZone={city.timezone} locale={locale} />
+      {/* Live weather and rates: if a service is down, that gap is fetched again per request instead of being baked in. */}
+      <Suspense fallback={<section className="min-h-[40rem] border-t-2 border-navy bg-yellow" aria-hidden="true" />}>
+        <AboutCity t={t} cityName={city.name} lat={lat} lng={lng} timeZone={city.timezone} locale={locale} />
+      </Suspense>
       <UsefulInfo t={t} cityName={city.name} />
     </>
   );

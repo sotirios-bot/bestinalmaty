@@ -40,8 +40,6 @@ interface Step {
 const clean = (s?: string) => (s ?? "").replace(/_(day|night|polartwilight)$/, "");
 
 async function fetchWeather(lat: number, lng: number, timeZone: string): Promise<Weather> {
-  "use cache";
-  cacheLife({ stale: 300, revalidate: 1800, expire: 7200 });
   const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat.toFixed(3)}&lon=${lng.toFixed(3)}`;
   const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(4000) });
   if (!res.ok) throw new Error(`MET ${res.status}`);
@@ -74,9 +72,20 @@ async function fetchWeather(lat: number, lng: number, timeZone: string): Promise
   };
 }
 
-/** null when the weather service can't be reached: the card then hides those tiles. */
+/**
+ * Cached for 30 minutes. null when the weather service can't be reached; that
+ * answer is kept only a minute, so the page doesn't keep a gap for long.
+ */
 export async function weather(lat: number, lng: number, timeZone: string): Promise<Weather | null> {
-  return fetchWeather(lat, lng, timeZone).catch(() => null);
+  "use cache";
+  try {
+    const w = await fetchWeather(lat, lng, timeZone);
+    cacheLife({ stale: 300, revalidate: 1800, expire: 7200 });
+    return w;
+  } catch {
+    cacheLife({ stale: 30, revalidate: 60, expire: 120 });
+    return null;
+  }
 }
 
 const KINDS: [RegExp, WeatherKind][] = [
