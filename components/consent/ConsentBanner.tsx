@@ -62,7 +62,7 @@ export function ConsentBanner({ labels, cookiesHref }: { labels: Labels; cookies
       <h2 id="consent-title" className="text-lg sm:text-xl">{labels.title}</h2>
       <p id="consent-body" className="mt-1 text-sm text-navy-300 sm:mt-2 sm:text-base">
         {labels.body}{" "}
-        <Link href={cookiesHref} className="font-semibold text-navy underline underline-offset-2">
+        <Link prefetch={false} href={cookiesHref} className="font-semibold text-navy underline underline-offset-2">
           {labels.learnMore}
         </Link>
       </p>

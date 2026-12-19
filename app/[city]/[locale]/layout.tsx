@@ -10,9 +10,11 @@ import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
 import "../../globals.css";
 
+// Variable font: one file covers every weight we use (400–800).
+// Only Latin is preloaded; add "cyrillic" here when Russian ships (or when
+// Cyrillic place names appear), otherwise every page preloads an unused file.
 const inter = Inter({
-  subsets: ["latin", "cyrillic"], // Cyrillic ready for Russian
-  weight: ["400", "500", "600", "700", "800"],
+  subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
 });

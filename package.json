@@ -15,7 +15,7 @@
     "db:sync-cities": "tsx scripts/db/sync-cities.ts",
     "db:setup": "pnpm db:migrate && pnpm db:sync-cities",
     "new-city": "tsx scripts/new-city.ts",
-    "lhci": "lhci autorun"
+    "lhci": "lhci collect && lhci upload && lhci assert"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

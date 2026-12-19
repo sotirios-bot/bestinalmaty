@@ -44,12 +44,12 @@ export async function SiteFooter({ year }: { year: number }) {
         <nav aria-label={t("footer.legal")}>
           <h2 className="text-sm font-bold uppercase tracking-widest text-yellow">{t("footer.legal")}</h2>
           <ul className="mt-4 space-y-2">
-            <li><Link className="hover:underline" href={href("/terms")}>{t("footer.terms")}</Link></li>
-            <li><Link className="hover:underline" href={href("/privacy")}>{t("footer.privacy")}</Link></li>
-            <li><Link className="hover:underline" href={href("/cookies")}>{t("footer.cookies")}</Link></li>
+            <li><Link prefetch={false} className="hover:underline" href={href("/terms")}>{t("footer.terms")}</Link></li>
+            <li><Link prefetch={false} className="hover:underline" href={href("/privacy")}>{t("footer.privacy")}</Link></li>
+            <li><Link prefetch={false} className="hover:underline" href={href("/cookies")}>{t("footer.cookies")}</Link></li>
             <li><CookieSettingsButton label={t("footer.cookieSettings")} /></li>
-            <li><Link className="hover:underline" href={href("/about")}>{t("nav.about")}</Link></li>
-            <li><Link className="hover:underline" href={href("/contact")}>{t("nav.contact")}</Link></li>
+            <li><Link prefetch={false} className="hover:underline" href={href("/about")}>{t("nav.about")}</Link></li>
+            <li><Link prefetch={false} className="hover:underline" href={href("/contact")}>{t("nav.contact")}</Link></li>
           </ul>
         </nav>
 

@@ -26,7 +26,7 @@ export default async function HomePage() {
     <>
       <section className="relative overflow-hidden border-b-2 border-navy bg-yellow">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-20">
-          <div className="animate-rise">
+          <div>
             <p className="inline-block rounded-full border-2 border-navy bg-white px-4 py-1 text-sm font-bold uppercase tracking-widest">
               {t("home.eyebrow")}
             </p>
@@ -46,7 +46,7 @@ export default async function HomePage() {
             </svg>
             {DECOR_PINS.map((p, i) => (
               <span key={i} className="absolute -translate-x-1/2 -translate-y-full" style={{ left: p.left, top: p.top }} aria-hidden="true">
-                <BrandMark className={`${p.size} animate-pin-drop drop-shadow-lg`} style={{ animationDelay: p.delay }} pinFill="var(--color-yellow)" />
+                <BrandMark className={`${p.size} animate-pin-drop`} style={{ animationDelay: p.delay }} pinFill="var(--color-yellow)" />
               </span>
             ))}
             <figcaption className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/95 px-4 py-3 text-sm font-semibold sm:text-base">
