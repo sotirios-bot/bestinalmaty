@@ -263,3 +263,15 @@ Each PR includes: a description of what's done and not done, test results, a Lig
 ---
 
 **Next step:** once you approve this plan (with any changes) and answer Q1, I start M1.
+
+---
+
+## Implementation notes (M1)
+
+Changes from the plan above, because of what the current Next.js version requires or allows:
+
+- **Next.js 16** is current. Middleware is now `proxy.ts`. Cache Components are on: pages are prerendered per city and locale through `generateStaticParams` in the root layout `app/[city]/[locale]/layout.tsx`. Any server component reads the city and locale through `next/root-params` (`lib/city/server.ts`).
+- **i18n** uses a small typed translator (`lib/i18n/messages.ts`) instead of next-intl. It gives typed keys, and `{city}`/`{brandName}` are injected automatically. Adding Russian means a `messages/ru.json` file and `"ru"` in a city's `locales`.
+- **Migrations** are split: `drizzle/public` and `drizzle/pii`, each with its own config and migrations table, so the pii schema can move to another database on its own.
+- **Legal texts** are markdown in `content/legal/en/` with city placeholders. Lawyer notes are visible while `legalDraft: true`. The build fails if any remain once it is set to `false`.
+- **Category toggles:** `pnpm db:sync-cities` seeds new city/category pairs from the config and never overrides an admin's toggle unless run with `--reset-category-toggles`.

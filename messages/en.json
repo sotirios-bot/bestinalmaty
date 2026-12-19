@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "titleTemplate": "%s · {brandName}",
+    "defaultTitle": "{brandName}: the city's favourite places, voted by locals",
+    "description": "An interactive guide to {city}'s hotels, cafés, restaurants, mountains and more. Explore the 3D map, vote for your favourites and watch the Best in Kazakhstan street interviews."
+  },
+  "nav": {
+    "skipToContent": "Skip to content",
+    "home": "Home",
+    "map": "Map",
+    "neighbourhoods": "Neighbourhoods",
+    "leaderboards": "Leaderboards",
+    "videos": "Videos",
+    "forBusiness": "For businesses",
+    "about": "About",
+    "contact": "Contact",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "home": {
+    "eyebrow": "{city}, Kazakhstan",
+    "title": "The best of {city}, picked by the people who live here.",
+    "lead": "Explore every microdistrict on a 3D map, vote for your favourite places and watch the street interviews that took us there.",
+    "mapComingSoon": "The 3D map of {city} lands here next.",
+    "pillarsTitle": "Four ways in",
+    "pillars": {
+      "explore": { "title": "Explore", "body": "Fly over {city} in 3D, from the mountains down to every microdistrict." },
+      "vote": { "title": "Vote", "body": "Thumbs up or down for places and neighbourhoods. See who's trending this month." },
+      "watch": { "title": "Watch", "body": "Our long-form videos, linked to the places and neighbourhoods they show." },
+      "listed": { "title": "Get listed", "body": "Run a place in {city}? Claim or add your listing in minutes." }
+    }
+  },
+  "categories": {
+    "hotels": "Hotels",
+    "hostels": "Hostels",
+    "cafes": "Cafés",
+    "restaurants": "Restaurants",
+    "malls": "Malls",
+    "coworking": "Coworking spaces",
+    "nightlife": "Nightlife & lounges",
+    "mountain": "Mountain & ski",
+    "spa": "Spa & banya",
+    "attractions": "Attractions, museums & parks"
+  },
+  "footer": {
+    "madeWith": "Made with {heart} in Kazakhstan",
+    "heartLabel": "love",
+    "legal": "Legal",
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy",
+    "cookieSettings": "Cookie settings",
+    "follow": "Follow Best in Kazakhstan",
+    "credits": "Map data © OpenStreetMap contributors.",
+    "rights": "© {year} {entity}"
+  },
+  "social": {
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "beehiiv": "Newsletter",
+    "instagram": "Instagram"
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "We use essential cookies to run the site. With your permission we also use analytics cookies (Google Analytics) to see which pages people use. Nothing is set until you choose.",
+    "accept": "Accept analytics",
+    "reject": "Essential only",
+    "learnMore": "Read the Cookie Policy"
+  },
+  "legal": {
+    "draftBanner": "Draft for legal review. This text has not been approved yet and may change.",
+    "lastUpdated": "Last updated: {date}"
+  },
+  "about": {
+    "title": "About {brandName}",
+    "lead": "{brandName} is an interactive guide to {city}'s hospitality, travel and tourism places, made by the team behind the Best in Kazakhstan street-interview channel.",
+    "body1": "We go out and ask people where they actually like to go. The site puts those places on a map, lets everyone vote for their favourites and links each place to the videos it appears in.",
+    "body2": "Rankings come from votes cast by verified subscribers, not from payments. Businesses can upgrade their listing, but an upgrade never buys a higher position.",
+    "operator": "{brandName} is operated by {entity}, {address}."
+  },
+  "contact": {
+    "title": "Contact",
+    "lead": "Questions, corrections or partnership ideas? Get in touch.",
+    "email": "Email us at {email}",
+    "emailComingSoon": "Our contact address will be published here shortly.",
+    "postal": "Postal address"
+  },
+  "notFound": {
+    "title": "We couldn't find that page",
+    "body": "It may have moved, or it never existed.",
+    "home": "Back to the homepage"
+  }
+}

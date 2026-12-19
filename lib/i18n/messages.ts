@@ -1,0 +1,51 @@
+import type { Locale } from "@/config/cities/schema";
+import en from "@/messages/en.json";
+
+export type Messages = typeof en;
+
+/** Dotted paths to every string leaf, e.g. "home.title". */
+type Leaves<T, P extends string = ""> = {
+  [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Leaves<T[K], `${P}${K}.`>;
+}[keyof T & string];
+export type MessageKey = Leaves<Messages>;
+export type MessageVars = Record<string, string | number>;
+
+/**
+ * Only English ships in v1. Add `ru: () => import("@/messages/ru.json")` here
+ * and "ru" to a city's `locales` to turn Russian on.
+ */
+const catalogues: Partial<Record<Locale, Messages>> = { en };
+
+export function getMessages(locale: Locale): Messages {
+  return catalogues[locale] ?? en;
+}
+
+export function lookup(messages: Messages, key: string): string | undefined {
+  let node: unknown = messages;
+  for (const part of key.split(".")) {
+    if (typeof node !== "object" || node === null) return undefined;
+    node = (node as Record<string, unknown>)[part];
+  }
+  return typeof node === "string" ? node : undefined;
+}
+
+export function format(template: string, vars?: MessageVars): string {
+  if (!vars) return template;
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in vars ? String(vars[name]) : match,
+  );
+}
+
+export type Translator = (key: MessageKey, vars?: MessageVars) => string;
+
+export function createTranslator(locale: Locale, baseVars: MessageVars = {}): Translator {
+  const messages = getMessages(locale);
+  return (key, vars) => {
+    const template = lookup(messages, key) ?? lookup(en, key);
+    if (template === undefined) {
+      if (process.env.NODE_ENV !== "production") throw new Error(`Missing message "${key}"`);
+      return key;
+    }
+    return format(template, { ...baseVars, ...vars });
+  };
+}

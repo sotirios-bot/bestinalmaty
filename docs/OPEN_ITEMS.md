@@ -24,7 +24,14 @@ Each item names the env var or config value that holds its placeholder.
 | Legal pages review | `legalDraft: true` flag | Lawyer |
 | Nightlife & lounges: keep (no alcohol content) or drop? | `categories` in city config | Confirm with owner |
 | YouTube Shorts cut-off (Shorts can now be up to 3 min) | `shortsMaxSeconds` (proposed 180) | Confirm with owner |
-| Brand asset files | `/public/brand/` | Owner to supply |
-| Repo `main` branch + branch-per-milestone | | Owner (plan Q1) |
+| Brand asset files | `/public/brand/` (placeholders in place, same filenames) and `components/brand/BrandMark.tsx` | Owner to supply |
+| Repo `main` branch + branch-per-milestone | M1 is on `claude/serene-cannon-mdf6kb`; the PR opens once `main` exists | Owner (plan Q1) |
 | Vercel project + Neon (PostGIS) connection | | Owner |
+| Email provider for M4 (Resend / Postmark / SES) | `EMAIL_PROVIDER` | Owner (plan Q3) |
+| SMS for phone-code verification | | Proposed: later (plan Q4) |
+| Rate limiting in Postgres instead of Redis | `rate_limits` table | Proposed (plan Q5) |
+| Map camera settings (centre, bounds, flyover start) | `map`, `bounds` in `config/cities/almaty.ts` | First estimates; tuned in M2 |
+| Minimum age for accounts (draft says 16) | `content/legal/en/terms.md` | Lawyer |
+| YouTube embeds: cookie consent before playback? | `content/legal/en/cookies.md` | Lawyer |
+| Payment record retention period | `content/legal/en/privacy.md` | Lawyer |
 | Launch date | | TBD |
