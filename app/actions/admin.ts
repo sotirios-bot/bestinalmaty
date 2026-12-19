@@ -26,6 +26,7 @@ import { decrypt, encrypt, ipHash } from "@/lib/security/crypto";
 import { hitAll } from "@/lib/security/rate-limit";
 import { clientIp, userAgent } from "@/lib/security/request";
 import { importSeedRun } from "@/lib/seed/import";
+import { syncYoutube } from "@/lib/cron/youtube";
 import { removeVotes } from "@/lib/votes/service";
 
 // ─── Sign-in: email code → TOTP ─────────────────────────────────────────
@@ -313,4 +314,20 @@ export async function markMessageHandledAction(form: FormData) {
   await requireAdmin();
   await getPiiDb().update(contactMessages).set({ handledAt: new Date() }).where(eq(contactMessages.id, str(form, "id")));
   refresh();
+}
+
+// ─── Videos: sync now ───────────────────────────────────────────────────
+
+/** Same job as the 6-hourly cron, on demand. */
+export async function syncVideosNowAction(): Promise<ActionResult<{ message: string }>> {
+  const { s, city, cid } = await requireAdmin();
+  if (!process.env.YOUTUBE_API_KEY) return { ok: false, error: "YOUTUBE_API_KEY is not set" };
+  try {
+    const r = await syncYoutube(city);
+    await audit({ cityId: cid, actorId: s.person.id, action: "videos.sync", entityType: "city", entityId: cid, after: r });
+    invalidate(city.slug);
+    return { ok: true, message: r.skipped ?? `${r.seen} videos checked: ${r.inserted} new, ${r.updated} updated` };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message.slice(0, 200) };
+  }
 }

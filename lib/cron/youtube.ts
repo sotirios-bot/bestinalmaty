@@ -40,7 +40,7 @@ export async function syncYoutube(city: CityConfig): Promise<{ skipped?: string;
   if (!process.env.YOUTUBE_API_KEY) return { skipped: "YOUTUBE_API_KEY not set", seen: 0, inserted: 0, updated: 0 };
   if (!city.youtubeChannelId) return { skipped: "youtubeChannelId not set", seen: 0, inserted: 0, updated: 0 };
   const cid = await cityId(city.slug);
-  const ch = await yt<{ items: { contentDetails: { relatedPlaylists: { uploads: string } } }[] }>("channels", { part: "contentDetails", id: city.youtubeChannelId });
+  const ch = await yt<{ items: { contentDetails: { relatedPlaylists: { uploads: string } } }[] }>("channels", { part: "contentDetails", ...(city.youtubeChannelId.startsWith("@") ? { forHandle: city.youtubeChannelId } : { id: city.youtubeChannelId }) });
   const uploads = ch.items[0]?.contentDetails.relatedPlaylists.uploads;
   if (!uploads) throw new Error("Channel has no uploads playlist");
 

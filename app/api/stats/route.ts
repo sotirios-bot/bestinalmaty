@@ -1,3 +1,4 @@
+import { hasDatabase } from "@/db/client";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { requestCity } from "@/lib/city/request";
@@ -15,7 +16,7 @@ const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse/i;
  * clicks per day). No personal data is stored; IP hashes only rate-limit.
  */
 export async function POST(req: Request) {
-  if (!process.env.DATABASE_URL || BOT.test(req.headers.get("user-agent") ?? "")) return new Response(null, { status: 204 });
+  if (!hasDatabase() || BOT.test(req.headers.get("user-agent") ?? "")) return new Response(null, { status: 204 });
   let body: { listingId?: string; kind?: string };
   try {
     body = JSON.parse(await req.text());

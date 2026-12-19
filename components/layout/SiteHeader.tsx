@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { SocialIcon } from "@/components/brand/SocialIcon";
 import { CategoryIcon } from "@/components/ui/category-icons";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
@@ -11,6 +12,7 @@ import { BUSINESS_CTA, PRIMARY_NAV } from "@/lib/nav";
 export async function SiteHeader() {
   const [city, t, href] = await Promise.all([getCity(), getT(), getHref()]);
   const items = PRIMARY_NAV.filter((i) => i.live);
+  const socials = (["youtube", "tiktok"] as const).flatMap((k) => (city.social[k] ? [{ key: k, url: city.social[k]!, label: t(`social.${k}` as MessageKey) }] : []));
   const cats = (await categoriesFor(city)).map((c) => ({ key: c.key, label: t(`categories.${c.key}` as MessageKey), href: href(`/c/${c.key}`) }));
 
   return (
@@ -53,6 +55,11 @@ export async function SiteHeader() {
               {t(item.labelKey)}
             </Link>
           ))}
+          {socials.map((s) => (
+            <a key={s.key} href={s.url} target="_blank" rel="noopener" aria-label={s.label} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-navy/10">
+              <SocialIcon network={s.key} className="h-5 w-5" />
+            </a>
+          ))}
           {BUSINESS_CTA.live && (
             <Link href={href(BUSINESS_CTA.path)} className="ml-2 rounded-full bg-navy px-5 py-2 font-bold text-white hover:bg-navy-700">
               {t(BUSINESS_CTA.labelKey)}
@@ -90,6 +97,15 @@ export async function SiteHeader() {
                 {t(item.labelKey)}
               </Link>
             ))}
+            {socials.length > 0 && (
+              <div className="flex gap-1 px-2 py-1">
+                {socials.map((s) => (
+                  <a key={s.key} href={s.url} target="_blank" rel="noopener" aria-label={s.label} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-grey">
+                    <SocialIcon network={s.key} className="h-5 w-5" />
+                  </a>
+                ))}
+              </div>
+            )}
             {BUSINESS_CTA.live && (
               <Link href={href(BUSINESS_CTA.path)} className="mt-1 block rounded-xl bg-navy px-4 py-3 font-bold text-white">
                 {t(BUSINESS_CTA.labelKey)}

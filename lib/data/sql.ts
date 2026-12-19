@@ -1,6 +1,6 @@
 import "server-only";
 import type { SQL } from "drizzle-orm";
-import { getDb } from "@/db/client";
+import { getDb, hasDatabase } from "@/db/client";
 
 let warned = false;
 
@@ -10,7 +10,7 @@ let warned = false;
  * crashing. Production always needs a database.
  */
 function noDatabase(): boolean {
-  if (process.env.DATABASE_URL) return false;
+  if (hasDatabase()) return false;
   if (process.env.VERCEL_ENV === "production") throw new Error("DATABASE_URL is not set");
   if (!warned) {
     warned = true;

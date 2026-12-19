@@ -9,8 +9,9 @@ Each item names the env var or config value that holds its placeholder.
 | Transactional email provider | `EMAIL_PROVIDER`, `EMAIL_API_KEY` | TBD (Resend / Postmark / SES proposed) |
 | SMS provider for phone verification | `SMS_PROVIDER` | Proposed: later; launch without it |
 | Contact email | `contactEmail` | TBD |
-| YouTube channel ID | `youtubeChannelId` | TBD |
-| YouTube, TikTok, beehiiv, Instagram links | `social.*` | TBD |
+| YouTube channel | `youtubeChannelId` | Set: `@bestinkz` |
+| YouTube, TikTok links | `social.*` | Set: @bestinkz |
+| beehiiv, Instagram links | `social.*` | TBD |
 | beehiiv publication ID + API plan check (incl. webhooks) | `beehiivPublicationId`, `BEEHIIV_API_KEY` | TBD |
 | GA4 + GTM IDs | `gtmId`, `ga4Id`, `GA4_API_SECRET` | TBD |
 | MapTiler key | `NEXT_PUBLIC_MAPTILER_KEY` | TBD |

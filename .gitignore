@@ -42,3 +42,6 @@ yarn-error.log*
 next-env.d.ts
 .lighthouseci/
 public/vendor/
+
+# Local preview database (pnpm dev without DATABASE_URL)
+.preview-db/

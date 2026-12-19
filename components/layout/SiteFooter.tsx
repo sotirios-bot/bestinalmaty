@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { SocialIcon } from "@/components/brand/SocialIcon";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -58,7 +59,7 @@ export async function SiteFooter({ year }: { year: number }) {
             <ul className="mt-4 space-y-2">
               {socials.map((s) => (
                 <li key={s.key}>
-                  <a className="hover:underline" href={s.url} rel="noopener" target="_blank">{s.label}</a>
+                  <a className="inline-flex items-center gap-2 hover:underline" href={s.url} rel="noopener" target="_blank"><SocialIcon network={s.key} className="h-5 w-5" />{s.label}</a>
                 </li>
               ))}
             </ul>

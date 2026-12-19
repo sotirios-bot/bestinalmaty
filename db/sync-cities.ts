@@ -1,5 +1,6 @@
 import { and, eq, inArray, notInArray, sql as dsql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
+import type { PgDatabase } from "drizzle-orm/pg-core";
 import postgres from "postgres";
 import { CATEGORIES } from "@/config/categories";
 import type { CityConfig } from "@/config/cities/schema";
@@ -17,8 +18,17 @@ export async function syncCities(
   opts: { resetCategoryToggles?: boolean } = {},
 ) {
   const client = postgres(url, { max: 1, onnotice: () => {} });
-  const db = drizzle(client);
   try {
+    await syncCitiesWith(drizzle(client), configs, opts);
+  } finally {
+    await client.end();
+  }
+}
+
+/** Same, on an open Drizzle connection (used by the local preview database). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function syncCitiesWith(db: PgDatabase<any, any, any>, configs: readonly CityConfig[], opts: { resetCategoryToggles?: boolean } = {}) {
+  {
     await db.transaction(async (tx) => {
       for (const c of CATEGORIES) {
         await tx
@@ -68,7 +78,5 @@ export async function syncCities(
           .where(and(inArray(cityCategories.categoryId, stale.map((s) => s.id)), eq(cityCategories.enabled, true)));
       }
     });
-  } finally {
-    await client.end();
   }
 }

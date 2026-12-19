@@ -39,10 +39,11 @@ export default defineCity({
   ],
   brandColor: "#FEC50C",
   accentColor: "#0B1F33",
-  youtubeChannelId: null, // TBD
+  /** Channel ID (UC…) or @handle. */
+  youtubeChannelId: "@bestinkz",
   shortsMaxSeconds: 180, // Shorts can be up to 3 min; confirm with owner
   beehiivPublicationId: null, // TBD
-  social: { youtube: null, tiktok: null, beehiiv: null, instagram: null }, // TBD
+  social: { youtube: "https://www.youtube.com/@bestinkz", tiktok: "https://www.tiktok.com/@bestinkz", beehiiv: null, instagram: null }, // beehiiv, instagram: TBD
   contactEmail: null, // TBD
   legalEntity: {
     name: "MYTHEON TECHNOLOGIES LLP",

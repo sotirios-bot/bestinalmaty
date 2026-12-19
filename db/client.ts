@@ -1,6 +1,7 @@
 import "server-only";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { previewDbEnabled, previewDrizzle } from "./preview/pglite";
 import * as piiSchema from "./schema/pii";
 import * as publicSchema from "./schema/public";
 
@@ -36,8 +37,15 @@ let _piiDb: ReturnType<typeof drizzle<typeof piiSchema>> | undefined;
 
 /** Lazily connected so builds without a database still work for static pages. */
 export function getDb() {
+  if (!_db && previewDbEnabled()) _db = previewDrizzle(publicSchema) as unknown as typeof _db;
   return (_db ??= drizzle(publicSql(), { schema: publicSchema }));
 }
 export function getPiiDb() {
+  if (!_piiDb && previewDbEnabled()) _piiDb = previewDrizzle(piiSchema) as unknown as typeof _piiDb;
   return (_piiDb ??= drizzle(piiSql(), { schema: piiSchema }));
+}
+
+/** A database is reachable: a real one, or the local preview one. */
+export function hasDatabase(): boolean {
+  return !!process.env.DATABASE_URL || previewDbEnabled();
 }

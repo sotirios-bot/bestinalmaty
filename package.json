@@ -21,7 +21,7 @@
     "seed:dry-run": "tsx scripts/seed/dry-run.ts",
     "seed:demo": "tsx scripts/seed/demo.ts",
     "postinstall": "node scripts/copy-maplibre-worker.mjs",
-    "predev": "node scripts/copy-maplibre-worker.mjs",
+    "predev": "node scripts/copy-maplibre-worker.mjs && tsx scripts/preview/setup.ts",
     "prebuild": "node scripts/copy-maplibre-worker.mjs"
   },
   "dependencies": {
@@ -40,6 +40,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite-postgis": "0.3.3",
     "@lhci/cli": "^0.18.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/geojson": "^7946.0.16",

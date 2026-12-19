@@ -1,5 +1,6 @@
 import { tagVideoAction, untagVideoAction, updateVideoAction } from "@/app/actions/admin";
 import { AdminPage, fmtDate, smallBtn, smallInput } from "@/components/admin/ui";
+import { SyncVideosButton } from "@/components/admin/SyncVideosButton";
 import { adminVideos } from "@/lib/admin/queries";
 import { getCity } from "@/lib/city/server";
 
@@ -7,6 +8,7 @@ export default function VideosAdmin() {
   return (
     <AdminPage title="Videos">
       <p className="mb-4 text-sm text-navy-300">Synced from YouTube every 6 hours. Shorts (≤ the city&apos;s Shorts limit) are excluded unless marked &quot;not a Short&quot;.</p>
+      <div className="mb-6"><SyncVideosButton /></div>
       <List />
     </AdminPage>
   );
@@ -15,7 +17,7 @@ export default function VideosAdmin() {
 async function List() {
   const city = await getCity();
   const vids = await adminVideos(city.slug);
-  if (!vids.length) return <p className="text-navy-300">No videos yet. Set YOUTUBE_API_KEY and the channel id, then run the sync cron.</p>;
+  if (!vids.length) return <p className="text-navy-300">No videos yet. Set YOUTUBE_API_KEY in .env.local, restart, then press “Sync videos now”.</p>;
   return (
     <ul className="space-y-3">
       {vids.map((v) => (

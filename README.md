@@ -10,7 +10,7 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000. Pages show without data until a database is connected (`DATABASE_URL`).
+Then open http://localhost:3000. Without `DATABASE_URL`, `pnpm dev` creates a small built-in database in `.preview-db/` (PGlite, nothing to install) filled with fictional demo places and areas. Delete that folder to start fresh. With `DATABASE_URL` set, your own database is used instead.
 
 Sign-in codes (voting, business, admin) are printed in the terminal. Admin email: `admin@example.com`.
 

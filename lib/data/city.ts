@@ -1,4 +1,5 @@
 import "server-only";
+import { hasDatabase } from "@/db/client";
 import { sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { tags } from "@/lib/cache-tags";
@@ -42,5 +43,5 @@ export async function enabledCategories(citySlug: string): Promise<CategoryRow[]
 export async function categoriesFor(city: { slug: string; categories: readonly string[] }): Promise<{ key: string; count: number }[]> {
   const rowsFromDb = await enabledCategories(city.slug);
   if (rowsFromDb.length) return rowsFromDb.map((r) => ({ key: r.key, count: r.count }));
-  return process.env.DATABASE_URL ? [] : city.categories.map((key) => ({ key, count: 0 }));
+  return hasDatabase() ? [] : city.categories.map((key) => ({ key, count: 0 }));
 }
