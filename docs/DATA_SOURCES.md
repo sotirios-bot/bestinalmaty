@@ -2,31 +2,31 @@
 
 Every fact on the site comes from one of the sources below. **Nothing is invented**: no business data, reviews, votes, prices or statistics. This page needs the owner's sign-off before the seed importer may run (`SEED_TERMS_APPROVED=yes`).
 
-## 1. Seeded listings (Google Places + 2GIS)
+## 1. Seeded listings (Google Maps / Google Places API)
 
-**What:** basic facts for places that exist today: name, address, coordinates, phone, website. Status `seeded`, shown as unclaimed free listings.
+**What:** basic facts for places that exist today: name, address, coordinates, phone, website. Shown as unclaimed free listings, credited "from Google Maps".
 
 **How (`pnpm seed:import`):**
 
 1. Google Places API (New) Text Search, per category query (`lib/seed/sources.ts → CATEGORY_QUERIES`), over a grid that covers the city bounds.
-2. For each Google result, 2GIS Catalog API (`/3.0/items`) near the same point.
-3. A place is kept only if **all** of these hold (`lib/seed/match.ts`):
+2. A place is kept only if **all** of these hold (`lib/seed/match.ts`):
    - Google says `businessStatus = OPERATIONAL`;
-   - a 2GIS item's name matches (Jaro-Winkler / trigram similarity ≥ **0.85** after normalising quotes, case and legal forms);
-   - the two pins are within **75 m**.
-4. Kept places are added as listings **waiting for review** (`pending_review`), with `source_place_ids` and `last_verified_at`. Nothing is public yet. Every candidate, kept or not, is written to `data/seed/<date>.csv` with the reason.
-5. An admin approves or rejects each place in **/admin/review**.
+   - its pin is inside the city bounds;
+   - it has a name and an address;
+   - its name passes our content rules (no alcohol-focused venues, no massage or adult services).
+3. Kept places are added as listings **waiting for review** (`pending_review`), with the Google place ID and `last_verified_at`. Nothing is public yet. Every candidate, kept or not, is written to `data/seed/<date>.csv` with the reason.
+4. An admin checks and approves or rejects each place in **/admin/review**.
 
-**Not stored:** ratings, review text, review counts, photos, opening hours or prices from either source.
+**Not stored:** ratings, review text, review counts, photos, opening hours or prices.
 
 **Terms (owner to confirm before running):**
 
-| Source | Concern | Our approach |
-|---|---|---|
-| Google Places API | Google Maps Platform terms restrict caching Places content (place IDs may be stored indefinitely; other content generally for limited periods) and showing Places data on a non-Google map. | We store Google place IDs; displayed facts are confirmed by a second source (2GIS). **Needs owner/legal confirmation that this use is allowed, or a switch to showing only 2GIS-derived fields.** |
-| 2GIS API | Commercial use and storage need a 2GIS API key and agreement. | Use only with a key and an agreement that covers storage and display. |
+| Concern | Our approach |
+|---|---|
+| Google Maps Platform terms limit how long Places content may be stored: place IDs may be kept indefinitely, other content only for limited periods. | We keep the place ID for good. **Open point:** either refresh each seeded listing's facts from Place Details on a schedule (costs per call), or replace them with facts the owner confirms when they claim the listing. To decide before launch. |
+| Places data should be shown on or with a Google map, with attribution. | Every listing page has a Google map, and seeded listings say their facts come from Google Maps. |
 
-Both APIs are used only through official endpoints with keys (`GOOGLE_PLACES_API_KEY`, `TWOGIS_API_KEY`). No scraping.
+Only the official API, with a key (`GOOGLE_PLACES_API_KEY`). No scraping.
 
 ## 2. Neighbourhoods
 

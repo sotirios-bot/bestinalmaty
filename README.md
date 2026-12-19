@@ -59,7 +59,7 @@ pnpm dev
 | `pnpm test` | Unit tests; database tests too when `TEST_DATABASE_URL` points at a disposable PostGIS database |
 | `pnpm db:generate` | Create migrations after changing `db/schema/*` |
 | `pnpm db:setup` | Apply migrations and sync the city config into the database |
-| `pnpm seed:import` | Google Places + 2GIS: confirmed places go to `/admin/review` (needs `SEED_TERMS_APPROVED=yes`, see docs/DATA_SOURCES.md) |
+| `pnpm seed:import` | Google Places (Google Maps): places go to `/admin/review` (needs `SEED_TERMS_APPROVED=yes`, see docs/DATA_SOURCES.md) |
 | `pnpm seed:demo` | Fictional demo content for a local database |
 
 ## How the code is organised

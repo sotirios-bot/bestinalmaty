@@ -14,11 +14,11 @@ Each item names the env var or config value that holds its placeholder.
 | GA4 + GTM IDs | `gtmId`, `ga4Id`, `GA4_API_SECRET` | TBD |
 | Google Maps JavaScript API key (+ optional map ID) | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | TBD |
 | Google Places key | `GOOGLE_PLACES_API_KEY` | TBD |
-| 2GIS key | `TWOGIS_API_KEY` | TBD |
+| Keeping seeded Google facts fresh (Places storage terms) | `docs/DATA_SOURCES.md` §1 | Decide: scheduled Place Details refresh, or owner-confirmed facts on claim |
 | YouTube Data API key | `YOUTUBE_API_KEY` | TBD |
 | PayPro Global product + keys | `PAYPRO_PRODUCT_ID`, `PAYPRO_IPN_SECRET`, `PAYPRO_VENDOR_ACCOUNT_ID` | TBD |
 | Turnstile keys | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | TBD |
-| Google and 2GIS terms approval for seeding | `docs/DATA_SOURCES.md`, `SEED_TERMS_APPROVED` | Needs owner sign-off. Risk: Google terms may forbid showing its data on a non-Google map. |
+| Google Places terms approval for seeding | `docs/DATA_SOURCES.md`, `SEED_TERMS_APPROVED` | Needs owner sign-off. All maps are Google Maps, which Google's terms expect when showing Places data. |
 | PayPro checkout URL parameters and IPN signature formula | `lib/payments/paypro.ts` | Confirm against the PayPro account docs before launch |
 | PayPro test orders in production | `PAYPRO_ALLOW_TEST` | Off by default |
 | Admin panel language | `app/[locale]/admin` | English only (internal tool) |

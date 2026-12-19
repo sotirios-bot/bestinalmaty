@@ -2,7 +2,7 @@ import type { SourcePlace } from "./match";
 
 /**
  * Official APIs only (no scraping): Google Places API (New) Text Search and
- * the 2GIS Catalog API. Keys come from GOOGLE_PLACES_API_KEY / TWOGIS_API_KEY.
+ * Key: GOOGLE_PLACES_API_KEY.
  */
 
 export async function googleTextSearch(query: string, rect: { low: [number, number]; high: [number, number] }, key: string, pageToken?: string): Promise<{ places: SourcePlace[]; next?: string }> {
@@ -42,24 +42,6 @@ export async function googleTextSearch(query: string, rect: { low: [number, numb
         businessStatus: p.businessStatus ?? null,
       })),
   };
-}
-
-/** 2GIS places near a point with a similar name. */
-export async function twogisNear(name: string, point: { lat: number; lng: number }, key: string, radiusM = 150): Promise<SourcePlace[]> {
-  const u = new URL("https://catalog.api.2gis.com/3.0/items");
-  u.searchParams.set("q", name);
-  u.searchParams.set("point", `${point.lng},${point.lat}`);
-  u.searchParams.set("radius", String(radiusM));
-  u.searchParams.set("type", "branch");
-  u.searchParams.set("fields", "items.point,items.address,items.full_address_name,items.contact_groups");
-  u.searchParams.set("page_size", "10");
-  u.searchParams.set("key", key);
-  const res = await fetch(u);
-  if (!res.ok) throw new Error(`2GIS ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const json = (await res.json()) as { result?: { items?: { id: string; name: string; address_name?: string; full_address_name?: string; point?: { lat: number; lon: number } }[] } };
-  return (json.result?.items ?? [])
-    .filter((i) => i.point)
-    .map((i) => ({ id: i.id, name: i.name, address: i.full_address_name ?? i.address_name ?? "", lat: i.point!.lat, lng: i.point!.lon }));
 }
 
 /** Search phrases per category (Russian first: that's how places are named locally). */

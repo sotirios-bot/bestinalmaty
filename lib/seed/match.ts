@@ -1,11 +1,10 @@
 /**
- * Matching rules for the seed importer (brief section 7): a place is seeded
- * only if Google and 2GIS both have it, the names match, the two pins are
- * within 75 m, and Google says it's operating.
+ * Rules for the seed importer: a Google Maps place is added (to the review
+ * queue) only if Google says it is operating, it sits inside the city, it has
+ * a name and an address, and it passes our content rules. Name helpers below
+ * are also used to spot duplicates.
  */
-
-export const MIN_NAME_SIMILARITY = 0.85;
-export const MAX_DISTANCE_M = 75;
+import { checkContent } from "@/lib/content/rules";
 
 const LEGAL_FORMS = /\b(тоо|ип|ао|оао|зао|ооо|llp|llc|ltd|inc|jsc|too|ip)\b\.?/giu;
 
@@ -102,32 +101,20 @@ export interface SourcePlace {
   lng: number;
   phone?: string | null;
   website?: string | null;
-  /** Google only */
   businessStatus?: string | null;
 }
 
 export interface MatchDecision {
   decision: "import" | "skip";
   reason: string;
-  nameSimilarity: number | null;
-  distanceM: number | null;
-  twogis: SourcePlace | null;
 }
 
-/** Picks the best 2GIS match for a Google place and applies the rules. */
-export function decide(google: SourcePlace, twogisCandidates: SourcePlace[]): MatchDecision {
-  if (google.businessStatus !== "OPERATIONAL") {
-    return { decision: "skip", reason: `google_status_${(google.businessStatus ?? "unknown").toLowerCase()}`, nameSimilarity: null, distanceM: null, twogis: null };
-  }
-  let best: { p: SourcePlace; sim: number; dist: number } | null = null;
-  for (const p of twogisCandidates) {
-    const sim = nameSimilarity(google.name, p.name);
-    const dist = distanceMeters(google, p);
-    if (!best || sim > best.sim || (sim === best.sim && dist < best.dist)) best = { p, sim, dist };
-  }
-  if (!best) return { decision: "skip", reason: "not_in_2gis", nameSimilarity: null, distanceM: null, twogis: null };
-  const base = { nameSimilarity: Number(best.sim.toFixed(3)), distanceM: Math.round(best.dist), twogis: best.p };
-  if (best.sim < MIN_NAME_SIMILARITY) return { decision: "skip", reason: "name_mismatch", ...base };
-  if (best.dist > MAX_DISTANCE_M) return { decision: "skip", reason: "too_far", ...base };
-  return { decision: "import", reason: "matched", ...base };
+/** Applies the rules to one Google place. bounds: [west, south, east, north]. */
+export function decide(google: SourcePlace, bounds: [number, number, number, number]): MatchDecision {
+  if (google.businessStatus !== "OPERATIONAL") return { decision: "skip", reason: `google_status_${(google.businessStatus ?? "unknown").toLowerCase()}` };
+  const [w, s, e, n] = bounds;
+  if (!(google.lng >= w && google.lng <= e && google.lat >= s && google.lat <= n)) return { decision: "skip", reason: "outside_city" };
+  if (!google.name.trim() || !google.address.trim()) return { decision: "skip", reason: "missing_name_or_address" };
+  if (checkContent({ name: google.name }).length) return { decision: "skip", reason: "content_rules" };
+  return { decision: "import", reason: "ok" };
 }

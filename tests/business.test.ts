@@ -93,12 +93,13 @@ describe("seed matching", () => {
     expect(d).toBeGreaterThan(95);
     expect(d).toBeLessThan(105);
   });
-  it("imports only operating places confirmed in 2GIS within 75 m", () => {
-    expect(decide(g, [{ ...g, id: "t1", lat: 43.2382 }]).decision).toBe("import");
-    expect(decide({ ...g, businessStatus: "CLOSED_PERMANENTLY" }, [{ ...g, id: "t1" }]).reason).toBe("google_status_closed_permanently");
-    expect(decide(g, []).reason).toBe("not_in_2gis");
-    expect(decide(g, [{ ...g, id: "t1", lat: 43.2395 }]).reason).toBe("too_far");
-    expect(decide(g, [{ ...g, id: "t1", name: "Совсем другое место" }]).reason).toBe("name_mismatch");
+  it("imports only operating places inside the city that pass the content rules", () => {
+    const bounds: [number, number, number, number] = [76.7, 43.1, 77.2, 43.4];
+    expect(decide(g, bounds).decision).toBe("import");
+    expect(decide({ ...g, businessStatus: "CLOSED_PERMANENTLY" }, bounds).reason).toBe("google_status_closed_permanently");
+    expect(decide({ ...g, lat: 51.1, lng: 71.4 }, bounds).reason).toBe("outside_city");
+    expect(decide({ ...g, address: "" }, bounds).reason).toBe("missing_name_or_address");
+    expect(decide({ ...g, name: "Massage salon" }, bounds).reason).toBe("content_rules");
   });
 });
 
