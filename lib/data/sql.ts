@@ -5,16 +5,20 @@ import { getDb, hasDatabase } from "@/db/client";
 let warned = false;
 
 /**
- * Without DATABASE_URL (a first local run, or a CI step that only checks the
- * build), reads return nothing so pages render their empty states instead of
- * crashing. Production always needs a database.
+ * Without DATABASE_URL (a first local run, a CI step that only checks the
+ * build, or a Vercel project before its database is connected), reads return
+ * nothing so pages render their empty states instead of crashing. Listings and
+ * forms that save data need the database.
  */
 function noDatabase(): boolean {
   if (hasDatabase()) return false;
-  if (process.env.VERCEL_ENV === "production") throw new Error("DATABASE_URL is not set");
   if (!warned) {
     warned = true;
-    console.warn("[db] DATABASE_URL is not set: pages render without data. See README → Local preview.");
+    console.warn(
+      process.env.VERCEL_ENV === "production"
+        ? "[db] DATABASE_URL is not set: the site runs without listings, and forms that save data won't work until a database is connected. See docs/OPEN_ITEMS.md."
+        : "[db] DATABASE_URL is not set: pages render without data. See README → Local preview.",
+    );
   }
   return true;
 }

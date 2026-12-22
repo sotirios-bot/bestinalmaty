@@ -28,7 +28,7 @@ Each item names the env var or config value that holds its placeholder.
 | YouTube Shorts cut-off (Shorts can now be up to 3 min) | `shortsMaxSeconds` (proposed 180) | Confirm with owner |
 | Brand asset files | `/public/brand/` (placeholders in place, same filenames) and `components/brand/BrandMark.tsx` | Owner to supply |
 | Repo default branch | Set `main` as the default branch in GitHub settings | Owner |
-| Vercel project + Neon (PostGIS) connection | | Owner |
+| Vercel project + Neon (PostGIS) connection | `DATABASE_URL` (+ `DATABASE_URL_UNPOOLED` for migrations), then `pnpm db:setup` once | Vercel project connected. Until the database is added, the site deploys without listings, and forms that save data don't work |
 | Map camera settings (centre, bounds, flyover start) | `map`, `bounds` in `config/cities/almaty.ts` | First estimates |
 | Minimum age for accounts (draft says 16) | `content/legal/en/terms.md` | Lawyer |
 | YouTube embeds: cookie consent before playback? | `content/legal/en/privacy.md` (section 8) | Lawyer |
