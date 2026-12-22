@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronDown, MapPin, Menu, X } from "lucide-react";
+import { BedDouble, Bus, ChevronDown, Compass, Landmark, MapPin, Menu, Mountain, X } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { SocialIcon } from "@/components/brand/SocialIcon";
 import { CategoryIcon } from "@/components/ui/category-icons";
@@ -10,7 +10,9 @@ import { categoriesFor } from "@/lib/data/city";
 import { allNeighbourhoods } from "@/lib/data/neighbourhoods";
 import { neighbourhoodList } from "@/content";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { BUSINESS_CTA, PRIMARY_NAV } from "@/lib/nav";
+import { LANGUAGE_NAME, LANGUAGE_SHORT, LANGUAGE_TAG } from "@/lib/i18n/locales";
+import { BUSINESS_CTA, GUIDES, PRIMARY_NAV } from "@/lib/nav";
+import { LanguageMenu } from "./LanguageMenu";
 
 interface MenuItem {
   key: string;
@@ -102,6 +104,14 @@ function MobileGroup({ label, groups, all }: { label: string; groups: MenuGroup[
   );
 }
 
+const GUIDE_ICONS: Record<string, typeof Compass> = {
+  "/first-time": Compass,
+  "/things-to-do": Landmark,
+  "/day-trips": Mountain,
+  "/where-to-stay": BedDouble,
+  "/getting-around": Bus,
+};
+
 export async function SiteHeader() {
   const [city, locale, t, href] = await Promise.all([getCity(), getLocale(), getT(), getHref()]);
   const items = PRIMARY_NAV.filter((i) => i.live);
@@ -114,7 +124,7 @@ export async function SiteHeader() {
     icon: <CategoryIcon categoryKey={c.key} className="h-4 w-4 shrink-0" aria-hidden="true" />,
   }));
   // Popular areas first (in the curated order, with their tagline), then the rest A to Z.
-  const curated = neighbourhoodList(city.slug);
+  const curated = neighbourhoodList(city.slug, locale);
   const nbItem = (n: { slug: string; name: string }, sub?: string): MenuItem => ({ key: n.slug, label: n.name, sub, href: href(`/n/${n.slug}`), icon: <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /> });
   const popular = curated.filter((c) => c.popular).flatMap((c) => {
     const row = nbRows.find((n) => n.slug === c.slug);
@@ -123,6 +133,12 @@ export async function SiteHeader() {
   const rest = nbRows.filter((n) => !popular.some((p) => p.key === n.slug)).sort((a, b) => a.name.localeCompare(b.name, locale)).map((n) => nbItem(n));
   const nbGroups: MenuGroup[] = popular.length ? [{ title: t("nav.popularAreas"), items: popular }, { title: t("nav.moreAreas"), items: rest }] : [{ items: rest }];
   const nbs = nbRows;
+  const guides: MenuItem[] = GUIDES.filter((g) => g.live).map((g) => {
+    const Icon = GUIDE_ICONS[g.path] ?? Compass;
+    return { key: g.path, label: t(g.labelKey), sub: t(g.subKey), href: href(g.path), icon: <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> };
+  });
+  const languages = city.locales.map((l) => ({ locale: l, name: LANGUAGE_NAME[l], tag: LANGUAGE_TAG[l] }));
+  const langProps = { current: locale, options: languages, defaultLocale: city.defaultLocale, label: t("nav.language"), short: LANGUAGE_SHORT[locale] };
   const allNbs = { label: t("nav.allNeighbourhoods"), href: href("/n") };
 
   return (
@@ -139,7 +155,8 @@ export async function SiteHeader() {
           <span className="text-xl font-extrabold tracking-tight">{city.brandName}</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 xl:flex">
+          <Dropdown label={t("nav.plan")} groups={[{ items: guides }]} />
           {cats.length > 0 && <Dropdown label={t("nav.categories")} groups={[{ items: cats }]} />}
           {nbs.length > 0 ? (
             <Dropdown label={t("nav.neighbourhoods")} groups={nbGroups} all={allNbs} />
@@ -156,6 +173,7 @@ export async function SiteHeader() {
               <SocialIcon network={s.key} className="h-5 w-5" />
             </a>
           ))}
+          {languages.length > 1 && <LanguageMenu {...langProps} />}
           {BUSINESS_CTA.live && (
             <Link href={href(BUSINESS_CTA.path)} className="ml-2 rounded-full bg-navy px-5 py-2 font-bold text-white hover:bg-navy-700">
               {t(BUSINESS_CTA.labelKey)}
@@ -163,14 +181,15 @@ export async function SiteHeader() {
           )}
         </nav>
 
-        {/* No-JS mobile menu */}
-        <details className="group relative ml-auto lg:hidden">
+        {/* No-JS mobile menu (the full menu needs a wide screen: Russian labels are long) */}
+        <details className="group relative ml-auto xl:hidden">
           <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full hover:bg-navy/10 [&::-webkit-details-marker]:hidden">
             <Menu className="h-6 w-6 group-open:hidden" aria-hidden="true" />
             <X className="hidden h-6 w-6 group-open:block" aria-hidden="true" />
             <span className="sr-only">{t("nav.menu")}</span>
           </summary>
           <nav aria-label="Primary mobile" className="absolute right-0 top-14 max-h-[80dvh] w-72 overflow-auto rounded-[var(--radius-card)] border-2 border-navy bg-white p-2 shadow-[var(--shadow-pop)]">
+            <MobileGroup label={t("nav.plan")} groups={[{ items: guides }]} />
             {cats.length > 0 && <MobileGroup label={t("nav.categories")} groups={[{ items: cats }]} />}
             {nbs.length > 0 ? (
               <MobileGroup label={t("nav.neighbourhoods")} groups={nbGroups} all={allNbs} />
@@ -182,6 +201,7 @@ export async function SiteHeader() {
                 {t(item.labelKey)}
               </Link>
             ))}
+            {languages.length > 1 && <LanguageMenu {...langProps} variant="mobile" />}
             {socials.length > 0 && (
               <div className="flex gap-1 px-2 py-1">
                 {socials.map((s) => (

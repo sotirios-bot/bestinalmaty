@@ -21,7 +21,7 @@ export function Stars({ n, t }: { n: number; t: Translator }) {
 
 /** One listing in a list. */
 export function ListingCard({ card, t, href }: { card: Card; t: Translator; href: (p: string) => string }) {
-  const fromDowntown = formatDistance(distanceM(DOWNTOWN, card));
+  const fromDowntown = formatDistance(distanceM(DOWNTOWN, card), t.locale);
   return (
     <li className={`relative flex gap-4 rounded-[var(--radius-card)] border-2 border-navy bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-pop)] sm:p-5 ${card.verified ? "ring-4 ring-yellow" : ""}`}>
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-navy bg-yellow" aria-hidden="true">

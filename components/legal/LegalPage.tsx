@@ -15,7 +15,10 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
           {t("legal.draftBanner")}
         </p>
       )}
-      <h1 className="text-4xl sm:text-5xl">{title}</h1>
+      {locale !== city.defaultLocale && (
+        <p role="note" className="mb-8 rounded-2xl border-2 border-navy bg-grey p-4 font-semibold">{t("legal.englishOnly")}</p>
+      )}
+      <h1 className="text-4xl sm:text-5xl" lang={locale !== city.defaultLocale ? city.defaultLocale : undefined}>{title}</h1>
       <p className="mt-3 text-navy-300">{t("legal.lastUpdated", { date: LEGAL_LAST_UPDATED })}</p>
       {doc === "privacy" && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-navy bg-grey p-4">
@@ -27,6 +30,7 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
         </div>
       )}
       <div
+        lang={locale !== city.defaultLocale ? city.defaultLocale : undefined}
         className="prose-bia mt-8 [&_table]:my-6 [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_td]:border [&_td]:border-line [&_td]:p-2 [&_td]:align-top [&_th]:border [&_th]:border-line [&_th]:bg-grey [&_th]:p-2"
         dangerouslySetInnerHTML={{ __html: html }}
       />

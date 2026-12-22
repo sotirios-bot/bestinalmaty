@@ -1,7 +1,7 @@
 "use client";
 
 /// <reference types="google.maps" />
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 export interface MapPin {
   name: string;
@@ -33,7 +33,8 @@ export interface GoogleMapProps {
 }
 
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
-const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID";
+export const HAS_MAPS_KEY = Boolean(KEY);
+export const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID";
 
 let loading: Promise<void> | null = null;
 
@@ -54,6 +55,27 @@ export function loadGoogleMaps(): Promise<void> {
     document.head.appendChild(s);
   });
   return loading;
+}
+
+/**
+ * True once the element is near the screen (300px ahead). Maps load only then,
+ * so a map further down the page costs nothing until the visitor scrolls to it.
+ */
+export function useNearViewport(ref: RefObject<HTMLElement | null>, enabled = true): boolean {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el || near) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        setNear(true);
+        io.disconnect();
+      }
+    }, { rootMargin: "300px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, enabled, near]);
+  return near;
 }
 
 /** No key (local preview): Google's standard embed, centred on the same point, without our pins. */
@@ -77,9 +99,10 @@ export function GoogleMap(props: GoogleMapProps) {
   const info = useRef<google.maps.InfoWindow | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const near = useNearViewport(ref, Boolean(KEY));
 
   useEffect(() => {
-    if (!KEY || !ref.current) return;
+    if (!KEY || !near || !ref.current) return;
     let cancelled = false;
     loadGoogleMaps()
       .then(() => {
@@ -95,7 +118,7 @@ export function GoogleMap(props: GoogleMapProps) {
     };
     // The camera is set once; later prop changes only move pins.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [near]);
 
   useEffect(() => {
     if (!ready || !map.current) return;

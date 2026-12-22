@@ -7,10 +7,11 @@ import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
 import { districtsWithNeighbourhoods } from "@/lib/data/neighbourhoods";
 import { breadcrumbs } from "@/lib/seo/jsonld";
+import { pageAlternates } from "@/lib/seo/alternates";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, href] = await Promise.all([getT(), getHref()]);
-  return { title: t("neighbourhood.indexTitle"), description: t("neighbourhood.indexLead"), alternates: { canonical: href("/n") } };
+  const t = await getT();
+  return { title: t("neighbourhood.indexTitle"), description: t("neighbourhood.indexLead"), alternates: await pageAlternates("/n") };
 }
 
 export default async function NeighbourhoodsIndex() {

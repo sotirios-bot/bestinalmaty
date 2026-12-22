@@ -5,6 +5,7 @@ import { SocialIcon } from "@/components/brand/SocialIcon";
 import { CategoryChips } from "@/components/listing/CategoryChips";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { NeighbourhoodCard } from "@/components/listing/NeighbourhoodCard";
+import { GuideCards } from "@/components/guide/RelatedGuides";
 import { AboutCity } from "@/components/home/AboutCity";
 import { TransitMap } from "@/components/home/TransitMap";
 import { UsefulInfo } from "@/components/home/UsefulInfo";
@@ -14,13 +15,20 @@ import { SearchBox } from "@/components/forms/SearchBox";
 import { btn, container } from "@/components/ui/styles";
 import { VideoCardGrid } from "@/components/video/VideoCard";
 import { getHref } from "@/lib/city/links";
-import { getCity, getLocale, getT } from "@/lib/city/server";
+import { getCity, getCityName, getLocale, getT } from "@/lib/city/server";
+import { LANGUAGE_TAG } from "@/lib/i18n/locales";
 import { categoriesFor } from "@/lib/data/city";
 import { mapListings, topPerCategory } from "@/lib/data/listings";
 import { topNeighbourhoods } from "@/lib/data/neighbourhoods";
 import { latestVideos } from "@/lib/data/videos";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { pageAlternates } from "@/lib/seo/alternates";
 import { website } from "@/lib/seo/jsonld";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { alternates: await pageAlternates("/") };
+}
 
 function SectionHead({ title, href, more }: { title: string; href?: string; more?: string }) {
   return (
@@ -36,7 +44,7 @@ function SectionHead({ title, href, more }: { title: string; href?: string; more
 }
 
 export default async function HomePage() {
-  const [city, locale, t, href] = await Promise.all([getCity(), getLocale(), getT(), getHref()]);
+  const [city, locale, t, href, cityName] = await Promise.all([getCity(), getLocale(), getT(), getHref(), getCityName()]);
   const [cats, pins, top, neighbourhoods, videos] = await Promise.all([
     categoriesFor(city),
     mapListings(city.slug, locale),
@@ -51,7 +59,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <JsonLd data={website(city, t("meta.description"))} />
+      <JsonLd data={website(city, t("meta.description"), LANGUAGE_TAG[locale])} />
       <section className="relative z-10 border-b-2 border-navy bg-yellow">
         <div className={`${container} grid items-center gap-10 pb-14 pt-10 lg:grid-cols-[1fr_1.15fr] lg:pb-20 lg:pt-16`}>
           <div>
@@ -84,6 +92,14 @@ export default async function HomePage() {
         <h2 id="cats" className="text-3xl sm:text-4xl">{t("home.browseCategories")}</h2>
         <div className="mt-6">
           <CategoryChips categories={cats} t={t} href={href} />
+        </div>
+      </section>
+
+      <section className={`${container} pb-16`} aria-labelledby="plan">
+        <h2 id="plan" className="text-3xl sm:text-4xl">{t("home.planTitle")}</h2>
+        <p className="mt-2 text-lg text-navy-300">{t("home.planLead")}</p>
+        <div className="mt-6">
+          <GuideCards t={t} href={href} />
         </div>
       </section>
 
@@ -149,10 +165,10 @@ export default async function HomePage() {
 
       {/* Live weather and rates: if a service is down, that gap is fetched again per request instead of being baked in. */}
       <Suspense fallback={<section className="min-h-[40rem] border-t-2 border-navy bg-yellow" aria-hidden="true" />}>
-        <AboutCity t={t} cityName={city.name} lat={lat} lng={lng} timeZone={city.timezone} locale={locale} />
+        <AboutCity t={t} cityName={cityName} lat={lat} lng={lng} timeZone={city.timezone} locale={locale} />
       </Suspense>
-      <UsefulInfo t={t} cityName={city.name} />
-      <TransitMap t={t} cityName={city.name} lat={lat} lng={lng} />
+      <UsefulInfo t={t} cityName={cityName} locale={locale} />
+      <TransitMap t={t} cityName={cityName} lat={lat} lng={lng} />
     </>
   );
 }

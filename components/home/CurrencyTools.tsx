@@ -2,10 +2,11 @@
 
 import { useId, useState } from "react";
 
-const fmt = (n: number, digits = 0) => new Intl.NumberFormat("en", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+/** Numbers in the page's language: 331,000 (en), 331 000 (ru), 331,000 (zh). */
+const fmt = (locale: string, n: number, digits = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 
 /** Monthly cost of living in dollars, with a switch to euros (today's National Bank rates). */
-export function CostOfLiving({ usd, rates, labels }: { usd: number; rates: { USD: number; EUR: number } | null; labels: { perMonth: string; toggle: string } }) {
+export function CostOfLiving({ usd, rates, labels, locale = "en" }: { usd: number; rates: { USD: number; EUR: number } | null; labels: { perMonth: string; toggle: string }; locale?: string }) {
   const [cur, setCur] = useState<"USD" | "EUR">("USD");
   const eur = rates ? (usd * rates.USD) / rates.EUR : null;
   const kzt = rates ? usd * rates.USD : null;
@@ -13,9 +14,9 @@ export function CostOfLiving({ usd, rates, labels }: { usd: number; rates: { USD
   return (
     <div>
       <p>
-        {cur === "USD" || eur == null ? `$${fmt(usd)}` : `€${fmt(eur)}`} <span className="text-lg font-semibold">{labels.perMonth}</span>
+        {cur === "USD" || eur == null ? `$${fmt(locale, usd)}` : `€${fmt(locale, eur)}`} <span className="text-lg font-semibold">{labels.perMonth}</span>
       </p>
-      {kzt != null && <p className="text-base font-semibold">≈ {fmt(kzt)} ₸</p>}
+      {kzt != null && <p className="text-base font-semibold">≈ {fmt(locale, kzt)} ₸</p>}
       {eur != null && (
         <div role="group" aria-label={labels.toggle} className="mt-2 inline-flex rounded-full border-2 border-navy p-0.5">
           <button type="button" aria-pressed={cur === "USD"} className={btn(cur === "USD")} onClick={() => setCur("USD")}>USD</button>
@@ -27,7 +28,7 @@ export function CostOfLiving({ usd, rates, labels }: { usd: number; rates: { USD
 }
 
 /** Type an amount in dollars or euros, see it in tenge. */
-export function Converter({ symbol, code, rate, label }: { symbol: string; code: string; rate: number; label: string }) {
+export function Converter({ symbol, code, rate, label, locale = "en" }: { symbol: string; code: string; rate: number; label: string; locale?: string }) {
   const id = useId();
   const [raw, setRaw] = useState("100");
   const amount = Number(raw.replace(",", "."));
@@ -49,9 +50,9 @@ export function Converter({ symbol, code, rate, label }: { symbol: string; code:
         <span className="text-base font-semibold">{code}</span>
       </div>
       <p id={`${id}-out`} className="mt-2" aria-live="polite">
-        = {ok ? fmt(amount * rate) : "—"} ₸
+        = {ok ? fmt(locale, amount * rate) : "—"} ₸
       </p>
-      <p className="text-base font-semibold">1 {symbol} = {fmt(rate, 2)} ₸</p>
+      <p className="text-base font-semibold">1 {symbol} = {fmt(locale, rate, 2)} ₸</p>
     </div>
   );
 }

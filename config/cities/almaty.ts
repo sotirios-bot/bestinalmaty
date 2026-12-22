@@ -7,11 +7,13 @@ import { defineCity } from "./schema";
 export default defineCity({
   slug: "almaty",
   name: "Almaty",
+  localNames: { ru: "Алматы", zh: "阿拉木图", kk: "Алматы" },
   brandName: "Best in Almaty",
   domain: "bestinalmaty.com",
   aliases: ["www.bestinalmaty.com"],
   defaultLocale: "en",
-  locales: ["en"], // later: ["en", "ru"]
+  // English at the root; Russian at /ru and Simplified Chinese at /zh (same slugs).
+  locales: ["en", "ru", "zh"],
   currency: "KZT",
   paidPriceKZT: null, // TBD by the owner
   timezone: "Asia/Almaty",
@@ -25,7 +27,7 @@ export default defineCity({
     "restaurants",
     "malls",
     "coworking",
-    "nightlife", // pending owner confirmation
+    "nightlife", // kept by the owner (no alcohol content)
     "mountain",
     "spa",
     "attractions",

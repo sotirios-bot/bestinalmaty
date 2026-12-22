@@ -4,10 +4,16 @@ import { CITY } from "@/config/cities";
 import almaty from "@/config/cities/almaty";
 import { cityConfigSchema, defineCity } from "@/config/cities/schema";
 import en from "@/messages/en.json";
+import ru from "@/messages/ru.json";
+import zh from "@/messages/zh.json";
 
 describe("city config", () => {
   it("is valid", () => {
     expect(cityConfigSchema.safeParse(CITY).success).toBe(true);
+  });
+
+  it("gives the city's name in each of its languages", () => {
+    for (const l of almaty.locales) if (l !== almaty.defaultLocale) expect(almaty.localNames[l], l).toBeTruthy();
   });
 
   it("Almaty matches the brief", () => {
@@ -15,7 +21,7 @@ describe("city config", () => {
       slug: "almaty",
       domain: "bestinalmaty.com",
       defaultLocale: "en",
-      locales: ["en"],
+      locales: ["en", "ru", "zh"],
       currency: "KZT",
       timezone: "Asia/Almaty",
       brandColor: "#FEC50C",
@@ -35,6 +41,6 @@ describe("city config", () => {
 
   it("every category has a label in every message catalogue", () => {
     expect(CATEGORIES.map((c) => c.key).sort()).toEqual([...CATEGORY_KEYS].sort());
-    for (const key of CATEGORY_KEYS) expect(en.categories[key]).toBeTruthy();
+    for (const key of CATEGORY_KEYS) for (const m of [en, ru, zh]) expect(m.categories[key]).toBeTruthy();
   });
 });

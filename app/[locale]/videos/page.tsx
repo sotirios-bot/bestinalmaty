@@ -4,10 +4,11 @@ import { VideoCardGrid } from "@/components/video/VideoCard";
 import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
 import { latestVideos } from "@/lib/data/videos";
+import { pageAlternates } from "@/lib/seo/alternates";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, href] = await Promise.all([getT(), getHref()]);
-  return { title: t("videos.title"), description: t("videos.metaDescription"), alternates: { canonical: href("/videos") } };
+  const t = await getT();
+  return { title: t("videos.title"), description: t("videos.metaDescription"), alternates: await pageAlternates("/videos") };
 }
 
 export default async function VideosPage() {

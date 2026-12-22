@@ -3,6 +3,7 @@ import { decideRoute, publicPath } from "@/lib/city/routing";
 
 const en = { locales: ["en"] as const, defaultLocale: "en" as const };
 const enRu = { locales: ["en", "ru"] as const, defaultLocale: "en" as const };
+const enRuZh = { locales: ["en", "ru", "zh"] as const, defaultLocale: "en" as const };
 
 describe("decideRoute", () => {
   it("rewrites default-locale URLs without a prefix", () => {
@@ -13,6 +14,12 @@ describe("decideRoute", () => {
   it("routes enabled non-default locales by prefix", () => {
     expect(decideRoute(enRu as never, "/ru/about")).toMatchObject({ locale: "ru", pathname: "/ru/about" });
     expect(decideRoute(enRu as never, "/ru")).toMatchObject({ pathname: "/ru" });
+  });
+
+  it("routes Chinese at /zh with the same slugs", () => {
+    expect(decideRoute(enRuZh as never, "/zh/things-to-do")).toMatchObject({ kind: "rewrite", locale: "zh", pathname: "/zh/things-to-do" });
+    expect(decideRoute(enRuZh as never, "/things-to-do")).toMatchObject({ kind: "rewrite", locale: "en", pathname: "/en/things-to-do" });
+    expect(publicPath(enRuZh, "zh", "/day-trips")).toBe("/zh/day-trips");
   });
 
   it("does not treat a disabled locale as a prefix", () => {

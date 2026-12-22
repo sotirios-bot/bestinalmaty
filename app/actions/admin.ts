@@ -2,6 +2,7 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import { refresh, revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { getDb, getPiiDb } from "@/db/client";
 import { contactMessages } from "@/db/schema/pii";
 import { listingOwners, listingRevisions, listings, videos } from "@/db/schema/public";
@@ -18,6 +19,7 @@ import { getEmailProvider } from "@/lib/email";
 import { reviewOutcomeEmail } from "@/lib/email/templates";
 import { ownerEmails } from "@/lib/listings/owners";
 import { applyRevision } from "@/lib/listings/revisions";
+import { pingIndexNow, productionUrls } from "@/lib/seo/indexnow";
 
 // ─── Helpers ────────────────────────────────────────────────────────────
 
@@ -29,6 +31,14 @@ async function requireAdmin() {
 }
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+
+/** Tell Bing & co. (IndexNow) that a listing page changed, after the response is sent. */
+function announce(city: Awaited<ReturnType<typeof requestCity>>, slug: string) {
+  after(async () => {
+    const r = await pingIndexNow(city, productionUrls(city, `/p/${slug}`));
+    if (!r.ok && r.status) console.warn("[indexnow]", r.status);
+  });
+}
 
 function invalidate(citySlug: string) {
   for (const tag of [tags.listings(citySlug), tags.neighbourhoods(citySlug), tags.videos(citySlug), tags.categories(citySlug)]) revalidateTag(tag, "max");
@@ -52,6 +62,7 @@ export async function reviewListingAction(form: FormData) {
   await audit({ cityId: cid, actorId: s.person.id, action: `listing.${decision}`, entityType: "listing", entityId: id, before: { status: l.status }, after: { reason } });
   const url = await siteUrl(city, decision === "approve" ? `/p/${l.slug}` : "/dashboard");
   for (const to of await ownerEmails(id)) await getEmailProvider().send(reviewOutcomeEmail(city, to, l.name, decision === "approve" ? "approved" : "rejected", url, reason));
+  if (decision === "approve") announce(city, l.slug);
   invalidate(city.slug);
 }
 
@@ -69,7 +80,8 @@ export async function reviewRevisionAction(form: FormData) {
   if (l) {
     const url = await siteUrl(city, decision === "approve" ? `/p/${l.slug}` : "/dashboard");
     for (const to of await ownerEmails(rev.listingId)) await getEmailProvider().send(reviewOutcomeEmail(city, to, l.name, decision === "approve" ? "approved" : "changes_requested", url, reason));
-    }
+    if (decision === "approve") announce(city, l.slug);
+  }
   invalidate(city.slug);
 }
 
@@ -107,6 +119,7 @@ export async function updateListingAction(form: FormData) {
     await getDb().update(listings).set({ claimed: true }).where(eq(listings.id, id));
   }
   await audit({ cityId: cid, actorId: s.person.id, action: "listing.update", entityType: "listing", entityId: id, before, after: { ...set, ownerEmail: ownerEmail || undefined } });
+  if ((set.status ?? before.status) === "live" || before.status === "live") announce(city, before.slug);
   invalidate(city.slug);
 }
 

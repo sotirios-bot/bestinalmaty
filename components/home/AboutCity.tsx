@@ -1,6 +1,7 @@
 import { Banknote, CalendarDays, Clock, CloudSun, DollarSign, Euro, Languages, Phone, Users } from "lucide-react";
 import { container } from "@/components/ui/styles";
-import { CITY_FACTS } from "@/content";
+import type { Locale } from "@/config/cities/schema";
+import { cityFacts } from "@/content";
 import { tengeRates } from "@/lib/data/rates";
 import { weather, weatherKind } from "@/lib/data/weather";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
@@ -25,8 +26,8 @@ const Src = ({ href, children }: { href: string; children: React.ReactNode }) =>
 );
 
 /** Homepage card above the footer: nine quick facts and a short history. */
-export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t: Translator; cityName: string; lat: number; lng: number; timeZone: string; locale: string }) {
-  const f = CITY_FACTS;
+export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t: Translator; cityName: string; lat: number; lng: number; timeZone: string; locale: Locale }) {
+  const f = cityFacts(locale);
   const [w, rates] = await Promise.all([weather(lat, lng, timeZone), tengeRates()]);
   const sky = (symbol: string) => {
     const k = weatherKind(symbol);
@@ -66,13 +67,13 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
             )}
           </Tile>
           <Tile icon={<Banknote className={ico} aria-hidden="true" />} label={t("about.costOfLiving")} note={<>{f.costOfLiving.note} · <Src href={f.costOfLiving.source}>{f.costOfLiving.sourceLabel}</Src></>}>
-            <CostOfLiving usd={f.costOfLiving.usd} rates={rates} labels={{ perMonth: t("about.perMonth"), toggle: t("about.currency") }} />
+            <CostOfLiving usd={f.costOfLiving.usd} rates={rates} labels={{ perMonth: t("about.perMonth"), toggle: t("about.currency") }} locale={locale} />
           </Tile>
           <Tile icon={<DollarSign className={ico} aria-hidden="true" />} label={t("about.usd")} note={rates ? <>{t("about.ratesDate", { date: rates.date })} · {nbk}</> : nbk}>
-            {rates ? <Converter symbol="$" code="USD" rate={rates.USD} label={t("about.amountIn", { currency: "USD" })} /> : unavailable}
+            {rates ? <Converter symbol="$" code="USD" rate={rates.USD} label={t("about.amountIn", { currency: "USD" })} locale={locale} /> : unavailable}
           </Tile>
           <Tile icon={<Euro className={ico} aria-hidden="true" />} label={t("about.eur")} note={rates ? <>{t("about.ratesDate", { date: rates.date })} · {nbk}</> : nbk}>
-            {rates ? <Converter symbol="€" code="EUR" rate={rates.EUR} label={t("about.amountIn", { currency: "EUR" })} /> : unavailable}
+            {rates ? <Converter symbol="€" code="EUR" rate={rates.EUR} label={t("about.amountIn", { currency: "EUR" })} locale={locale} /> : unavailable}
           </Tile>
           <Tile icon={<Languages className={ico} aria-hidden="true" />} label={t("about.languages")} note={f.languages.note}>
             {f.languages.value}

@@ -14,6 +14,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { breadcrumbs, neighbourhoodJsonLd } from "@/lib/seo/jsonld";
 import { neighbourhoodCopy } from "@/content";
 import { slugParams } from "@/lib/ui/static-params";
+import { pageAlternates } from "@/lib/seo/alternates";
 
 export async function generateStaticParams() {
   return slugParams(() => neighbourhoodSlugs(CITY.slug));
@@ -25,9 +26,9 @@ async function load(params: Promise<{ slug: string }>) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/n/[slug]">): Promise<Metadata> {
-  const [{ n }, t, href] = await Promise.all([load(params), getT(), getHref()]);
+  const [{ n }, t] = await Promise.all([load(params), getT()]);
   if (!n) return {};
-  return { title: t("neighbourhood.heading", { name: n.name }), description: n.intro?.slice(0, 160) || t("neighbourhood.metaDescription", { name: n.name }), alternates: { canonical: href(`/n/${n.slug}`) } };
+  return { title: t("neighbourhood.heading", { name: n.name }), description: n.intro?.slice(0, 160) || t("neighbourhood.metaDescription", { name: n.name }), alternates: await pageAlternates(`/n/${n.slug}`) };
 }
 
 export default async function NeighbourhoodPage({ params }: PageProps<"/[locale]/n/[slug]">) {
@@ -38,7 +39,7 @@ export default async function NeighbourhoodPage({ params }: PageProps<"/[locale]
     categoryCountsIn(city.slug, n.id),
   ]);
   const path = href(`/n/${n.slug}`);
-  const copy = neighbourhoodCopy(city.slug, n.slug);
+  const copy = neighbourhoodCopy(city.slug, n.slug, locale);
   const description = n.intro || copy?.note;
   const byCategory = city.categories.filter((k) => counts[k]).map((k) => ({ key: k, count: counts[k], items: listings.filter((l) => l.categoryKey === k) }));
   const crumbs = [

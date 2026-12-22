@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CATEGORY_KEYS } from "../categories";
 
-export const SUPPORTED_LOCALES = ["en", "ru", "kk"] as const;
+export const SUPPORTED_LOCALES = ["en", "ru", "zh", "kk"] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 const hexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Expected a #RRGGBB colour");
@@ -16,6 +16,8 @@ export const cityConfigSchema = z
   .object({
     slug: z.string().regex(/^[a-z][a-z0-9]*$/, "Lowercase letters/digits only (used as a route segment)"),
     name: z.string().min(1),
+    /** The city's name in other languages (e.g. ru: "Алматы"). Falls back to `name`. */
+    localNames: z.partialRecord(z.enum(SUPPORTED_LOCALES), z.string().min(1)).default({}),
     brandName: z.string().min(1),
     /** Production apex domain, without protocol or www. */
     domain: z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/),

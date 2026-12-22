@@ -3,6 +3,29 @@ export function googleMapsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/search/?api=1&query=${lat}%2C${lng}`;
 }
 
+type Point = { lat: number; lng: number };
+
+/**
+ * Google Maps directions (Maps URLs: no key needed). The start is left out, so
+ * Google uses the visitor's location. The destination is a point or, when we
+ * have no coordinates, a place name for Google to look up.
+ */
+export function googleDirectionsUrl(to: Point | string): string {
+  const destination = typeof to === "string" ? to : `${to.lat},${to.lng}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+}
+
+/**
+ * 2GIS directions on the web (2gis.kz/<city>/directions/points/|lng,lat). The
+ * start is left empty, so 2GIS starts from the visitor's location; on phones
+ * the link opens the 2GIS app when it is installed. Without coordinates, a
+ * 2GIS search for the place.
+ */
+export function twoGisDirectionsUrl(to: Point | string, citySlug = "almaty"): string {
+  if (typeof to === "string") return `https://2gis.kz/${citySlug}/search/${encodeURIComponent(to)}`;
+  return `https://2gis.kz/${citySlug}/directions/points/%7C${to.lng}%2C${to.lat}`;
+}
+
 /** Straight-line distance in metres. */
 export function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const R = 6371000;
@@ -28,6 +51,7 @@ export function coordsFromMapsLink(text: string): { lat: number; lng: number } |
 }
 
 /** "850 m" / "1.8 km". */
-export function formatDistance(m: number): string {
-  return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+export function formatDistance(m: number, locale = "en"): string {
+  if (m < 1000) return new Intl.NumberFormat(locale, { style: "unit", unit: "meter", maximumFractionDigits: 0 }).format(Math.round(m / 10) * 10);
+  return new Intl.NumberFormat(locale, { style: "unit", unit: "kilometer", minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(m / 1000);
 }

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtSign, BadgeCheck, Camera, Clock, Globe, MapPin, MessageCircle, Navigation, Phone, PlayCircle, Users } from "lucide-react";
+import { AtSign, BadgeCheck, Camera, Clock, Globe, MapPin, MessageCircle, Phone, PlayCircle, Users } from "lucide-react";
 import { ContactLink, ViewBeacon } from "@/components/listing/ContactLink";
 import { ListingCard, ListingList, Stars } from "@/components/listing/ListingCard";
 import { OpenNow } from "@/components/listing/OpenNow";
@@ -11,9 +11,11 @@ import { GoogleMap } from "@/components/map/GoogleMap";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { CategoryIcon } from "@/components/ui/category-icons";
+import { DirectionsButtons } from "@/components/ui/DirectionsButtons";
 import { btn, card, container } from "@/components/ui/styles";
 import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
+import { cityNameFor } from "@/lib/i18n/locales";
 import { formatKzPhone, whatsappUrl } from "@/lib/content/phone";
 import { listingBySlug, nearbyListings, publicListingSlugs } from "@/lib/data/listings";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -21,6 +23,7 @@ import { breadcrumbs, faqJsonLd, listingJsonLd } from "@/lib/seo/jsonld";
 import { hhmm, WEEKDAY_KEYS } from "@/lib/time";
 import { distanceM, formatDistance, googleMapsUrl } from "@/lib/ui/maps";
 import { slugParams } from "@/lib/ui/static-params";
+import { pageAlternates } from "@/lib/seo/alternates";
 
 export async function generateStaticParams() {
   return slugParams(async () => (await publicListingSlugs(CITY.slug)).slice(0, 500));
@@ -33,17 +36,17 @@ async function load(params: Promise<{ slug: string }>) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/p/[slug]">): Promise<Metadata> {
-  const [{ city, listing }, t, href] = await Promise.all([load(params), getT(), getHref()]);
+  const [{ city, locale, listing }, t, href] = await Promise.all([load(params), getT(), getHref()]);
   if (!listing) return {};
   const category = t(`categories.${listing.categoryKey}` as MessageKey);
   const title = listing.neighbourhoodName
     ? t("listing.metaTitle", { name: listing.name, category, neighbourhood: listing.neighbourhoodName })
     : t("listing.metaTitleNoArea", { name: listing.name, category });
-  const description = listing.shortDescription ?? t("listing.metaDescription", { name: listing.name, category: category.toLowerCase(), area: listing.neighbourhoodName ?? city.name });
+  const description = listing.shortDescription ?? t("listing.metaDescription", { name: listing.name, category: category.toLowerCase(), area: listing.neighbourhoodName ?? cityNameFor(city, locale) });
   return {
     title,
     description,
-    alternates: { canonical: href(`/p/${listing.slug}`) },
+    alternates: await pageAlternates(`/p/${listing.slug}`),
     openGraph: { title, description, url: href(`/p/${listing.slug}`), ...(listing.photos[0] ? { images: [listing.photos[0].url] } : {}) },
   };
 }
@@ -55,7 +58,7 @@ export default async function ListingPage({ params }: PageProps<"/[locale]/p/[sl
   const category = t(`categories.${l.categoryKey}` as MessageKey);
   const path = href(`/p/${l.slug}`);
   const description = l.paidActive && l.longDescription ? (l.longDescription[locale] ?? l.longDescription.en ?? null) : null;
-  const fromDowntown = formatDistance(distanceM({ lng: city.map.center[0], lat: city.map.center[1] }, l));
+  const fromDowntown = formatDistance(distanceM({ lng: city.map.center[0], lat: city.map.center[1] }, l), locale);
   const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: city.timezone });
   const byDay = WEEKDAY_KEYS.map((key, i) => ({ key, slots: l.hours.filter((h) => h.weekday === i) }));
   // Lucide ships no brand logos; generic icons + the network name for screen readers.
@@ -206,14 +209,7 @@ export default async function ListingPage({ params }: PageProps<"/[locale]/p/[sl
                 <div>
                   <p className="text-sm font-bold">{t("listing.address")}</p>
                   <p>{l.address}</p>
-                  <a
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${l.lat}%2C${l.lng}`}
-                    target="_blank"
-                    rel="noopener nofollow"
-                    className="mt-1 inline-flex items-center gap-1 text-sm font-semibold underline"
-                  >
-                    <Navigation className="h-4 w-4" aria-hidden="true" /> {t("listing.directions")}
-                  </a>
+                  <DirectionsButtons to={{ lat: l.lat, lng: l.lng }} name={l.name} t={t} size="sm" className="mt-2" />
                 </div>
               </li>
               {l.phone && (

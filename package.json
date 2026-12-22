@@ -16,6 +16,7 @@
     "db:setup": "pnpm db:migrate && pnpm db:sync-cities",
     "seed:import": "tsx scripts/seed/import.ts",
     "seed:demo": "tsx scripts/seed/demo.ts",
+    "indexnow": "tsx scripts/seo/indexnow.ts",
     "predev": "tsx scripts/preview/setup.ts"
   },
   "dependencies": {

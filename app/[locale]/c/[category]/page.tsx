@@ -15,18 +15,19 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { breadcrumbs, faqJsonLd, itemList } from "@/lib/seo/jsonld";
 import { categoryCopy } from "@/content";
 import { Emphasis, stripEmphasis } from "@/components/ui/Emphasis";
+import { pageAlternates } from "@/lib/seo/alternates";
 
 export async function generateStaticParams() {
   return CITY.categories.map((category) => ({ category }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/c/[category]">): Promise<Metadata> {
-  const [{ category }, city, t, href] = await Promise.all([params, getCity(), getT(), getHref()]);
+  const [{ category }, city, locale, t] = await Promise.all([params, getCity(), getLocale(), getT()]);
   const label = t(`categories.${category}` as MessageKey);
   return {
     title: t("category.metaTitle", { category: label }),
-    description: categoryCopy(city.slug, category)?.metaDescription ?? t("category.metaDescription", { category: label.toLowerCase() }),
-    alternates: { canonical: href(`/c/${category}`) },
+    description: categoryCopy(city.slug, category, locale)?.metaDescription ?? t("category.metaDescription", { category: label.toLowerCase() }),
+    alternates: await pageAlternates(`/c/${category}`),
   };
 }
 
@@ -36,7 +37,7 @@ export default async function CategoryPage({ params }: PageProps<"/[locale]/c/[c
   if (!cats.some((c) => c.key === category)) notFound();
   const list = await listingsByCategory(city.slug, locale, category);
   const label = t(`categories.${category}` as MessageKey);
-  const copy = categoryCopy(city.slug, category);
+  const copy = categoryCopy(city.slug, category, locale);
   const crumbs = [
     { name: t("common.breadcrumbHome"), path: href("/") },
     { name: label, path: href(`/c/${category}`) },

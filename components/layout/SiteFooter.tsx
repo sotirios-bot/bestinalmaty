@@ -4,6 +4,7 @@ import { SocialIcon } from "@/components/brand/SocialIcon";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { GUIDES } from "@/lib/nav";
 
 /** Launch year: the footer never shows an earlier one. */
 const COPYRIGHT_FROM = 2027;
@@ -18,7 +19,7 @@ export async function SiteFooter({ year }: { year: number }) {
 
   return (
     <footer className="on-navy mt-24 bg-navy text-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
             <BrandMark className="h-12 w-10" ink="var(--color-navy)" />
@@ -42,6 +43,15 @@ export async function SiteFooter({ year }: { year: number }) {
             {city.legalEntity.address}
           </address>
         </div>
+
+        <nav aria-label={t("nav.plan")}>
+          <h2 className="text-sm font-bold uppercase tracking-widest text-yellow">{t("nav.plan")}</h2>
+          <ul className="mt-4 space-y-2">
+            {GUIDES.filter((g) => g.live).map((g) => (
+              <li key={g.path}><Link prefetch={false} className="hover:underline" href={href(g.path)}>{t(g.labelKey)}</Link></li>
+            ))}
+          </ul>
+        </nav>
 
         <nav aria-label={t("footer.legal")}>
           <h2 className="text-sm font-bold uppercase tracking-widest text-yellow">{t("footer.legal")}</h2>

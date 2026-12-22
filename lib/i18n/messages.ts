@@ -1,5 +1,7 @@
 import type { Locale } from "@/config/cities/schema";
 import en from "@/messages/en.json";
+import ru from "@/messages/ru.json";
+import zh from "@/messages/zh.json";
 
 export type Messages = typeof en;
 
@@ -11,10 +13,10 @@ export type MessageKey = Leaves<Messages>;
 export type MessageVars = Record<string, string | number>;
 
 /**
- * Only English ships in v1. Add `ru: () => import("@/messages/ru.json")` here
- * and "ru" to a city's `locales` to turn Russian on.
+ * One catalogue per language, with the same keys as en.json (a test checks this).
+ * Russian and Chinese are drafts until a native speaker reviews them (docs/OPEN_ITEMS.md).
  */
-const catalogues: Partial<Record<Locale, Messages>> = { en };
+const catalogues: Partial<Record<Locale, Messages>> = { en, ru, zh };
 
 export function getMessages(locale: Locale): Messages {
   return catalogues[locale] ?? en;
@@ -36,11 +38,12 @@ export function format(template: string, vars?: MessageVars): string {
   );
 }
 
-export type Translator = (key: MessageKey, vars?: MessageVars) => string;
+/** Looks up a message; `t.locale` is its language (for number and date formatting). */
+export type Translator = ((key: MessageKey, vars?: MessageVars) => string) & { locale: Locale };
 
 export function createTranslator(locale: Locale, baseVars: MessageVars = {}): Translator {
   const messages = getMessages(locale);
-  return (key, vars) => {
+  const t = (key: MessageKey, vars?: MessageVars) => {
     const template = lookup(messages, key) ?? lookup(en, key);
     if (template === undefined) {
       if (process.env.NODE_ENV !== "production") throw new Error(`Missing message "${key}"`);
@@ -48,4 +51,5 @@ export function createTranslator(locale: Locale, baseVars: MessageVars = {}): Tr
     }
     return format(template, { ...baseVars, ...vars });
   };
+  return Object.assign(t, { locale });
 }

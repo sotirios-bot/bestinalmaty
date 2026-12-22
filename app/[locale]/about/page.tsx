@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { getCity, getT } from "@/lib/city/server";
+import { pageAlternates } from "@/lib/seo/alternates";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t("nav.about"), alternates: { canonical: "/about" } };
+  return { title: t("nav.about"), alternates: await pageAlternates("/about") };
 }
 
 export default async function AboutPage() {

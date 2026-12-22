@@ -15,7 +15,8 @@
   --color-line: #dedcd6; /* hairlines on white/grey */
   --color-white: #ffffff;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Inter has no Chinese: Chinese text falls through to the system's own CJK fonts (no download). */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
 
   --radius-card: 1.25rem;
   --radius-pill: 999px;
@@ -134,6 +135,47 @@
   }
 }
 
+/* Chinese: no faux-italics or tight tracking on CJK glyphs; a little more line height. */
+:lang(zh) {
+  letter-spacing: normal;
+}
+:lang(zh) body {
+  line-height: 1.7;
+}
+
+/* Labels drawn on the Where to stay map */
+.bia-area {
+  background: var(--color-yellow);
+  border: 2px solid var(--color-navy);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 0 var(--color-navy);
+  color: var(--color-navy);
+  cursor: pointer;
+  font: 800 13px/1.25 var(--font-sans);
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.bia-sight {
+  align-items: center;
+  color: var(--color-navy);
+  cursor: pointer;
+  display: flex;
+  font: 700 12px/1.2 var(--font-sans);
+  gap: 5px;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+  white-space: nowrap;
+}
+.bia-sight::before {
+  background: var(--color-navy);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--color-navy);
+  content: "";
+  flex: none;
+  height: 12px;
+  width: 12px;
+}
+
 /* Map popups */
 .bia-popup {
   font-family: var(--font-sans);
@@ -144,4 +186,8 @@
 .bia-popup a {
   font-weight: 700;
   text-decoration: underline;
+}
+.bia-popup p {
+  margin: 4px 0 6px;
+  max-width: 16rem;
 }

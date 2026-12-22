@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { Bus, Car, Check, CreditCard, ExternalLink, Info, Phone, Plug, Smartphone, UtensilsCrossed, Wallet } from "lucide-react";
 import { container } from "@/components/ui/styles";
-import { USEFUL_INFO } from "@/content";
+import type { Locale } from "@/config/cities/schema";
+import { usefulInfo } from "@/content";
+import { withColon } from "@/lib/i18n/locales";
 import type { Translator } from "@/lib/i18n/messages";
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -16,14 +18,15 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 /** Homepage: what a visitor needs on day one, as short bullet points. */
-export function UsefulInfo({ t, cityName }: { t: Translator; cityName: string }) {
+export function UsefulInfo({ t, cityName, locale }: { t: Translator; cityName: string; locale: Locale }) {
+  const info = usefulInfo(locale);
   return (
     <section className="border-t-2 border-navy bg-grey py-16" aria-labelledby="useful">
       <div className={container}>
         <h2 id="useful" className="text-3xl sm:text-4xl">{t("useful.title", { city: cityName })}</h2>
         <p className="mt-2 text-lg text-navy-300">{t("useful.lead")}</p>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {USEFUL_INFO.sections.map((s) => {
+          {info.sections.map((s) => {
             const Icon = ICONS[s.key] ?? Info;
             return (
               <li key={s.key} className="flex flex-col rounded-[var(--radius-card)] border-2 border-navy bg-white p-5">
@@ -57,7 +60,7 @@ export function UsefulInfo({ t, cityName }: { t: Translator; cityName: string })
                 )}
                 {s.source && (
                   <p className="mt-auto pt-3 text-xs text-navy-300">
-                    {t("about.source")}: <a href={s.source.url} target="_blank" rel="noopener" className="underline">{s.source.label}</a>
+                    {withColon(t("about.source"), locale)}<a href={s.source.url} target="_blank" rel="noopener" className="underline">{s.source.label}</a>
                   </p>
                 )}
               </li>

@@ -4,7 +4,7 @@ import type { PgDatabase } from "drizzle-orm/pg-core";
 import postgres from "postgres";
 import { CATEGORIES } from "@/config/categories";
 import type { CityConfig } from "@/config/cities/schema";
-import { neighbourhoodList } from "@/content";
+import { neighbourhoodList, neighbourhoodTexts } from "@/content";
 import { bboxToEwkt } from "@/lib/geo/bbox";
 import { categories, cities, cityCategories } from "./schema/public";
 
@@ -81,7 +81,13 @@ export async function syncCitiesWith(db: PgDatabase<any, any, any>, configs: rea
           const [cx, cy] = city.map.center;
           const [w, s, e, n] = [Math.max(city.bounds[0], cx - 0.2), Math.max(city.bounds[1], cy - 0.13), Math.min(city.bounds[2], cx + 0.2), Math.min(city.bounds[3], cy + 0.13)];
           const values = dsql.join(
-            areas.map((a) => dsql`(${a.slug}::text, ${JSON.stringify({ [city.defaultLocale]: a.name })}::jsonb, ${JSON.stringify({ [city.defaultLocale]: a.note })}::jsonb, ST_SetSRID(ST_MakePoint(${a.lng}::float8, ${a.lat}::float8), 4326))`),
+            areas.map((a) => {
+              // Name and intro in every language that has a translation (English is the fallback).
+              const texts = Object.entries(neighbourhoodTexts(city.slug, a.slug));
+              const name = Object.fromEntries([[city.defaultLocale, a.name], ...texts.map(([l, x]) => [l, x!.name])]);
+              const intro = Object.fromEntries([[city.defaultLocale, a.note], ...texts.map(([l, x]) => [l, x!.note])]);
+              return dsql`(${a.slug}::text, ${JSON.stringify(name)}::jsonb, ${JSON.stringify(intro)}::jsonb, ST_SetSRID(ST_MakePoint(${a.lng}::float8, ${a.lat}::float8), 4326))`;
+            }),
             dsql`, `,
           );
           await tx.execute(dsql`

@@ -10,6 +10,7 @@ import { getCity, getLocale, getT } from "@/lib/city/server";
 import { videoBySlug, videoSlugs } from "@/lib/data/videos";
 import { breadcrumbs, videoJsonLd } from "@/lib/seo/jsonld";
 import { slugParams } from "@/lib/ui/static-params";
+import { pageAlternates } from "@/lib/seo/alternates";
 
 export async function generateStaticParams() {
   return slugParams(() => videoSlugs(CITY.slug));
@@ -21,12 +22,12 @@ async function load(params: Promise<{ slug: string }>) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/videos/[slug]">): Promise<Metadata> {
-  const [{ v }, href] = await Promise.all([load(params), getHref()]);
+  const { v } = await load(params);
   if (!v) return {};
   return {
     title: v.title,
     description: v.description.slice(0, 160) || v.title,
-    alternates: { canonical: href(`/videos/${v.slug}`) },
+    alternates: await pageAlternates(`/videos/${v.slug}`),
     openGraph: { type: "video.other", images: [v.thumbnailUrl ?? `https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`] },
   };
 }

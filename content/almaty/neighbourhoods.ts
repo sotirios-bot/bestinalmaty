@@ -22,7 +22,7 @@ export const ALMATY_NEIGHBOURHOODS: NeighbourhoodSeed[] = [
   { slug: "remizovka", name: "Remizovka", lng: 76.969, lat: 43.208, note: "The road towards the mountains, lined with restaurants.", bestFor: "Dinners out on the way to the mountains" },
   { slug: "sairan", name: "Sairan Lake", lng: 76.868, lat: 43.24, note: "The lake and promenade in the west of the city.", bestFor: "Lakeside walks, running, cycling" },
   { slug: "first-presidents-park", name: "First President's Park", lng: 76.884, lat: 43.188, note: "A large park with fountains and mountain views in the south-west.", bestFor: "Parks, fountains, mountain views" },
-  { slug: "medeu", name: "Medeu", lng: 77.059, lat: 43.1575, note: "The high-altitude ice rink in the Medeu gorge, and the road up to Shymbulak.", popular: true, tagline: "Mountain ice rink and the gateway to the slopes", bestFor: "Mountains, skating, day trips" },
+  { slug: "medeu", name: "Medeu", lng: 77.059, lat: 43.1575, note: "The high-altitude ice rink in the Medeu gorge, and the road up to Shymbulak.", popular: true, tagline: "Mountain ice rink and the gateway to the slopes", bestFor: "Mountains, walks, the gondola to Shymbulak" },
   { slug: "shymbulak", name: "Shymbulak", lng: 77.0806, lat: 43.1283, note: "The ski resort above Medeu, reached by gondola.", popular: true, tagline: "The ski resort above the city", bestFor: "Skiing, hiking, mountain air" },
   { slug: "almaty-1", name: "Almaty-1 Station", lng: 76.95, lat: 43.342, note: "The main long-distance railway station in the north of the city.", bestFor: "Train travellers" },
   { slug: "airport", name: "Airport", lng: 77.04, lat: 43.352, note: "The area around Almaty International Airport.", bestFor: "Early flights and late arrivals" },

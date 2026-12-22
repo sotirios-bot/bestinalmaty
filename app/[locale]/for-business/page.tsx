@@ -7,10 +7,11 @@ import { btn, card, container } from "@/components/ui/styles";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { pageAlternates } from "@/lib/seo/alternates";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [t, href] = await Promise.all([getT(), getHref()]);
-  return { title: t("business.title"), description: stripEmphasis(t("business.metaDescription")), alternates: { canonical: href("/for-business") } };
+  const t = await getT();
+  return { title: t("business.title"), description: stripEmphasis(t("business.metaDescription")), alternates: await pageAlternates("/for-business") };
 }
 
 const HOW = [

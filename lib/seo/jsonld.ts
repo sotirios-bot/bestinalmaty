@@ -22,14 +22,14 @@ export function breadcrumbs(city: CityConfig, items: { name: string; path: strin
   };
 }
 
-export function website(city: CityConfig, description: string): Json {
+export function website(city: CityConfig, description: string, language: string = city.defaultLocale): Json {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: city.brandName,
     url: siteOrigin(city),
     description,
-    inLanguage: city.defaultLocale,
+    inLanguage: language,
     publisher: { "@type": "Organization", name: city.legalEntity.name, address: city.legalEntity.address },
   };
 }
@@ -119,4 +119,50 @@ export function videoJsonLd(city: CityConfig, v: VideoDetail, path: string): Jso
     url: siteOrigin(city) + path,
     contentLocation: { "@type": "City", name: city.name },
   };
+}
+
+/**
+ * A guide page: an Article about the city, in its language, with the date
+ * its facts were checked, plus (for sights and day trips) a list of
+ * TouristAttraction items with their official coordinates.
+ */
+export function guideJsonLd(
+  city: CityConfig,
+  page: { path: string; title: string; description: string; language: string; checked: string },
+  attractions: { name: string; anchor: string; description: string; lat?: number; lng?: number }[] = [],
+): Json[] {
+  const url = siteOrigin(city) + page.path;
+  const out: Json[] = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": `${url}#article`,
+      headline: page.title,
+      description: page.description,
+      inLanguage: page.language,
+      url,
+      dateModified: `${page.checked}-01`,
+      about: { "@type": "City", name: city.name, containedInPlace: { "@type": "Country", name: "Kazakhstan" } },
+      publisher: { "@type": "Organization", name: city.legalEntity.name, url: siteOrigin(city) },
+    },
+  ];
+  if (attractions.length)
+    out.push({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: page.title,
+      numberOfItems: attractions.length,
+      itemListElement: attractions.map((a, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "TouristAttraction",
+          name: a.name,
+          url: `${url}#${a.anchor}`,
+          description: a.description,
+          ...(a.lat !== undefined && a.lng !== undefined ? { geo: { "@type": "GeoCoordinates", latitude: a.lat, longitude: a.lng } } : {}),
+        },
+      })),
+    });
+  return out;
 }

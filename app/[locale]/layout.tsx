@@ -8,11 +8,12 @@ import { CITY } from "@/config/cities";
 import { gtmBootstrapScript } from "@/lib/analytics/gtm-snippet";
 import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
+import { LANGUAGE_TAG } from "@/lib/i18n/locales";
 import "../globals.css";
 
 // Variable font: one file covers every weight we use (400–800).
-// Only Latin is preloaded; add "cyrillic" here when Russian ships (or when
-// Cyrillic place names appear), otherwise every page preloads an unused file.
+// Only Latin is preloaded. Cyrillic (Russian pages) loads on demand through the
+// font's unicode-range; Chinese uses the system's own fonts (see globals.css).
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
@@ -57,7 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   const [city, locale, t, href, year] = await Promise.all([getCity(), getLocale(), getT(), getHref(), currentYear()]);
 
   return (
-    <html lang={locale} className={inter.variable}>
+    <html lang={LANGUAGE_TAG[locale]} className={inter.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: gtmBootstrapScript(city.gtmId) }} />
       </head>

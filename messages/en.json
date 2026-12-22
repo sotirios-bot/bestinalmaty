@@ -21,7 +21,19 @@
     "dashboard": "Dashboard",
     "allNeighbourhoods": "All neighbourhoods",
     "popularAreas": "Popular with visitors",
-    "moreAreas": "More areas"
+    "moreAreas": "More areas",
+    "plan": "Plan your trip",
+    "thingsToDo": "Things to do",
+    "thingsToDoSub": "The top sights in and around the city",
+    "dayTrips": "Day trips",
+    "dayTripsSub": "Canyons, lakes and mountains, with tour links",
+    "firstTime": "First-time guide",
+    "firstTimeSub": "Visas, money, apps and when to go",
+    "whereToStay": "Where to stay",
+    "whereToStaySub": "The best areas, on a map",
+    "gettingAround": "Getting around",
+    "gettingAroundSub": "Metro, buses, taxis and cable cars",
+    "language": "Language"
   },
   "home": {
     "eyebrow": "{city}, Kazakhstan",
@@ -40,7 +52,9 @@
     "mapTitle": "Map of {city}",
     "bestTitle": "Best in {city}",
     "bestLead": "The top place in each category.",
-    "bestEmpty": "Places will appear here as soon as they are added."
+    "bestEmpty": "Places will appear here as soon as they are added.",
+    "planTitle": "Plan your trip",
+    "planLead": "Short guides for your visit, checked against official sources."
   },
   "categories": {
     "hotels": "Hotels",
@@ -82,7 +96,8 @@
     "draftBanner": "Draft for legal review. This text has not been approved yet and may change.",
     "lastUpdated": "Last updated: {date}",
     "cookieSettingsLead": "Change which cookies you allow at any time.",
-    "cookieSettings": "Cookie settings"
+    "cookieSettings": "Cookie settings",
+    "englishOnly": "This page is only available in English for now."
   },
   "about": {
     "title": "About {brandName}",
@@ -530,5 +545,34 @@
   },
   "sitemap": {
     "pages": "Pages"
+  },
+  "directions": {
+    "label": "Directions",
+    "google": "Google Maps",
+    "twoGis": "2GIS",
+    "aria": "Directions to {name} in {app}"
+  },
+  "guide": {
+    "sources": "Sources",
+    "officialSite": "Official website",
+    "aboutArea": "About the area",
+    "dayTrip": "Day trip details",
+    "related": "More trip planning",
+    "onThisPage": "On this page",
+    "checked": "Facts checked against official sources in {date}.",
+    "bookTitle": "Book a tour",
+    "bookNote": "Each link opens that site's search for this trip, or its {city} tours page. We don't earn from these links and haven't checked the tours, so compare reviews and what's included before you book.",
+    "layers": "Show on the map",
+    "layerAreas": "Areas",
+    "layerSights": "Landmarks",
+    "layerHotels": "Hotels and hostels",
+    "layerTransit": "Metro and buses",
+    "mapPreviewNote": "Preview: until the Google Maps key is added, Google shows this map dimmed, with a watermark.",
+    "pros": "Why stay here",
+    "cons": "Keep in mind",
+    "bestFor": "Best for",
+    "seeArea": "See places to stay in {area}",
+    "open": "Open",
+    "visaTable": "Visa rules by country"
   }
 }

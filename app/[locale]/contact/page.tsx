@@ -5,10 +5,11 @@ import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
 import { messageFormLabels } from "@/lib/ui/form-labels";
 import { bundle } from "@/lib/ui/labels";
+import { pageAlternates } from "@/lib/seo/alternates";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t("contact.title"), description: t("contact.lead"), alternates: { canonical: "/contact" } };
+  return { title: t("contact.title"), description: t("contact.lead"), alternates: await pageAlternates("/contact") };
 }
 
 export default async function ContactPage() {

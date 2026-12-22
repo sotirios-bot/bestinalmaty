@@ -32,7 +32,7 @@ const timestamps = {
 };
 
 /** Localised text: { "en": "...", "ru": "..." } */
-export type LocalisedText = Partial<Record<"en" | "ru" | "kk", string>>;
+export type LocalisedText = Partial<Record<"en" | "ru" | "zh" | "kk", string>>;
 
 export const cities = pgTable("cities", {
   id: id(),
