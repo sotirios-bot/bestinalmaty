@@ -33,7 +33,7 @@ export async function llmsTxt(city: CityConfig, origin: string): Promise<string>
   ];
   const other = city.locales.filter((l) => l !== city.defaultLocale);
   if (other.length) out.push("## Languages", `Every page is also in ${other.map((l) => `${l} (${origin}${publicPath(city, l, "/")})`).join(", ")}, at the same paths.`, "");
-  if (videos.length) out.push("## Latest videos", ...videos.map((v) => `- [${v.title}](https://www.youtube.com/watch?v=${v.youtubeId})`), "");
+  if (videos.length) out.push("## Latest Shorts", ...videos.map((v) => `- [${v.title}](https://www.youtube.com/shorts/${v.youtubeId})`), "");
   out.push("## Publisher", `${city.legalEntity.name} (${city.legalEntity.url}), ${city.legalEntity.address}.`, "");
   return out.join("\n");
 }

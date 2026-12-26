@@ -6,8 +6,8 @@ import type { VideoCard } from "@/lib/data/videos";
 import type { Translator } from "@/lib/i18n/messages";
 
 /**
- * Homepage: the YouTube channel. The videos come from the channel's public
- * feed, read about once an hour, so new uploads appear without any work.
+ * Homepage: the YouTube channel. Its Shorts come from YouTube's public feed,
+ * read every 15 minutes, so new ones appear without any work.
  */
 export function ChannelSection({ t, videos, locale, subscribe, tiktok, more }: {
   t: Translator;

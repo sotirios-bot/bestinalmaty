@@ -2,10 +2,11 @@ import Image from "next/image";
 import { Play } from "lucide-react";
 import type { VideoCard } from "@/lib/data/videos";
 
-export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+/** Opens the Short in YouTube's Shorts player. */
+export const watchUrl = (id: string) => `https://www.youtube.com/shorts/${id}`;
 
-/** Video thumbnails that open on YouTube, where a view or a subscribe helps the channel most. */
-export function VideoGrid({ videos, locale, watchLabel }: { videos: VideoCard[]; locale: string; watchLabel: string }) {
+/** Video thumbnails that open on YouTube, where a view or a subscribe helps the channel most. `dates`: show when each was posted (the Videos page leaves them out). */
+export function VideoGrid({ videos, locale, watchLabel, dates = true }: { videos: VideoCard[]; locale: string; watchLabel: string; dates?: boolean }) {
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -19,7 +20,7 @@ export function VideoGrid({ videos, locale, watchLabel }: { videos: VideoCard[];
               </span>
             </div>
             <h3 className="mt-3 line-clamp-2 text-lg leading-snug group-hover:underline">{v.title}</h3>
-            {v.publishedAt && <p className="mt-1 text-sm text-navy-300">{fmt.format(new Date(v.publishedAt))}</p>}
+            {dates && v.publishedAt && <p className="mt-1 text-sm text-navy-300">{fmt.format(new Date(v.publishedAt))}</p>}
           </a>
         </li>
       ))}

@@ -19,7 +19,7 @@ Then open http://localhost:3000 (Russian: /ru, Chinese: /zh).
 ## What's on the site
 
 - **Guides:** First-time guide, Things to do, Day trips, Where to stay (with the neighbourhoods), Getting around. Only what is unique to Almaty: nothing that is the same all over Kazakhstan (visas, money, SIM cards, phrases).
-- **Videos:** the channel's newest uploads, from YouTube's public feed (`youtubeChannelId` in the city config). They update by themselves about once an hour.
+- **Videos:** the channel's newest Shorts only, from YouTube's public feed of the channel's Shorts (`youtubeChannelId` in the city config). Long videos are left out. They update by themselves every 15 minutes.
 - **Advertise with us:** two video packages (a dedicated video plus 2 Reels / Shorts, or 2 Reels / Shorts). The brief form opens WhatsApp with the brief written out. Nothing is stored on the site.
 - **Contact:** WhatsApp for briefs (`whatsapp` in the city config). The footer, the contact page and the legal pages show the company behind the site, XYZ Lab Pte. Ltd. (`legalEntity`), with a link to xyzlab.com.
 - **Languages:** English at the root, Russian at `/ru`, Simplified Chinese at `/zh`. Every UI string is in `messages/{en,ru,zh}.json`; guide text is in `content/almaty/` (English) and `content/almaty/{ru,zh}/`.

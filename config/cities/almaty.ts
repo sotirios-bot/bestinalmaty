@@ -23,6 +23,7 @@ export default defineCity({
   brandColor: "#FEC50C",
   accentColor: "#0B1F33",
   channelName: "Best in Kazakhstan",
+  channelHandle: "@Bestinkz",
   youtubeChannelId: "UCK4EnudP5S-q_ckj2OJONHQ", // Best in Kazakhstan (@bestinkz): its public feed fills the video sections
   social: { youtube: "https://www.youtube.com/@bestinkz", tiktok: "https://www.tiktok.com/@bestinkz", beehiiv: null, instagram: null }, // beehiiv, instagram: TBD
   // The owner, as on xyzlab.com (company line in its footer, UEN in its terms).

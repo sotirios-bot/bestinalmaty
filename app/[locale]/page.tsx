@@ -23,21 +23,22 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const [city, locale, t, href, cityName] = await Promise.all([getCity(), getLocale(), getT(), getHref(), getCityName()]);
-  const videos = await latestVideos(7);
-  const [latest, ...more] = videos;
+  // The latest 6 Shorts. The newest is also the player at the top.
+  const videos = await latestVideos(6);
+  const latest = videos[0];
   const subscribe = subscribeUrl(city.social.youtube);
   const [lng, lat] = city.map.center;
 
   return (
     <>
       <JsonLd data={website(city, t("meta.description"), LANGUAGE_TAG[locale])} />
-      <Hero t={t} href={href} latest={latest ?? null} youtube={city.social.youtube} subscribe={subscribe} channelName={city.channelName} />
+      <Hero t={t} href={href} latest={latest ?? null} youtube={city.social.youtube} subscribe={subscribe} channelName={city.channelName} channelHandle={city.channelHandle} />
 
       <Section id="guides" tone="cream" emoji="🗺️" eyebrow={t("home.guidesEyebrow")} title={t("home.guidesTitle")} lead={t("home.guidesLead")}>
         <GuideCards t={t} href={href} />
       </Section>
 
-      <ChannelSection t={t} videos={more.slice(0, 6)} locale={locale} subscribe={subscribe} tiktok={city.social.tiktok} more={{ href: href("/videos"), label: t("home.seeAllVideos") }} />
+      <ChannelSection t={t} videos={videos} locale={locale} subscribe={subscribe} tiktok={city.social.tiktok} more={{ href: href("/videos"), label: t("home.seeAllVideos") }} />
 
       {/* Live weather: streamed in, so the rest of the page stays static. */}
       {/* The placeholder is as tall as the section on each screen size (measured with the forecast showing), so the page does not jump when it arrives. */}

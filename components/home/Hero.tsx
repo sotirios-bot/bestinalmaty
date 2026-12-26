@@ -6,14 +6,17 @@ import type { VideoCard } from "@/lib/data/videos";
 import type { Translator } from "@/lib/i18n/messages";
 
 /** Homepage top: who we are, two buttons, and the channel's latest video (or the channel itself). */
-export function Hero({ t, href, latest, youtube, subscribe, channelName }: {
+export function Hero({ t, href, latest, youtube, subscribe, channelName, channelHandle }: {
   t: Translator;
   href: (p: string) => string;
   latest: VideoCard | null;
   youtube: string | null;
   subscribe: string | null;
   channelName: string;
+  channelHandle: string;
 }) {
+  // "Latest video from @Bestinkz": the handle links to the channel, wherever the language puts it.
+  const [before, after = ""] = t("home.latest", { channel: "\u0000" }).split("\u0000");
   return (
     <section className="relative overflow-hidden bg-yellow">
       <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full bg-coral/45 blur-3xl" />
@@ -39,8 +42,15 @@ export function Hero({ t, href, latest, youtube, subscribe, channelName }: {
 
         {latest ? (
           <div>
-            <p className="mb-3 inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest">
-              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-coral-700" aria-hidden="true" /> {t("home.latest")}
+            <p className="mb-3 text-sm font-extrabold uppercase tracking-widest">
+              <span className="mr-2 inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-coral-700 align-middle" aria-hidden="true" />
+              {before}
+              {youtube ? (
+                <a href={youtube} target="_blank" rel="noopener" className="normal-case underline decoration-2 underline-offset-4 hover:text-coral-700">{channelHandle}</a>
+              ) : (
+                <span className="normal-case">{channelHandle}</span>
+              )}
+              {after}
             </p>
             <VideoEmbed youtubeId={latest.youtubeId} title={latest.title} playLabel={t("videos.playConsent")} />
           </div>

@@ -5,7 +5,7 @@ Each item names the env var or config value that holds its placeholder.
 | Item | Placeholder | Status |
 |---|---|---|
 | Our WhatsApp number (Contact, Advertise and the brief form) | `whatsapp` in `config/cities/almaty.ts` | Set: +7 775 422 76 19 |
-| YouTube channel for the latest videos | `youtubeChannelId` in `config/cities/almaty.ts` | Set: `UCK4EnudP5S-q_ckj2OJONHQ` (@bestinkz). New uploads show on the site within the hour |
+| YouTube channel for the latest videos | `youtubeChannelId` in `config/cities/almaty.ts` | Set: `UCK4EnudP5S-q_ckj2OJONHQ` (@bestinkz). Only Shorts show: new ones appear on the site within about 15 minutes. |
 | YouTube and TikTok links | `social.*` | Set: @bestinkz |
 | Partner link in the footer (Mytheon Technologies) | `partner.url` in `config/cities/almaty.ts` | Set: https://www.mytheon.co/ |
 | Instagram and newsletter links | `social.*` | TBD |

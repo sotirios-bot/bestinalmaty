@@ -43,6 +43,8 @@ export const cityConfigSchema = z
     accentColor: hexColor,
     /** Our YouTube channel's name, as it appears on YouTube. */
     channelName: z.string().min(1),
+    /** The channel's @handle as we write it on the site: "Latest video from @Bestinkz". */
+    channelHandle: z.string().startsWith("@"),
     /**
      * The channel ID (UC…) for the channel's public video feed: new uploads show
      * on the site by themselves. An @handle is not enough for the feed.
