@@ -8,7 +8,7 @@ Each item names the env var or config value that holds its placeholder.
 | YouTube channel for the latest videos | `youtubeChannelId` in `config/cities/almaty.ts` | Set: `UCK4EnudP5S-q_ckj2OJONHQ` (@bestinkz). New uploads show on the site within the hour |
 | YouTube and TikTok links | `social.*` | Set: @bestinkz |
 | Instagram and newsletter links | `social.*` | TBD |
-| GA4 + GTM IDs | `gtmId`, `ga4Id` | TBD |
+| Google Tag Manager and GA4 | `gtmId`, `ga4Id` | GTM set: `GTM-5FFWMCJL`. It loads on every page once a visitor accepts analytics. GA4 ID TBD: add GA4 as a tag inside the container |
 | Google Maps JavaScript API key (+ optional map ID) | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | TBD. Maps work without a key, but Google dims them and adds a watermark |
 | IndexNow key (tells Bing, Yandex and others about new pages at once) | `INDEXNOW_KEY` | TBD: any 32 letters and digits. Then add the site to Bing Webmaster Tools |
 | Photos | `content/almaty/photos.ts`, `public/photos/` | Free-licence photos from Wikimedia Commons, credited on each photo. Swap in the channel's own photos any time |

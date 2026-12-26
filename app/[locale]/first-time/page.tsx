@@ -37,8 +37,8 @@ export default async function FirstTimePage() {
     return `${r < 0 ? "−" : ""}${Math.abs(r)}°`;
   };
   const pct = (c: number) => ((c - SCALE.min) / (SCALE.max - SCALE.min)) * 100;
-  // A taste of the phrasebook: Kazakh on the Russian page, Russian on the others.
-  const sample = PHRASEBOOK[0].phrases.filter((p) => p.kk).slice(0, 3);
+  // A taste of the phrasebook: Kazakh first, Russian second.
+  const sample = PHRASEBOOK[0].phrases.slice(0, 3);
 
   return (
     <>
@@ -150,10 +150,12 @@ export default async function FirstTimePage() {
       <Section id="words" tone="navy" emoji="💬" title={t("phrases.teaserTitle")} lead={t("phrases.teaserLead")}>
         <ul className="grid gap-4 sm:grid-cols-3">
           {sample.map((p) => (
-            <li key={p.ru} className="rounded-[var(--radius-card)] bg-white/10 p-5">
-              <p className="text-sm font-extrabold uppercase tracking-widest text-coral">{locale === "ru" ? p.ru : locale === "zh" ? p.zh : p.en}</p>
-              <p className="mt-2 text-2xl font-extrabold">{locale === "ru" ? p.kk : p.ru}</p>
-              <p className="italic text-white/70">{locale === "ru" ? p.kkLatin : p.ruLatin}</p>
+            <li key={p.kk} className="rounded-[var(--radius-card)] bg-white/10 p-5">
+              {locale !== "ru" && <p className="mb-2 text-sm font-extrabold uppercase tracking-widest text-coral">{locale === "zh" ? p.zh : p.en}</p>}
+              <p lang="kk" className="text-2xl font-extrabold">{p.kk}</p>
+              <p className="italic text-white/70">{p.kkLatin}</p>
+              <p lang="ru" className="mt-3 border-t border-white/15 pt-3 text-lg font-bold">{p.ru}</p>
+              {locale !== "ru" && <p className="text-sm italic text-white/70">{p.ruLatin}</p>}
             </li>
           ))}
         </ul>

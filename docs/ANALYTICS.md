@@ -8,7 +8,7 @@
 4. On accept: `gtag('consent','update',{analytics_storage:'granted'})`, then GTM loads. Advertising signals are always denied.
 5. "Cookie settings" in the footer reopens the banner at any time.
 
-The GTM container ID is `gtmId` in the city config. It is TBD, so GTM never loads until it is set.
+The GTM container ID is `gtmId` in the city config: `GTM-5FFWMCJL`.
 
 ## In the GTM container (owner setup)
 

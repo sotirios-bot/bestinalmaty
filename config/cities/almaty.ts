@@ -30,6 +30,6 @@ export default defineCity({
     address: "133/1 Gagarin Avenue, Almaty, Kazakhstan",
   },
   legalDraft: true,
-  gtmId: null, // TBD
+  gtmId: "GTM-5FFWMCJL", // Google Tag Manager: loads on every page once the visitor accepts analytics
   ga4Id: null, // TBD
 });

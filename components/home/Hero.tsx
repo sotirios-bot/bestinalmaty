@@ -42,8 +42,7 @@ export function Hero({ t, href, latest, youtube, subscribe, channelName }: {
             <p className="mb-3 inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest">
               <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-coral-700" aria-hidden="true" /> {t("home.latest")}
             </p>
-            <VideoEmbed youtubeId={latest.youtubeId} title={latest.title} playLabel={t("videos.playConsent")} note={t("videos.playNote")} />
-            <p className="mt-2 line-clamp-2 text-lg font-bold">{latest.title}</p>
+            <VideoEmbed youtubeId={latest.youtubeId} title={latest.title} playLabel={t("videos.playConsent")} />
           </div>
         ) : (
           <div className="on-navy relative rounded-[2rem] bg-navy p-8 text-white shadow-[var(--shadow-lift)] ring-4 ring-white sm:p-10 lg:rotate-1">

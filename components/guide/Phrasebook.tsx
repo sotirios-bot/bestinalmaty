@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Maximize2, Volume2, X } from "lucide-react";
 import type { Locale } from "@/config/cities/schema";
 import { NUMBERS, PHRASEBOOK, type Phrase, type PhraseGroup } from "@/content/almaty/phrases";
@@ -16,12 +16,6 @@ export interface PhrasebookLabels {
   bigHint: string;
 }
 
-/** What a card shows: the meaning, the phrase to say, its sound in Latin letters and, on the English and Chinese pages, the Kazakh too. */
-function view(p: Phrase, locale: Locale) {
-  if (locale === "ru") return { meaning: p.ru, say: p.kk ?? "", latin: p.kkLatin ?? "", lang: "kk-KZ", extra: null };
-  return { meaning: locale === "zh" ? p.zh : p.en, say: p.ru, latin: p.ruLatin, lang: "ru-RU", extra: p.kk ? { say: p.kk, latin: p.kkLatin } : null };
-}
-
 function speak(text: string, lang: string) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
@@ -31,19 +25,54 @@ function speak(text: string, lang: string) {
   window.speechSynthesis.speak(u);
 }
 
-/** Phrases by topic, with a "listen" button (the browser's own voice) and a full-screen view to show someone. */
+// The languages the browser can read aloud, e.g. "ru-ru,en-us". Most have Russian; few have Kazakh.
+const subscribeVoices = (onChange: () => void) => {
+  if (!("speechSynthesis" in window)) return () => {};
+  window.speechSynthesis.addEventListener("voiceschanged", onChange);
+  return () => window.speechSynthesis.removeEventListener("voiceschanged", onChange);
+};
+const voiceLangs = () => ("speechSynthesis" in window ? window.speechSynthesis.getVoices().map((v) => v.lang.toLowerCase()).join(",") : "");
+
+/** One language of a phrase: its name, the phrase, its sound in Latin letters and, when the browser has the voice, a listen button. */
+function Line({ lang, label, say, latin, big = false, onListen, listenLabel }: {
+  lang: "kk" | "ru";
+  label: string;
+  say: string;
+  latin?: string;
+  big?: boolean;
+  onListen?: () => void;
+  listenLabel: string;
+}) {
+  return (
+    <div className={big ? "mt-2" : "mt-4 border-t-2 border-dashed border-navy/10 pt-3"}>
+      <p className="text-xs font-extrabold uppercase tracking-widest text-navy-300">{label}</p>
+      <p lang={lang} className={big ? "mt-1 text-2xl font-extrabold leading-snug sm:text-3xl" : "mt-1 text-xl font-bold leading-snug"}>{say}</p>
+      {latin && <p className={`italic text-navy-300 ${big ? "text-lg" : ""}`}>{latin}</p>}
+      {onListen && (
+        <button type="button" onClick={onListen} aria-label={`${listenLabel} (${label}): ${say}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-yellow px-3.5 py-1.5 text-sm font-bold transition hover:brightness-95">
+          <Volume2 className="h-4 w-4" aria-hidden="true" /> {listenLabel}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Phrases by topic, Kazakh first and Russian second, with "listen" buttons (the browser's own voice) and a full-screen view to show someone. */
 export function Phrasebook({ locale, labels: L }: { locale: Locale; labels: PhrasebookLabels }) {
   const [group, setGroup] = useState<PhraseGroup | "numbers">("basics");
-  const [big, setBig] = useState<{ say: string; latin: string; meaning: string } | null>(null);
+  const [big, setBig] = useState<Phrase | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const kazakhOnly = locale === "ru";
-  // On the Russian page the phrase to say is Kazakh, which few browsers can read aloud.
-  const canListen = !kazakhOnly;
+  const voices = useSyncExternalStore(subscribeVoices, voiceLangs, () => "");
+  // Russian keeps its button when the browser lists no voices; Kazakh needs a Kazakh voice.
+  const canSpeak = (lang: string) => (voices ? voices.split(",").some((l) => l.startsWith(lang)) : lang === "ru");
+  // On the Russian page the Russian line is the meaning: no Latin spelling or listen button for it.
+  const ruPage = locale === "ru";
+  const meaning = (p: Phrase) => (ruPage ? null : locale === "zh" ? p.zh : p.en);
   const tabs = [...PHRASEBOOK.map((g) => ({ key: g.key, emoji: g.emoji })), { key: "numbers" as const, emoji: "🔢" }];
-  const phrases = (PHRASEBOOK.find((g) => g.key === group)?.phrases ?? []).filter((p) => !kazakhOnly || p.kk);
+  const phrases = PHRASEBOOK.find((g) => g.key === group)?.phrases ?? [];
 
-  const open = (v: { say: string; latin: string; meaning: string }) => {
-    setBig(v);
+  const open = (p: Phrase) => {
+    setBig(p);
     dialog.current?.showModal();
   };
 
@@ -64,48 +93,39 @@ export function Phrasebook({ locale, labels: L }: { locale: Locale; labels: Phra
       </div>
 
       {group === "numbers" ? (
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {NUMBERS.map((n) => (
-            <li key={n.n} className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-soft)]">
-              <p className="text-4xl font-extrabold text-coral-700">{new Intl.NumberFormat(locale).format(n.n)}</p>
-              {!kazakhOnly && (
+        <>
+          <p className="mt-8 text-sm font-extrabold uppercase tracking-widest text-navy-300">
+            {L.kazakh} · {L.russian}
+          </p>
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {NUMBERS.map((n) => (
+              <li key={n.n} className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-soft)]">
+                <p className="text-4xl font-extrabold text-coral-700">{new Intl.NumberFormat(locale).format(n.n)}</p>
                 <p className="mt-2">
-                  <span className="text-xl font-extrabold">{n.ru}</span> <span className="text-navy-300">{n.ruLatin}</span>
+                  <span lang="kk" className="text-xl font-extrabold">{n.kk}</span> <span className="text-navy-300">{n.kkLatin}</span>
                 </p>
-              )}
-              <p className={kazakhOnly ? "mt-2" : "mt-1 text-sm"}>
-                <span className={kazakhOnly ? "text-xl font-extrabold" : "font-bold"}>{n.kk}</span> <span className="text-navy-300">{n.kkLatin}</span>
-              </p>
-            </li>
-          ))}
-        </ul>
+                <p className="mt-1 text-sm">
+                  <span lang="ru" className="font-bold">{n.ru}</span>
+                  {!ruPage && <span className="text-navy-300"> {n.ruLatin}</span>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : (
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
-          {phrases.map((p) => {
-            const v = view(p, locale);
-            return (
-              <li key={p.ru} className="flex flex-col rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-soft)] sm:p-6">
-                <p className="text-sm font-extrabold uppercase tracking-widest text-coral-700">{v.meaning}</p>
-                <p lang={kazakhOnly ? "kk" : "ru"} className="mt-2 text-2xl font-extrabold leading-snug sm:text-3xl">{v.say}</p>
-                <p className="mt-1 text-lg italic text-navy-300">{v.latin}</p>
-                {v.extra && (
-                  <p className="mt-3 rounded-2xl bg-cream px-3 py-2 text-sm">
-                    <span className="font-bold">{L.kazakh}:</span> <span lang="kk" className="font-bold">{v.extra.say}</span> <span className="italic text-navy-300">{v.extra.latin}</span>
-                  </p>
-                )}
-                <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                  {canListen && (
-                    <button type="button" onClick={() => speak(v.say, v.lang)} className="inline-flex items-center gap-1.5 rounded-full bg-yellow px-3.5 py-1.5 text-sm font-bold transition hover:brightness-95">
-                      <Volume2 className="h-4 w-4" aria-hidden="true" /> {L.listen}
-                    </button>
-                  )}
-                  <button type="button" onClick={() => open({ say: v.say, latin: v.latin, meaning: v.meaning })} className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3.5 py-1.5 text-sm font-bold ring-1 ring-navy/10 transition hover:bg-yellow-100">
-                    <Maximize2 className="h-4 w-4" aria-hidden="true" /> {L.showBig}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
+          {phrases.map((p) => (
+            <li key={p.kk} className="flex flex-col rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-soft)] sm:p-6">
+              {meaning(p) && <p className="text-sm font-extrabold uppercase tracking-widest text-coral-700">{meaning(p)}</p>}
+              <Line lang="kk" label={L.kazakh} say={p.kk} latin={p.kkLatin} big onListen={canSpeak("kk") ? () => speak(p.kk, "kk-KZ") : undefined} listenLabel={L.listen} />
+              <Line lang="ru" label={L.russian} say={p.ru} latin={ruPage ? undefined : p.ruLatin} onListen={!ruPage && canSpeak("ru") ? () => speak(p.ru, "ru-RU") : undefined} listenLabel={L.listen} />
+              <div className="mt-auto pt-4">
+                <button type="button" onClick={() => open(p)} className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3.5 py-1.5 text-sm font-bold ring-1 ring-navy/10 transition hover:bg-yellow-100">
+                  <Maximize2 className="h-4 w-4" aria-hidden="true" /> {L.showBig}
+                </button>
+              </div>
+            </li>
+          ))}
         </ul>
       )}
 
@@ -120,9 +140,11 @@ export function Phrasebook({ locale, labels: L }: { locale: Locale; labels: Phra
             <button type="button" onClick={() => dialog.current?.close()} className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-bold shadow">
               <X className="h-5 w-5" aria-hidden="true" /> {L.close}
             </button>
-            <p className="text-lg font-bold uppercase tracking-widest text-coral-700">{big.meaning}</p>
-            <p lang={kazakhOnly ? "kk" : "ru"} className="mt-6 max-w-5xl text-5xl font-extrabold leading-tight sm:text-7xl">{big.say}</p>
-            <p className="mt-6 text-2xl italic">{big.latin}</p>
+            {meaning(big) && <p className="text-lg font-bold uppercase tracking-widest text-coral-700">{meaning(big)}</p>}
+            <p lang="kk" className="mt-6 max-w-5xl text-5xl font-extrabold leading-tight sm:text-7xl">{big.kk}</p>
+            <p className="mt-3 text-2xl italic">{big.kkLatin}</p>
+            <p lang="ru" className="mt-10 max-w-5xl text-3xl font-extrabold leading-tight sm:text-5xl">{big.ru}</p>
+            {!ruPage && <p className="mt-2 text-xl italic">{big.ruLatin}</p>}
             <p className="mt-10 text-sm font-semibold opacity-70">{L.bigHint}</p>
           </div>
         )}

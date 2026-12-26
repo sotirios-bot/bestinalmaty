@@ -37,11 +37,12 @@ describe("visa rules", () => {
 });
 
 describe("phrasebook and transit data", () => {
-  it("has a Latin spelling for every phrase, and for every Kazakh phrase", () => {
+  it("has every phrase in Kazakh and Russian, each with a Latin spelling", () => {
     for (const g of PHRASEBOOK)
       for (const p of g.phrases) {
+        expect(p.kk && p.ru, p.en).toBeTruthy();
+        expect(p.kkLatin, p.kk).toMatch(/[a-z]/i);
         expect(p.ruLatin, p.ru).toMatch(/[a-z]/i);
-        expect(Boolean(p.kk), p.ru).toBe(Boolean(p.kkLatin));
         expect(p.en && p.zh, p.ru).toBeTruthy();
       }
     expect(NUMBERS.every((n) => n.ru && n.kk && n.ruLatin && n.kkLatin)).toBe(true);

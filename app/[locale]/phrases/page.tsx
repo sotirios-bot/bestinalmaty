@@ -34,8 +34,8 @@ const labels = (t: Translator): PhrasebookLabels => ({
 export default async function PhrasesPage() {
   const [city, locale, t, href] = await Promise.all([getCity(), getLocale(), getT(), getHref()]);
   const tips = [
-    { emoji: "🗣️", text: t("phrases.tipRussian") },
     { emoji: "🇰🇿", text: t("phrases.tipKazakh") },
+    { emoji: "🗣️", text: t("phrases.tipRussian") },
     { emoji: "📱", text: t("phrases.tipApp") },
   ];
   return (
