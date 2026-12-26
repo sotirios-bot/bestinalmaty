@@ -33,7 +33,7 @@ export default defineCity({
     url: "https://xyzlab.com",
     email: "hello@xyzlab.com",
   },
-  partner: { name: "Mytheon Technologies", url: null }, // TBD: the partner's website
+  partner: { name: "Mytheon Technologies", url: "https://www.mytheon.co/" },
   legalDraft: true,
   gtmId: "GTM-5FFWMCJL", // Google Tag Manager: loads on every page unless the visitor turned analytics off
   ga4Id: null, // TBD

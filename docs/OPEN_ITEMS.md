@@ -7,7 +7,7 @@ Each item names the env var or config value that holds its placeholder.
 | Our WhatsApp number (Contact, Advertise and the brief form) | `whatsapp` in `config/cities/almaty.ts` | Set: +7 775 422 76 19 |
 | YouTube channel for the latest videos | `youtubeChannelId` in `config/cities/almaty.ts` | Set: `UCK4EnudP5S-q_ckj2OJONHQ` (@bestinkz). New uploads show on the site within the hour |
 | YouTube and TikTok links | `social.*` | Set: @bestinkz |
-| Partner link in the footer (Mytheon Technologies) | `partner.url` in `config/cities/almaty.ts` | TBD. The name shows without a link until it is set |
+| Partner link in the footer (Mytheon Technologies) | `partner.url` in `config/cities/almaty.ts` | Set: https://www.mytheon.co/ |
 | Instagram and newsletter links | `social.*` | TBD |
 | Google Tag Manager and GA4 | `gtmId`, `ga4Id` | GTM set: `GTM-5FFWMCJL`. It loads on every page. There is no cookie banner: visitors can turn analytics off on the Privacy page. GA4 ID TBD: add GA4 as a tag inside the container |
 | Google Maps JavaScript API key (+ optional map ID) | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | TBD. Maps work without a key, but Google dims them and adds a watermark |
