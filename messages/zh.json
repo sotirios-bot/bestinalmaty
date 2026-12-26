@@ -74,7 +74,7 @@
   "about": {
     "eyebrow": "今日{city}",
     "cardTitle": "{city}概况",
-    "cardLead": "当地时间和天气，实时更新。",
+    "cardLead": "当地时间、天气和汇率，实时更新。",
     "localTime": "当地时间",
     "timeZone": "全年 UTC+5",
     "weather": "实时天气",
@@ -96,6 +96,7 @@
     "populationAsOf": "截至{date}",
     "exchangeRate": "坚戈汇率",
     "currency": "您的货币",
+    "rateUpdated": "每小时更新",
     "rateSource": "哈萨克斯坦国家银行，{date}",
     "rateSourceNoDate": "哈萨克斯坦国家银行",
     "historyEyebrow": "简史",

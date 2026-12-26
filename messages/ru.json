@@ -74,7 +74,7 @@
   "about": {
     "eyebrow": "{city} сегодня",
     "cardTitle": "О городе {city}",
-    "cardLead": "Местное время и погода прямо сейчас.",
+    "cardLead": "Местное время, погода и курс валют прямо сейчас.",
     "localTime": "Местное время",
     "timeZone": "UTC+5 круглый год",
     "weather": "Погода сейчас",
@@ -96,6 +96,7 @@
     "populationAsOf": "данные на {date}",
     "exchangeRate": "Курс тенге",
     "currency": "Ваша валюта",
+    "rateUpdated": "Обновляется каждый час",
     "rateSource": "Национальный банк Казахстана, {date}",
     "rateSourceNoDate": "Национальный банк Казахстана",
     "historyEyebrow": "Краткая история",

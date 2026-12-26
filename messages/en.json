@@ -74,7 +74,7 @@
   "about": {
     "eyebrow": "{city} today",
     "cardTitle": "About {city}",
-    "cardLead": "Local time and the weather, live.",
+    "cardLead": "Local time, weather and currency exchange, live.",
     "localTime": "Local time",
     "timeZone": "UTC+5 all year",
     "weather": "Weather now",
@@ -96,6 +96,7 @@
     "populationAsOf": "as of {date}",
     "exchangeRate": "Tenge exchange rate",
     "currency": "Your currency",
+    "rateUpdated": "Updated hourly",
     "rateSource": "National Bank of Kazakhstan, {date}",
     "rateSourceNoDate": "National Bank of Kazakhstan",
     "historyEyebrow": "Short history",

@@ -41,7 +41,7 @@ export default async function HomePage() {
 
       {/* Live weather: streamed in, so the rest of the page stays static. */}
       {/* The placeholder is as tall as the section on each screen size (measured with the forecast showing), so the page does not jump when it arrives. */}
-      <Suspense fallback={<section className="min-h-[70.375rem] bg-sand sm:min-h-[58rem] md:min-h-[57rem] lg:min-h-[43.125rem]" aria-hidden="true" />}>
+      <Suspense fallback={<section className="min-h-[73.375rem] bg-sand sm:min-h-[59.25rem] md:min-h-[58.25rem] lg:min-h-[44.375rem]" aria-hidden="true" />}>
         <AboutCity t={t} cityName={cityName} lat={lat} lng={lng} timeZone={city.timezone} locale={locale} />
       </Suspense>
       <HistoryTimeline t={t} cityName={cityName} locale={locale} />

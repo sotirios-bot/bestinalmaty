@@ -108,7 +108,13 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
             ) : (
               <p className="mt-2 font-semibold text-navy-300">{t("about.unavailable")}</p>
             )}
-            {options.length > 0 && <p className="mt-auto pt-3 text-sm text-navy-300">{rateDay ? t("about.rateSource", { date: rateDay }) : t("about.rateSourceNoDate")}</p>}
+            {options.length > 0 && (
+              <p className="mt-auto pt-3 text-sm text-navy-300">
+                {/* The page re-reads the bank's feed every hour (lib/data/rates.ts). */}
+                <span className="block font-bold text-navy">{t("about.rateUpdated")}</span>
+                {rateDay ? t("about.rateSource", { date: rateDay }) : t("about.rateSourceNoDate")}
+              </p>
+            )}
           </li>
         </ul>
       </div>
