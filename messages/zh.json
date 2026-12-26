@@ -105,7 +105,8 @@
   },
   "contact": {
     "title": "联系我们",
-    "lead": "有问题、有想法，或想为您的商家拍视频？请在 WhatsApp 上给我们发消息。",
+    "lead": "有问题、有想法，或想为您的商家拍视频？",
+    "leadAction": "请在 WhatsApp 上给我们发消息。",
     "whatsapp": "在 WhatsApp 上聊天",
     "whatsappSoon": "我们的 WhatsApp 号码很快会公布在这里。",
     "businessTitle": "想为您的商家拍一支视频吗？",

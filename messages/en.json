@@ -105,7 +105,8 @@
   },
   "contact": {
     "title": "Contact us",
-    "lead": "Questions, ideas or a video for your business? Message us on WhatsApp.",
+    "lead": "Questions, ideas or a video for your business?",
+    "leadAction": "Message us on WhatsApp.",
     "whatsapp": "Chat on WhatsApp",
     "whatsappSoon": "Our WhatsApp number will be here soon.",
     "businessTitle": "Want a video about your business?",

@@ -1,4 +1,5 @@
-import { ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { Emphasis } from "@/components/ui/Emphasis";
 import { EmojiBubble } from "@/components/ui/Section";
 import { SECTION_EXTRAS } from "@/content/almaty/guides";
@@ -9,6 +10,8 @@ import type { Translator } from "@/lib/i18n/messages";
 export const SECTION_EMOJI: Record<string, string> = {
   arrival: "✈️",
   mountains: "🏔️",
+  food: "🍲",
+  places: "📍",
   taxis: "🚕",
   "cable-cars": "🚡",
   airport: "✈️",
@@ -16,8 +19,10 @@ export const SECTION_EMOJI: Record<string, string> = {
 };
 const TONES = ["yellow", "coral", "navy"] as const;
 
+const CHIP = "inline-flex items-center gap-1 rounded-full bg-cream px-3 py-1.5 text-sm font-bold ring-1 ring-navy/10 transition hover:bg-yellow";
+
 /** Guide sections as cards: an emoji, a title, short points with the key words in bold, then any useful links. */
-export function GuideSections({ sections, t }: { sections: GuideSection[]; t: Translator }) {
+export function GuideSections({ sections, t, href }: { sections: GuideSection[]; t: Translator; href: (path: string) => string }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       {sections.map((s, i) => {
@@ -39,13 +44,22 @@ export function GuideSections({ sections, t }: { sections: GuideSection[]; t: Tr
             </ul>
             {links.length > 0 && (
               <ul className="mt-5 flex flex-wrap gap-2">
-                {links.map((l) => (
-                  <li key={l.url}>
-                    <a href={l.url} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-1.5 text-sm font-bold ring-1 ring-navy/10 transition hover:bg-yellow">
-                      {"label" in l ? t(l.label) : l.name} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
+                {links.map((l) => {
+                  const text = "label" in l ? t(l.label) : l.name;
+                  return (
+                    <li key={"url" in l ? l.url : l.path}>
+                      {"url" in l ? (
+                        <a href={l.url} target="_blank" rel="noopener nofollow" className={CHIP}>
+                          {text} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <Link href={href(l.path)} className={CHIP}>
+                          {text} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>

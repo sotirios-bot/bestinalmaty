@@ -55,7 +55,7 @@ export default async function FirstTimePage() {
       </PageHero>
 
       <Section id="basics" tone="cream" title={t("guide.essentials")}>
-        <GuideSections sections={page.sections} t={t} />
+        <GuideSections sections={page.sections} t={t} href={href} />
       </Section>
 
       <Section id="when" tone="sand" emoji="🌤️" title={when.title} lead={when.lead}>

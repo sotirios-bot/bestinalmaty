@@ -54,7 +54,7 @@ export default async function GettingAroundPage() {
       </Section>
 
       <Section id="more" tone="cream" title={t("guide.moreWays")}>
-        <GuideSections sections={page.sections} t={t} />
+        <GuideSections sections={page.sections} t={t} href={href} />
       </Section>
 
       <RelatedGuides t={t} href={href} current={PATH} />

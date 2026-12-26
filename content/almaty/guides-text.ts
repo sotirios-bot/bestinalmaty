@@ -247,8 +247,8 @@ export const GUIDES_EN: GuidesText = {
   firstTime: {
     title: "Almaty for first-time visitors",
     metaTitle: "Almaty for first-time visitors: what to know",
-    metaDescription: "Arriving at Almaty airport, tips for the mountains and the best time to visit, with the weather month by month: the short guide for your first trip.",
-    lead: "What to know before your first trip: arriving at the airport, the mountains and the best time to come.",
+    metaDescription: "Your first trip to Almaty: arriving at the airport, the food to try, the places to see, the mountains and the best time to visit, with the weather month by month.",
+    lead: "What to know before your first trip: arriving at the airport, the mountains, the food to try, the places to see and the best time to come.",
     sections: [
       {
         id: "arrival",
@@ -266,6 +266,30 @@ export const GUIDES_EN: GuidesText = {
         points: [
           "**The weather changes fast.** Take warm layers and water, even on a hot day in the city",
           "**It is several degrees cooler** than in the city",
+        ],
+      },
+      {
+        id: "food",
+        title: "Food you MUST try",
+        points: [
+          "**Beshbarmak**, the national dish: boiled meat on squares of homemade noodles, with broth. Its name means “five fingers”: it is traditionally eaten by hand",
+          "**Baursak**: small, airy fried bread, served with tea or with the main course",
+          "**Manty**: large steamed dumplings filled with meat and onion",
+          "**Kazy** and **kurt**: horse-meat sausage and a dried, salty cheese snack",
+          "**Uyghur lagman** (noodles) and **Uzbek plov** (rice with meat) are just as easy to find",
+          "**Aport apples**, a symbol of the city: look for them at the **Green Bazaar** in autumn",
+        ],
+      },
+      {
+        id: "places",
+        title: "Places you MUST visit",
+        points: [
+          "**Panfilov Park** and its wooden **Ascension Cathedral**, one of the tallest wooden buildings in the world",
+          "The **Green Bazaar**, the city's best-known market. Sellers let you taste before you buy",
+          "**Kok-Tobe**, the hill with the best-known view of the city, up by cable car. Most popular at sunset",
+          "**Medeu** and **Shymbulak**: a mountain gorge about 15 km from the city, with a gondola up to Kazakhstan's main ski resort",
+          "**Big Almaty Lake**, turquoise water at about 2,500 m: the closest of the day trips",
+          "Further out: **Charyn Canyon** (about 3 hours by road) and the **Kolsai Lakes** (about 5 hours, best over two days)",
         ],
       },
     ],

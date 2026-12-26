@@ -67,7 +67,7 @@ export async function SiteFooter({ year }: { year: number }) {
           )}
           {whatsappUrl(city.whatsapp) && (
             <a href={whatsappUrl(city.whatsapp)!} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-2 font-semibold text-white hover:underline">
-              <SocialIcon network="whatsapp" className="h-5 w-5 text-coral" /> {t("contact.whatsapp")}
+              <SocialIcon network="whatsapp" className="h-5 w-5 text-whatsapp" /> {t("contact.whatsapp")}
             </a>
           )}
         </div>
@@ -120,8 +120,8 @@ export async function SiteFooter({ year }: { year: number }) {
       </div>
       <div className="border-t border-white/15">
         <div className="mx-auto max-w-7xl px-4 py-5 text-sm text-white/70 sm:px-6">
-          {/* The company line, as on xyzlab.com: one part per line on phones, one line on wide screens. */}
-          <address className="flex flex-col gap-1 not-italic lg:flex-row lg:flex-wrap lg:gap-x-2">
+          {/* The company line, centred: one part per line on phones, one line on wide screens. */}
+          <address className="flex flex-col items-center gap-1 text-center not-italic lg:flex-row lg:flex-wrap lg:justify-center lg:gap-x-2">
             <span>
               © {Math.max(year, COPYRIGHT_FROM)}{" "}
               <a href={owner.url} target="_blank" rel="noopener" className="py-1 font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">{owner.name}</a>

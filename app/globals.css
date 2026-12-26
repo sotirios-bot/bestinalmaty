@@ -24,6 +24,7 @@
   --color-grey: #f4efe7;
   --color-line: #eadfce; /* hairlines */
   --color-white: #ffffff;
+  --color-whatsapp: #25d366; /* WhatsApp's brand green, for its logo only */
 
   /* Inter has no Chinese: Chinese text falls through to the system's own CJK fonts (no download). */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;

@@ -5,13 +5,15 @@ import { SocialIcon } from "@/components/brand/SocialIcon";
 import { PageHero } from "@/components/ui/PageHero";
 import { btn, container } from "@/components/ui/styles";
 import { getHref } from "@/lib/city/links";
-import { getCity, getT } from "@/lib/city/server";
+import { getCity, getLocale, getT } from "@/lib/city/server";
 import { pageAlternates } from "@/lib/seo/alternates";
-import { formatPhone, whatsappUrl } from "@/lib/whatsapp";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getT();
-  return { title: t("contact.title"), description: t("contact.lead"), alternates: await pageAlternates("/contact") };
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
+  // The lead's two lines in one description. Chinese needs no space between sentences.
+  const description = [t("contact.lead"), t("contact.leadAction")].join(locale === "zh" ? "" : " ");
+  return { title: t("contact.title"), description, alternates: await pageAlternates("/contact") };
 }
 
 /** WhatsApp for questions and video briefs, then a call to join the team. */
@@ -22,10 +24,10 @@ export default async function ContactPage() {
   const apply = whatsappUrl(city.whatsapp, t("contact.joinMessage"));
   return (
     <>
-      <PageHero crumbs={[{ name: t("nav.home"), href: href("/") }, { name: t("contact.title") }]} emoji="💬" title={t("contact.title")} lead={t("contact.lead")}>
+      <PageHero crumbs={[{ name: t("nav.home"), href: href("/") }, { name: t("contact.title") }]} emoji="💬" title={t("contact.title")} lead={<>{t("contact.lead")}<br />{t("contact.leadAction")}</>}>
         {chat ? (
           <a href={chat} target="_blank" rel="noopener" className={`${btn.primary} px-6 py-3 text-lg`}>
-            <SocialIcon network="whatsapp" className="h-6 w-6" /> {t("contact.whatsapp")} · {formatPhone(city.whatsapp!)}
+            <SocialIcon network="whatsapp" className="h-6 w-6" /> {t("contact.whatsapp")}
           </a>
         ) : (
           <p className="inline-flex rounded-2xl bg-white/80 px-5 py-3 font-semibold">{t("contact.whatsappSoon")}</p>

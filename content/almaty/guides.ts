@@ -173,7 +173,8 @@ export const BOOKING_PLATFORMS: BookingPlatform[] = [
 ];
 
 /** A link under a guide section: a brand or site name, or a message key for one that needs translating. */
-export type SectionLink = { url: string } & ({ name: string } | { label: MessageKey });
+/** A link under a section: another site (url) or one of our pages (path). */
+export type SectionLink = ({ url: string } | { path: string }) & ({ name: string } | { label: MessageKey });
 
 const AIRPORT_SOURCES = [
   gov("org/almaty/press/news/details/782791?lang=ru"),
@@ -193,11 +194,33 @@ const SHYMBULAK_SOURCES = [
  * files only hold the words. Links are shown; sources are kept as a record
  * of where each fact comes from (not shown).
  */
+/** The sources of the given spots, each once. */
+const spotSources = (...ids: string[]) => [...new Map(SPOTS.filter((s) => ids.includes(s.id)).flatMap((s) => s.sources).map((s) => [s.url, s])).values()];
+
 export const SECTION_EXTRAS: Record<string, { links?: SectionLink[]; sources?: Source[] }> = {
   // ── First-time visitors ──
   arrival: { sources: AIRPORT_SOURCES },
   // Mountain weather: the city's visitor guide (visitalmaty.kz) and the climate tables of the General Plan.
   mountains: { sources: [DOCS.plan, DOCS.genplan] },
+  // The dishes Visit Almaty names (Almasfera, its Eater story, autumn, the Green Bazaar), described as by Qazinform.
+  food: {
+    sources: [
+      va("almasfera/"),
+      va("eater-vklyuchil-almaty-v-spisok-luchshih-gastronomicheskih-napravlenij-mira/"),
+      va("osen-v-almaty/"),
+      va("activity/zelyonyj-bazar/"),
+      qz("traditional-kazakhstani-new-years-food-guide-255eda"),
+      qz("top-5-dishes-served-to-celebrate-world-nomad-games-in-kazakh-capital-ae216d"),
+    ],
+  },
+  // The best-known sights, as on the Things to do and Day trips pages.
+  places: {
+    links: [
+      { path: "/things-to-do", label: "nav.thingsToDo" },
+      { path: "/day-trips", label: "nav.dayTrips" },
+    ],
+    sources: spotSources("panfilov-park", "green-bazaar", "kok-tobe", "medeu", "shymbulak", "big-almaty-lake", "charyn", "kolsai"),
+  },
 
   // ── Getting around ──
   taxis: {
