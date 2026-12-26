@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { btn, container } from "@/components/ui/styles";
 import type { Translator } from "@/lib/i18n/messages";
 
-/** "Get a video about your business": the band above the footer. */
+/** "Get a video about your business on our channel!": the band above the footer. */
 export function BusinessBand({ t, href }: { t: Translator; href: string }) {
   return (
     <section aria-labelledby="business-title" className="bg-cream py-14 sm:py-20">

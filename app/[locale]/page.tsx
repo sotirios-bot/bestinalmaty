@@ -40,8 +40,8 @@ export default async function HomePage() {
       <ChannelSection t={t} videos={more.slice(0, 6)} locale={locale} subscribe={subscribe} tiktok={city.social.tiktok} more={{ href: href("/videos"), label: t("home.seeAllVideos") }} />
 
       {/* Live weather: streamed in, so the rest of the page stays static. */}
-      {/* The placeholder is as tall as the section on each screen size, so the page does not jump when the weather arrives. */}
-      <Suspense fallback={<section className="min-h-[52rem] bg-sand md:min-h-[42rem] lg:min-h-[37.5rem]" aria-hidden="true" />}>
+      {/* The placeholder is as tall as the section on each screen size (measured with the forecast showing), so the page does not jump when it arrives. */}
+      <Suspense fallback={<section className="min-h-[70.375rem] bg-sand sm:min-h-[58rem] md:min-h-[57rem] lg:min-h-[43.125rem]" aria-hidden="true" />}>
         <AboutCity t={t} cityName={cityName} lat={lat} lng={lng} timeZone={city.timezone} locale={locale} />
       </Suspense>
       <HistoryTimeline t={t} cityName={cityName} locale={locale} />

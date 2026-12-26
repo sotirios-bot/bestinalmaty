@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
       // The visa checker and phrasebook are gone: the site keeps only what is unique to the city.
       ["/visa", "/first-time"],
       ["/phrases", "/first-time"],
+      // The About page is gone too.
+      ["/about", "/"],
     ];
     return moved.flatMap(([source, destination]) => [
       { source, destination, permanent: true },

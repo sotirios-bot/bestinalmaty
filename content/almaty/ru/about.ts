@@ -14,12 +14,6 @@ export const FACTS: CityFacts = {
     value: "683,5 км²",
     source: "https://www.gov.kz/org/almaty/activities/27965?lang=en",
   },
-  costOfLiving: {
-    usd: 696,
-    note: "На одного человека, без учёта аренды жилья",
-    sourceLabel: "Wise, 2026",
-    source: "https://wise.com/us/cost-of-living/kazakhstan/almaty",
-  },
   timeline: [
     { year: "1854", emoji: "🏰", title: "Крепость Верный", text: "У подножия гор Заилийского Алатау строят русскую крепость **Верный**. Через эти земли проходили старые маршруты **Шёлкового пути**.", photo: "history-verny" },
     { year: "1887 · 1911", emoji: "🌍", title: "Два сильных землетрясения", text: "Город дважды переживает сильные землетрясения. Его отстраивают **малоэтажным, с сеткой широких зелёных улиц**: это старый центр, по которому вы гуляете сегодня.", photo: "history-cathedral" },

@@ -1,12 +1,15 @@
-# Analytics and consent
+# Analytics
 
-## How consent works
+## How it works
 
-1. An inline script in `<head>` (`lib/analytics/gtm-snippet.ts`) sets Google Consent Mode v2 defaults to **denied** for every signal, before anything else runs.
-2. **Google Tag Manager is not loaded at all until the visitor accepts analytics.** This is stricter than GTM's own "basic" mode: nothing is requested from Google before consent.
-3. The banner (`components/consent/ConsentBanner.tsx`) gives "Essential only" and "Accept analytics" equal weight. The choice is stored in the essential cookie `bia_consent` (180 days, versioned by `CONSENT_VERSION`).
-4. On accept: `gtag('consent','update',{analytics_storage:'granted'})`, then GTM loads. Advertising signals are always denied.
-5. "Cookie settings" in the footer reopens the banner at any time.
+There is no cookie banner.
+
+1. An inline script in `<head>` (`lib/analytics/gtm-snippet.ts`) runs before anything else. It sets the Google Consent Mode v2 defaults: analytics granted, advertising always denied.
+2. Google Tag Manager then loads on every page.
+3. A visitor can turn analytics off with the switch at the top of the Privacy page (`components/consent/AnalyticsSwitch.tsx`). The choice is stored in the essential cookie `bia_consent` (180 days, versioned by `CONSENT_VERSION`).
+4. With analytics off, GTM is not loaded at all. Turning them off also deletes the `_ga` cookies.
+
+The legal side of running analytics without a banner is with the lawyer (see `docs/OPEN_ITEMS.md`).
 
 The GTM container ID is `gtmId` in the city config: `GTM-5FFWMCJL`.
 

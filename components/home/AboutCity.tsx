@@ -1,9 +1,15 @@
 import { Section } from "@/components/ui/Section";
 import type { Locale } from "@/config/cities/schema";
 import { cityFacts } from "@/content";
+import { CURRENCIES, tengeRates } from "@/lib/data/rates";
 import { weather, weatherKind } from "@/lib/data/weather";
+import { LANGUAGE_TAG } from "@/lib/i18n/locales";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { LocalTime } from "./LocalTime";
+import { TengeRate, type RateOption } from "./TengeRate";
+
+/** The currency each language's visitors most likely carry. */
+const HOME_CURRENCY: Partial<Record<Locale, string>> = { en: "USD", ru: "RUB", zh: "CNY" };
 
 const SKY_EMOJI: Record<string, string> = { thunder: "⛈️", sleet: "🌨️", snow: "❄️", rain: "🌧️", fog: "🌫️", clear: "☀️", fair: "🌤️", partlycloudy: "⛅", cloudy: "☁️" };
 
@@ -20,10 +26,10 @@ function Fact({ emoji, label, children, note, tone }: { emoji: string; label: st
   );
 }
 
-/** Homepage: live time and weather in the city, its population and cost of living. */
+/** Homepage: live time and weather in the city, its population and today's tenge rate. */
 export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t: Translator; cityName: string; lat: number; lng: number; timeZone: string; locale: Locale }) {
   const f = cityFacts(locale);
-  const w = await weather(lat, lng, timeZone);
+  const [w, r] = await Promise.all([weather(lat, lng, timeZone), tengeRates()]);
   const sky = (symbol: string) => {
     const k = weatherKind(symbol);
     return k ? { label: t(`about.sky.${k}` as MessageKey), emoji: SKY_EMOJI[k] } : null;
@@ -31,7 +37,19 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
   const deg = (c: number) => `${c > 0 ? "+" : ""}${c}°`;
   const dayName = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
   const now = w ? sky(w.now.symbol) : null;
-  const num = (n: number) => new Intl.NumberFormat(locale).format(n);
+  // Every line of the rate tile, written here in the page's language. Small currencies read better per 100.
+  // No-break spaces keep "1 USD" and "590.10 ₸" whole when a line wraps on a narrow phone.
+  const tag = LANGUAGE_TAG[locale];
+  const money = (n: number, digits: number) => new Intl.NumberFormat(tag, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+  const currencyName = new Intl.DisplayNames([tag], { type: "currency" });
+  const options: RateOption[] = r
+    ? CURRENCIES.filter((c) => r.rates[c]).map((code) => {
+        const rate = r.rates[code];
+        const units = rate < 1 ? 100 : 1;
+        return { code, name: currencyName.of(code) ?? code, rate: `${units}\u00a0${code} = ${money(rate * units, 2)}\u00a0₸`, back: `${money(1000, 0)}\u00a0₸ = ${money(1000 / rate, 2)}\u00a0${code}` };
+      })
+    : [];
+  const rateDay = r?.date ? new Intl.DateTimeFormat(tag, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${r.date}T12:00:00Z`)) : null;
 
   return (
     <Section id="about-city" tone="sand" emoji="🏙️" eyebrow={t("about.eyebrow")} title={t("about.cardTitle", { city: cityName })} lead={t("about.cardLead")}>
@@ -80,9 +98,18 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
           <Fact emoji="👥" label={t("about.population")} note={t("about.populationAsOf", { date: f.population.asOf })} tone="bg-white border border-line">
             {f.population.value}
           </Fact>
-          <Fact emoji="💵" label={t("about.costOfLiving")} note={f.costOfLiving.note} tone="bg-yellow-100">
-            ${num(f.costOfLiving.usd)} <span className="text-base font-semibold text-navy-300">{t("about.perMonth")}</span>
-          </Fact>
+          <li className="flex flex-col rounded-[var(--radius-card)] bg-yellow-100 p-5">
+            <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest">
+              <span aria-hidden="true" className="text-xl">💱</span>
+              {t("about.exchangeRate")}
+            </p>
+            {options.length > 0 ? (
+              <TengeRate options={options} initial={HOME_CURRENCY[locale] ?? "USD"} label={t("about.currency")} />
+            ) : (
+              <p className="mt-2 font-semibold text-navy-300">{t("about.unavailable")}</p>
+            )}
+            {options.length > 0 && <p className="mt-auto pt-3 text-sm text-navy-300">{rateDay ? t("about.rateSource", { date: rateDay }) : t("about.rateSourceNoDate")}</p>}
+          </li>
         </ul>
       </div>
     </Section>

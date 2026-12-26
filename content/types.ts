@@ -18,8 +18,6 @@ export interface NeighbourhoodSeed {
 export interface CityFacts {
   population: { value: string; asOf: string; source: string };
   area: { value: string; source: string };
-  /** Typical monthly spend for one person, in US dollars, with its source. */
-  costOfLiving: { usd: number; note: string; sourceLabel: string; source: string };
   /** Short history as a timeline, oldest first. `photo` is a key in photos.ts. */
   timeline: { year: string; emoji: string; title: string; text: string; photo?: string }[];
 }
@@ -130,7 +128,7 @@ export interface GuidesText {
   };
 }
 
-/** A free-licensed photo saved in public/photos (credit shown on the image). */
+/** A free-licensed photo saved in public/photos (credit shown on the image, unless its licence needs none). */
 export interface Photo {
   /** Path under public, e.g. "/photos/kok-tobe.jpg". */
   src: string;

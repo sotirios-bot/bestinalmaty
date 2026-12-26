@@ -10,7 +10,7 @@ describe("i18n", () => {
   });
 
   it("looks up nested keys", () => {
-    expect(lookup(en, "nav.about")).toBe("About");
+    expect(lookup(en, "nav.contact")).toBe("Contact");
     expect(lookup(en, "nav")).toBeUndefined();
     expect(lookup(en, "nope.nope")).toBeUndefined();
   });
@@ -18,7 +18,7 @@ describe("i18n", () => {
   it("injects city and brand so copy never hard-codes a city", () => {
     const t = createTranslator("en", { city: "Astana", brandName: "Best in Astana" });
     expect(t("home.title")).toBe("See Astana like a local");
-    expect(t("about.title")).toBe("About Best\u00a0in\u00a0Astana");
+    expect(t("meta.defaultTitle")).toBe("Best\u00a0in\u00a0Astana: your travel guide to Astana");
   });
 
   it("keeps names, numbers with units and Russian short words on one line", () => {

@@ -1,9 +1,10 @@
 import type { Photo } from "../types";
 
 /**
- * Free-licensed photos from Wikimedia Commons, saved in public/photos (1280 px).
- * Keyed by spot id, stay-area slug or history milestone. Each photo shows its
- * author and licence, linked to its Commons page, as the licences ask.
+ * Free-licensed photos from Wikimedia Commons, saved in public/photos.
+ * Keyed by spot id, stay-area slug or history milestone. Photos under CC BY or
+ * CC BY-SA show their author and licence, linked to the Commons page, as those
+ * licences ask. CC0 photos need no credit, so they show none.
  */
 export const PHOTOS: Record<string, Photo> = {
   "airport": { src: "/photos/airport.jpg", credit: "Matti Blume", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Airport,_Almaty_(P1180254).jpg" },
@@ -20,7 +21,7 @@ export const PHOTOS: Record<string, Photo> = {
   "golden-square": { src: "/photos/golden-square.jpg", credit: "Kalpak Travel", license: "CC BY 2.0", source: "https://commons.wikimedia.org/wiki/File:Panfilov_Street.jpg" },
   "green-bazaar": { src: "/photos/green-bazaar.jpg", credit: "Spacekid", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:%D0%97%D0%B5%D0%BB%D1%91%D0%BD%D1%8B%D0%B9_%D0%B1%D0%B0%D0%B7%D0%B0%D1%80_%D0%B2_%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B_(%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD).jpg" },
   "history-cathedral": { src: "/photos/history-cathedral.jpg", credit: "Bgag", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Zenkov_Cathedral,_Almaty.jpg" },
-  "history-today": { src: "/photos/history-today.jpg", credit: "Kalabaha1969", license: "CC BY-SA 3.0", source: "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%9A%D0%BE%D0%BA-%D0%A2%D1%8E%D0%B1%D0%B5_%D1%81_%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE%D1%8D%D1%82%D0%B0%D0%B6%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F.JPG" },
+  "history-today": { src: "/photos/hotel-kazakhstan.jpg", credit: "Dauren Nabijan", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:%D2%9A%D0%B0%D0%B7%D0%B0%D2%9B%D1%81%D1%82%D0%B0%D0%BD_%D2%9B%D0%BE%D0%BD%D0%B0%D2%9B_%D2%AF%D0%B9%D1%96.jpg", position: "center top" },
   "history-verny": { src: "/photos/history-verny.jpg", credit: "AloisNazarov", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B5%D1%80%D0%BD%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%BA%D1%80%D0%B5%D0%BF%D0%BE%D1%81%D1%82%D1%8C-2.jpg" },
   "issyk": { src: "/photos/issyk.jpg", credit: "Sane4o", license: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:%D0%98%D1%81%D1%81%D1%8B%D0%BA%D1%81%D0%BA%D0%BE%D0%B5_%D0%BE%D0%B7%D0%B5%D1%80%D0%BE_1.jpg" },
   "kaindy": { src: "/photos/kaindy.jpg", credit: "Katariyakartikey", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:Kaindy_lake.jpg" },

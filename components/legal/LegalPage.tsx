@@ -1,5 +1,5 @@
 import { Cookie, TriangleAlert } from "lucide-react";
-import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
+import { AnalyticsSwitch } from "@/components/consent/AnalyticsSwitch";
 import { getCity, getLocale, getT } from "@/lib/city/server";
 import { LANGUAGE_TAG } from "@/lib/i18n/locales";
 import { LEGAL_LAST_UPDATED, renderLegal, type LegalDoc } from "@/lib/legal/render";
@@ -23,11 +23,14 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
       <p className="mt-3 text-navy-300">{t("legal.lastUpdated", { date: new Intl.DateTimeFormat(LANGUAGE_TAG[locale], { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${LEGAL_LAST_UPDATED}T00:00:00Z`)) })}</p>
       {doc === "privacy" && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-navy bg-grey p-4">
-          <p className="flex items-center gap-3 font-semibold">
-            <Cookie className="h-5 w-5 shrink-0" aria-hidden="true" />
-            {t("legal.cookieSettingsLead")}
+          <p className="flex items-start gap-3">
+            <Cookie className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <span>
+              <span id="analytics-switch" className="block font-bold">{t("legal.analyticsTitle")}</span>
+              <span className="text-navy-300">{t("legal.analyticsLead")}</span>
+            </span>
           </p>
-          <CookieSettingsButton label={t("legal.cookieSettings")} className="rounded-full bg-navy px-5 py-2 font-bold text-white hover:bg-navy-700" />
+          <AnalyticsSwitch labelledBy="analytics-switch" on={t("legal.on")} off={t("legal.off")} />
         </div>
       )}
       <div

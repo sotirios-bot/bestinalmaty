@@ -39,7 +39,7 @@ describe.each([
 
   it("fills {city} with the city's own name", () => {
     // Brand names come out with no-break spaces (see lib/i18n/typeset.ts).
-    expect(createTranslator(locale, { city: cityNameFor(CITY, locale), brandName: CITY.brandName })("about.title").replace(/\u00a0/g, " ")).toContain(CITY.brandName);
+    expect(createTranslator(locale, { city: cityNameFor(CITY, locale), brandName: CITY.brandName })("meta.defaultTitle").replace(/\u00a0/g, " ")).toContain(CITY.brandName);
   });
 
   it("has every area and fact", () => {
@@ -54,7 +54,7 @@ describe.each([
     const f = cityFacts(locale);
     // Years stay as they are; only a word such as "Today" is translated.
     const years = (t: typeof f) => t.timeline.map((x) => [/^\d/.test(x.year) ? x.year : "word", x.emoji, x.photo]);
-    expect([f.costOfLiving.usd, f.population.source, years(f)]).toEqual([cityFacts().costOfLiving.usd, cityFacts().population.source, years(cityFacts())]);
+    expect([f.population.source, years(f)]).toEqual([cityFacts().population.source, years(cityFacts())]);
     f.timeline.forEach((x, i) => expect(x.title, x.year).not.toBe(cityFacts().timeline[i].title));
   });
 

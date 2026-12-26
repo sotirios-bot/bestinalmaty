@@ -2,8 +2,7 @@ import type { CityFacts } from "../types";
 
 /**
  * Homepage "About Almaty" card. Update the population when the Bureau of
- * National Statistics publishes a new figure (stat.gov.kz, region: Almaty),
- * and the cost of living once a year from the source linked below.
+ * National Statistics publishes a new figure (stat.gov.kz, region: Almaty).
  */
 export const CITY_FACTS: CityFacts = {
   population: {
@@ -14,12 +13,6 @@ export const CITY_FACTS: CityFacts = {
   area: {
     value: "683.5 km²",
     source: "https://www.gov.kz/org/almaty/activities/27965?lang=en",
-  },
-  costOfLiving: {
-    usd: 696,
-    note: "One person, excluding rent",
-    sourceLabel: "Wise, 2026",
-    source: "https://wise.com/us/cost-of-living/kazakhstan/almaty",
   },
   timeline: [
     { year: "1854", emoji: "🏰", title: "Fort Verny", text: "A Russian fort called **Verny** is built at the foot of the Trans-Ili Alatau mountains, on land crossed by old **Silk Road** routes.", photo: "history-verny" },

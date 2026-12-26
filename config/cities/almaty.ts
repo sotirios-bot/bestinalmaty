@@ -15,7 +15,7 @@ export default defineCity({
   // English at the root; Russian at /ru and Simplified Chinese at /zh (same slugs).
   locales: ["en", "ru", "zh"],
   currency: "KZT",
-  whatsapp: null, // TBD by the owner: our WhatsApp number, digits only
+  whatsapp: "77754227619", // Our WhatsApp number, digits only: +7 775 422 76 19
   timezone: "Asia/Almaty",
   // Golden Square, the old centre where most visitors stay.
   map: { center: [76.946, 43.25], zoom: 14 },
@@ -33,7 +33,8 @@ export default defineCity({
     url: "https://xyzlab.com",
     email: "hello@xyzlab.com",
   },
+  partner: { name: "Mytheon Technologies", url: null }, // TBD: the partner's website
   legalDraft: true,
-  gtmId: "GTM-5FFWMCJL", // Google Tag Manager: loads on every page once the visitor accepts analytics
+  gtmId: "GTM-5FFWMCJL", // Google Tag Manager: loads on every page unless the visitor turned analytics off
   ga4Id: null, // TBD
 });

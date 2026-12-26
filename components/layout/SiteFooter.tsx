@@ -25,6 +25,7 @@ export async function SiteFooter({ year }: { year: number }) {
   // The padding makes each link easier to tap without moving the layout.
   const linkCls = "py-1 text-white/85 hover:text-white hover:underline";
   const owner = city.legalEntity;
+  const partner = city.partner;
 
   return (
     <footer className="on-navy relative mt-0 bg-navy text-white">
@@ -47,6 +48,23 @@ export async function SiteFooter({ year }: { year: number }) {
                 : [part],
             )}
           </p>
+          {partner && (
+            <p className="mt-1 text-white/85">
+              {/* The partner's name links to its site once the link is set, wherever the translation puts it. */}
+              {t("footer.partnership", { partner: "\u0000" }).split("\u0000").flatMap((part, i) =>
+                i === 0
+                  ? [part]
+                  : [
+                      partner.url ? (
+                        <a key={i} href={partner.url} target="_blank" rel="noopener" className="py-1 font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">{partner.name}</a>
+                      ) : (
+                        <span key={i} className="font-semibold text-white">{partner.name}</span>
+                      ),
+                      part,
+                    ],
+              )}
+            </p>
+          )}
           {whatsappUrl(city.whatsapp) && (
             <a href={whatsappUrl(city.whatsapp)!} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-2 font-semibold text-white hover:underline">
               <SocialIcon network="whatsapp" className="h-5 w-5 text-coral" /> {t("contact.whatsapp")}
@@ -73,7 +91,6 @@ export async function SiteFooter({ year }: { year: number }) {
           <ul className="mt-4 space-y-2">
             <li><Link prefetch={false} className={linkCls} href={href("/videos")}>{t("nav.videos")}</Link></li>
             {BUSINESS_CTA.live && <li><Link prefetch={false} className={linkCls} href={href(BUSINESS_CTA.path)}>{t(BUSINESS_CTA.labelKey)}</Link></li>}
-            <li><Link prefetch={false} className={linkCls} href={href("/about")}>{t("nav.about")}</Link></li>
             <li><Link prefetch={false} className={linkCls} href={href("/contact")}>{t("nav.contact")}</Link></li>
             <li><Link prefetch={false} className={linkCls} href={href("/sitemap")}>{t("footer.sitemap")}</Link></li>
           </ul>

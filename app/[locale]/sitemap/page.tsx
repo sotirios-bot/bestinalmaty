@@ -23,7 +23,6 @@ export default async function SitemapPage() {
         { label: t("nav.home"), href: href("/") },
         { label: t("nav.videos"), href: href("/videos") },
         { label: t("nav.forBusiness"), href: href("/for-business") },
-        { label: t("nav.about"), href: href("/about") },
         { label: t("nav.contact"), href: href("/contact") },
         { label: t("footer.terms"), href: href("/terms") },
         { label: t("footer.privacy"), href: href("/privacy") },

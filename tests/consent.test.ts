@@ -53,32 +53,35 @@ function runBootstrap(gtmId: string | null, cookie: string) {
   return { appended, dataLayer, window };
 }
 
-describe("GTM bootstrap (Consent Mode v2)", () => {
-  const granted = `${CONSENT_COOKIE}=${serialiseConsent({ v: CONSENT_VERSION, analytics: true, at: "x" })}`;
-  const denied = `${CONSENT_COOKIE}=${serialiseConsent({ v: CONSENT_VERSION, analytics: false, at: "x" })}`;
+describe("GTM bootstrap (Consent Mode v2, no banner)", () => {
+  const on = `${CONSENT_COOKIE}=${serialiseConsent({ v: CONSENT_VERSION, analytics: true, at: "x" })}`;
+  const off = `${CONSENT_COOKIE}=${serialiseConsent({ v: CONSENT_VERSION, analytics: false, at: "x" })}`;
+  const defaults = (dataLayer: unknown[][]) => Array.from(dataLayer[0] as ArrayLike<unknown>);
 
-  it("defaults every signal to denied before anything else", () => {
-    const { dataLayer } = runBootstrap("GTM-TEST", "");
-    const first = Array.from(dataLayer[0] as ArrayLike<unknown>);
+  it("sets the consent defaults first: analytics on, advertising always denied", () => {
+    const first = defaults(runBootstrap("GTM-TEST", "").dataLayer);
     expect(first[0]).toBe("consent");
     expect(first[1]).toBe("default");
-    expect(first[2]).toMatchObject({ analytics_storage: "denied", ad_storage: "denied" });
+    expect(first[2]).toMatchObject({ analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
   });
 
-  it("does not load GTM without consent", () => {
-    expect(runBootstrap("GTM-TEST", "").appended).toHaveLength(0);
-    expect(runBootstrap("GTM-TEST", denied).appended).toHaveLength(0);
+  it("loads GTM once on every page, with no choice made or analytics on", () => {
+    for (const cookie of ["", on]) {
+      const { appended, window } = runBootstrap("GTM-TEST", cookie);
+      expect(appended).toHaveLength(1);
+      expect(appended[0].src).toBe("https://www.googletagmanager.com/gtm.js?id=GTM-TEST");
+      (window.__biaLoadGtm as () => void)();
+      expect(appended).toHaveLength(1);
+    }
   });
 
-  it("loads GTM once when consent was given earlier", () => {
-    const { appended, window } = runBootstrap("GTM-TEST", granted);
-    expect(appended).toHaveLength(1);
-    expect(appended[0].src).toBe("https://www.googletagmanager.com/gtm.js?id=GTM-TEST");
-    (window.__biaLoadGtm as () => void)();
-    expect(appended).toHaveLength(1);
+  it("loads nothing for a visitor who turned analytics off", () => {
+    const { appended, dataLayer } = runBootstrap("GTM-TEST", off);
+    expect(appended).toHaveLength(0);
+    expect(defaults(dataLayer)[2]).toMatchObject({ analytics_storage: "denied" });
   });
 
   it("does nothing when no GTM ID is configured", () => {
-    expect(runBootstrap(null, granted).appended).toHaveLength(0);
+    expect(runBootstrap(null, "").appended).toHaveLength(0);
   });
 });

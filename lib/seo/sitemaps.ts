@@ -5,7 +5,7 @@ import { GUIDE_PATHS } from "@/lib/nav";
 import { localeUrls, xmlEscape } from "./site";
 
 /** Every public page. The site has no database: the list is the pages themselves. */
-export const SITE_PATHS = ["/", ...GUIDE_PATHS, "/videos", "/for-business", "/about", "/contact", "/sitemap"];
+export const SITE_PATHS = ["/", ...GUIDE_PATHS, "/videos", "/for-business", "/contact", "/sitemap"];
 /** Legal drafts exist in English only: one URL each, no language versions. */
 const ENGLISH_ONLY = ["/privacy", "/terms"];
 

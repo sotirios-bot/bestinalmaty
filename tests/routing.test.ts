@@ -12,7 +12,7 @@ describe("decideRoute", () => {
   });
 
   it("routes enabled non-default locales by prefix", () => {
-    expect(decideRoute(enRu as never, "/ru/about")).toMatchObject({ locale: "ru", pathname: "/ru/about" });
+    expect(decideRoute(enRu as never, "/ru/contact")).toMatchObject({ locale: "ru", pathname: "/ru/contact" });
     expect(decideRoute(enRu as never, "/ru")).toMatchObject({ pathname: "/ru" });
   });
 
@@ -23,20 +23,20 @@ describe("decideRoute", () => {
   });
 
   it("does not treat a disabled locale as a prefix", () => {
-    expect(decideRoute(en as never, "/ru/about")).toMatchObject({ pathname: "/en/ru/about" });
+    expect(decideRoute(en as never, "/ru/contact")).toMatchObject({ pathname: "/en/ru/contact" });
   });
 
   it("redirects a prefixed default locale to the canonical URL", () => {
-    expect(decideRoute(en as never, "/en/about")).toEqual({ kind: "redirect", pathname: "/about", status: 308 });
+    expect(decideRoute(en as never, "/en/contact")).toEqual({ kind: "redirect", pathname: "/contact", status: 308 });
     expect(decideRoute(en as never, "/en")).toEqual({ kind: "redirect", pathname: "/", status: 308 });
   });
 });
 
 describe("publicPath", () => {
   it("is the inverse of the rewrite", () => {
-    expect(publicPath(enRu, "en", "/about")).toBe("/about");
-    expect(publicPath(enRu, "ru", "/about")).toBe("/ru/about");
+    expect(publicPath(enRu, "en", "/contact")).toBe("/contact");
+    expect(publicPath(enRu, "ru", "/contact")).toBe("/ru/contact");
     expect(publicPath(enRu, "ru", "/")).toBe("/ru");
-    expect(publicPath(enRu, "en", "about")).toBe("/about");
+    expect(publicPath(enRu, "en", "contact")).toBe("/contact");
   });
 });

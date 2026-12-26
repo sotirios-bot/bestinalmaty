@@ -2,6 +2,8 @@ import Image from "next/image";
 import type { Photo as PhotoData } from "@/content/types";
 
 // The credit chip in the photo's corner.
+// CC0 and public-domain photos need no credit, so they show none.
+const NO_CREDIT = /^(CC0|Public domain)/i;
 const chip = "absolute bottom-1.5 right-1.5 max-w-[85%] truncate rounded-full bg-navy/60 px-2 py-0.5 text-[10px] font-medium leading-tight text-white/90";
 
 /**
@@ -18,17 +20,18 @@ export function Photo({ photo, alt, emoji, sizes, priority = false, className = 
   className?: string;
   credit?: boolean | "text";
 }) {
+  const shown = photo && !NO_CREDIT.test(photo.license) ? credit : false;
   return (
     <div className={`relative overflow-hidden bg-gradient-to-br from-yellow-100 via-coral-100 to-coral ${className}`}>
       {photo ? (
         <>
           <Image src={photo.src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" style={photo.position ? { objectPosition: photo.position } : undefined} />
-          {credit === "text" ? (
+          {shown === "text" ? (
             <span className={chip}>
               📷 {photo.credit}, {photo.license}
             </span>
           ) : (
-            credit && (
+            shown && (
               <a href={photo.source} target="_blank" rel="noopener" className={`${chip} hover:bg-navy/80`}>
                 📷 {photo.credit}, {photo.license}
               </a>

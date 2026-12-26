@@ -12,22 +12,22 @@ This policy explains how **{{entityName}}** ({{entityRegistration}}), {{entityAd
 
 | Who | Data | Purpose | Legal basis |
 |---|---|---|---|
-| All visitors | An essential cookie with your cookie choice; with your consent, analytics data (Google Analytics 4) | Run the Site; understand how it is used | Essential: our legitimate need to run the Site. Analytics: your consent |
+| All visitors | Analytics data (Google Analytics 4), unless you turn analytics off. If you do, an essential cookie remembers your choice | Run the Site; understand how it is used | Essential: our legitimate need to run the Site. Analytics: improving the Site (the PDPA's business improvement purpose) |
 | People who message us on WhatsApp | Your phone number, your WhatsApp name and what you send us, such as a video brief | Reply to you; agree on a video, then make it | Your consent; steps before a contract, then the contract |
 
 *Lawyer: confirm the legal bases above under the PDPA.*
 
 The brief form on the "Advertise with us" page sends nothing to us and stores nothing on the Site. It writes your brief into a WhatsApp message on your own device. Nothing reaches us until you press send in WhatsApp. If you tap "Use my location", your browser asks your permission, then puts a map link in that message on your device. We do not receive your location unless you send the message.
 
-## 2. Consent
+## 2. Your choices
 
-We ask for your consent before we set analytics cookies. You can change your choice at any time with the "Cookie settings" button at the top of this page. When you message us on WhatsApp, you choose what to send. You can ask us to delete your messages at any time (section 7).
+We use analytics cookies to see how the Site is used. You can turn them off at any time with the switch at the top of this page. When you message us on WhatsApp, you choose what to send. You can ask us to delete your messages at any time (section 7).
 
 ## 3. Who processes data
 
 - **WhatsApp (Meta)**: carries the messages you send us, under WhatsApp's own terms and privacy policy;
 - **Vercel**: hosts the Site;
-- **Google** (Google Tag Manager, Google Analytics 4): only if you accept analytics cookies;
+- **Google** (Google Tag Manager, Google Analytics 4): unless you turn analytics off;
 - **Google Maps** and **YouTube**: show maps and videos on the Site (section 8).
 
 We do not sell personal data.
@@ -56,15 +56,17 @@ You can ask whether we hold personal data about you. You can ask for a copy, ask
 
 <h2 id="cookies">8. Cookies</h2>
 
-When you first visit, we ask whether you accept analytics cookies. **No analytics cookies are set and Google Tag Manager is not loaded until you choose. If you choose "Essential only", they never are.** You can change your choice at any time with the "Cookie settings" button at the top of this page.
+We use analytics cookies to count visits and see which pages people read. **You can turn them off at any time with the switch at the top of this page.** Google Tag Manager then stops loading. We delete the analytics cookies it set.
+
+*Lawyer: analytics now run without a cookie banner, with an opt-out at the top of this page. Please confirm this is enough under the PDPA. Visitors from the EU or UK usually have to agree before analytics cookies are set: does that apply to us?*
 
 ### Essential cookies (always on)
 
 | Name | Purpose | Duration |
 |---|---|---|
-| `bia_consent` | Remembers your cookie choice | 180 days |
+| `bia_consent` | Remembers whether you turned analytics off | 180 days |
 
-### Analytics cookies (only with your consent)
+### Analytics cookies (on unless you turn them off)
 
 | Name | Provider | Purpose | Duration |
 |---|---|---|---|

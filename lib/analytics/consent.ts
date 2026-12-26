@@ -1,7 +1,8 @@
 /**
- * Cookie consent state, shared by the banner and the GTM loader.
- * Stored in a first-party, essential cookie. Bump CONSENT_VERSION when the
- * Privacy & Cookie Policy changes materially, so people are asked again.
+ * The visitor's analytics choice, shared by the switch on the Privacy page and
+ * the GTM loader. There is no banner: analytics are on unless the visitor turns
+ * them off. Stored in a first-party, essential cookie. Bumping CONSENT_VERSION
+ * resets everyone's choice.
  */
 export const CONSENT_COOKIE = "bia_consent";
 export const CONSENT_VERSION = 1;

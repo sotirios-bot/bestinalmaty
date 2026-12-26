@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { cacheLife } from "next/cache";
-import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { CITY } from "@/config/cities";
 import { gtmBootstrapScript } from "@/lib/analytics/gtm-snippet";
-import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
 import { LANGUAGE_TAG } from "@/lib/i18n/locales";
 import "../globals.css";
@@ -55,7 +53,7 @@ async function currentYear() {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
-  const [city, locale, t, href, year] = await Promise.all([getCity(), getLocale(), getT(), getHref(), currentYear()]);
+  const [city, locale, year] = await Promise.all([getCity(), getLocale(), currentYear()]);
 
   return (
     <html lang={LANGUAGE_TAG[locale]} className={inter.variable}>
@@ -68,16 +66,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
           {children}
         </main>
         <SiteFooter year={year} />
-        <ConsentBanner
-          cookiesHref={href("/privacy#cookies")}
-          labels={{
-            title: t("consent.title"),
-            body: t("consent.body"),
-            accept: t("consent.accept"),
-            reject: t("consent.reject"),
-            learnMore: t("consent.learnMore"),
-          }}
-        />
       </body>
     </html>
   );

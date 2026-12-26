@@ -34,7 +34,7 @@ describe("legal drafts", () => {
     expect(() => prepareLegal("# T\n\nClean text.", { ...almaty, legalDraft: false }, "x")).not.toThrow();
   });
 
-  it("privacy policy covers cookies, with an anchor the banner links to", () => {
+  it("privacy policy covers cookies under their own heading", () => {
     const html = read("privacy");
     expect(html).toContain('<h2 id="cookies">');
     expect(html).toContain("bia_consent");

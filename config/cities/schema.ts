@@ -63,6 +63,8 @@ export const cityConfigSchema = z
       url: z.url(),
       email: z.email(),
     }),
+    /** The partner named in the footer ("in partnership with ..."). Its name shows as plain text until its link is set. */
+    partner: z.object({ name: z.string().min(1), url: tbd(z.url()) }).nullable(),
     /** Legal pages show a DRAFT banner while true (until the lawyer approves). */
     legalDraft: z.boolean(),
     gtmId: tbd(z.string().regex(/^GTM-[A-Z0-9]+$/)),
