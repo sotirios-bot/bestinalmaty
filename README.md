@@ -19,7 +19,7 @@ Then open http://localhost:3000 (Russian: /ru, Chinese: /zh).
 ## What's on the site
 
 - **Guides:** First-time guide, Visa checker, Phrasebook, Things to do, Day trips, Where to stay (with the neighbourhoods), Getting around.
-- **Videos:** the channel's newest uploads, from YouTube's public feed. They update by themselves about once an hour, as soon as `youtubeChannelId` holds the channel's UC… ID.
+- **Videos:** the channel's newest uploads, from YouTube's public feed (`youtubeChannelId` in the city config). They update by themselves about once an hour.
 - **Advertise with us:** two video packages (a dedicated video plus 2 stories, or 2 reels). The brief form opens WhatsApp with the brief written out. Nothing is stored on the site.
 - **Contact:** WhatsApp only (`whatsapp` in the city config).
 - **Languages:** English at the root, Russian at `/ru`, Simplified Chinese at `/zh`. Every UI string is in `messages/{en,ru,zh}.json`; guide text is in `content/almaty/` (English) and `content/almaty/{ru,zh}/`.

@@ -5,7 +5,7 @@ Each item names the env var or config value that holds its placeholder.
 | Item | Placeholder | Status |
 |---|---|---|
 | Our WhatsApp number (Contact, Advertise and the brief form) | `whatsapp` in `config/cities/almaty.ts` | TBD. Until it is set, the site says the number is coming soon, and the brief form can only be copied |
-| YouTube channel ID for the latest videos | `youtubeChannelId` in `config/cities/almaty.ts` | TBD: needs the `UC…` ID (YouTube Studio → Settings → Channel → Advanced settings). Until then the video sections show a link to the channel |
+| YouTube channel for the latest videos | `youtubeChannelId` in `config/cities/almaty.ts` | Set: `UCK4EnudP5S-q_ckj2OJONHQ` (@bestinkz). New uploads show on the site within the hour |
 | YouTube and TikTok links | `social.*` | Set: @bestinkz |
 | Instagram and newsletter links | `social.*` | TBD |
 | GA4 + GTM IDs | `gtmId`, `ga4Id` | TBD |

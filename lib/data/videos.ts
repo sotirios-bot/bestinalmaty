@@ -39,7 +39,7 @@ async function fetchFeed(channelId: string): Promise<VideoCard[]> {
   return videos;
 }
 
-/** Newest first. Empty when the channel id isn't set or YouTube can't be reached (then retried within a minute). */
+/** Newest first. Empty when the channel id isn't set or YouTube can't be reached (then retried within 5 minutes). */
 export async function latestVideos(limit = 6): Promise<VideoCard[]> {
   "use cache";
   const id = CITY.youtubeChannelId;
@@ -52,7 +52,9 @@ export async function latestVideos(limit = 6): Promise<VideoCard[]> {
     cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
     return videos.slice(0, limit);
   } catch {
-    cacheLife({ stale: 30, revalidate: 60, expire: 120 });
+    // Tried again after 5 minutes. Short enough to recover fast, long enough to
+    // keep the pages static, so a slow YouTube never breaks a build.
+    cacheLife({ stale: 60, revalidate: 300, expire: 600 });
     return [];
   }
 }

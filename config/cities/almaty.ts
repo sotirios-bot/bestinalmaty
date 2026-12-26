@@ -23,7 +23,7 @@ export default defineCity({
   brandColor: "#FEC50C",
   accentColor: "#0B1F33",
   channelName: "Best in Kazakhstan",
-  youtubeChannelId: "@bestinkz", // TBD: the UC… ID, so the latest videos show (docs/OPEN_ITEMS.md)
+  youtubeChannelId: "UCK4EnudP5S-q_ckj2OJONHQ", // Best in Kazakhstan (@bestinkz): its public feed fills the video sections
   social: { youtube: "https://www.youtube.com/@bestinkz", tiktok: "https://www.tiktok.com/@bestinkz", beehiiv: null, instagram: null }, // beehiiv, instagram: TBD
   legalEntity: {
     name: "MYTHEON TECHNOLOGIES LLP",
