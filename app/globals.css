@@ -54,7 +54,8 @@
     line-height: 1.05;
     text-wrap: balance;
   }
-  p {
+  /* No lone last word anywhere: paragraphs, intros, cards and buttons. Headings keep their balanced lines. */
+  body {
     text-wrap: pretty;
   }
   :focus-visible {

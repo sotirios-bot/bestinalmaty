@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
       ["/dashboard", "/"],
       ["/signin/:path*", "/"],
       ["/admin/:path*", "/"],
+      // The visa checker and phrasebook are gone: the site keeps only what is unique to the city.
+      ["/visa", "/first-time"],
+      ["/phrases", "/first-time"],
     ];
     return moved.flatMap(([source, destination]) => [
       { source, destination, permanent: true },

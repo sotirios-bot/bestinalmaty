@@ -10,7 +10,7 @@ export const LEGAL_DOCS = ["terms", "privacy"] as const;
 export type LegalDoc = (typeof LEGAL_DOCS)[number];
 
 /** Date the drafts were last edited; bump when the text changes. */
-export const LEGAL_LAST_UPDATED = "2026-12-19";
+export const LEGAL_LAST_UPDATED = "2026-12-26";
 
 /** Legal document as HTML. The H1 is returned separately (pages render their own title). */
 export async function renderLegal(doc: LegalDoc, citySlug: string, locale: Locale) {
@@ -22,5 +22,7 @@ export async function renderLegal(doc: LegalDoc, citySlug: string, locale: Local
   const fallback = path.join(process.cwd(), "content/legal/en", `${doc}.md`);
   const source = await readFile(file, "utf8").catch(() => readFile(fallback, "utf8"));
   const { title, body } = prepareLegal(source, city, `content/legal/${locale}/${doc}.md`);
-  return { title, html: await marked.parse(body, { gfm: true }) };
+  const html = await marked.parse(body, { gfm: true });
+  // Wide tables scroll sideways on a phone instead of widening the whole page.
+  return { title, html: html.replace(/<table>/g, '<div class="overflow-x-auto"><table>').replace(/<\/table>/g, "</table></div>") };
 }

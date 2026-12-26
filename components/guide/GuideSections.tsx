@@ -8,10 +8,7 @@ import type { Translator } from "@/lib/i18n/messages";
 /** The emoji for each section id of the First-time and Getting around pages. */
 export const SECTION_EMOJI: Record<string, string> = {
   arrival: "✈️",
-  money: "💳",
-  phone: "📱",
-  safety: "🚨",
-  time: "🔌",
+  mountains: "🏔️",
   taxis: "🚕",
   "cable-cars": "🚡",
   airport: "✈️",

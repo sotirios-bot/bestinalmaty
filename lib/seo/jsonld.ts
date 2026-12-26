@@ -17,6 +17,12 @@ export function breadcrumbs(city: CityConfig, items: { name: string; path: strin
   };
 }
 
+/** The company that owns and runs the site. */
+function publisher(city: CityConfig): Json {
+  const o = city.legalEntity;
+  return { "@type": "Organization", name: o.name, url: o.url, email: o.email, address: o.address };
+}
+
 export function website(city: CityConfig, description: string, language: string = city.defaultLocale): Json {
   return {
     "@context": "https://schema.org",
@@ -25,7 +31,7 @@ export function website(city: CityConfig, description: string, language: string 
     url: siteOrigin(city),
     description,
     inLanguage: language,
-    publisher: { "@type": "Organization", name: city.legalEntity.name, address: city.legalEntity.address },
+    publisher: publisher(city),
   };
 }
 
@@ -71,7 +77,7 @@ export function guideJsonLd(
       url,
       dateModified: `${page.checked}-01`,
       about: { "@type": "City", name: city.name, containedInPlace: { "@type": "Country", name: "Kazakhstan" } },
-      publisher: { "@type": "Organization", name: city.legalEntity.name, url: siteOrigin(city) },
+      publisher: publisher(city),
     },
   ];
   if (attractions.length)

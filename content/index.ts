@@ -4,10 +4,9 @@ import { GUIDES_EN } from "./almaty/guides-text";
 import { ALMATY_NEIGHBOURHOODS } from "./almaty/neighbourhoods";
 import { CONTENT as RU } from "./almaty/ru";
 import { GUIDES as GUIDES_RU } from "./almaty/ru/guides";
-import { USEFUL_INFO } from "./almaty/useful";
 import { CONTENT as ZH } from "./almaty/zh";
 import { GUIDES as GUIDES_ZH } from "./almaty/zh/guides";
-import type { CityFacts, ContentTranslation, GuidesText, NeighbourhoodSeed, UsefulInfo } from "./types";
+import type { CityFacts, ContentTranslation, GuidesText, NeighbourhoodSeed } from "./types";
 
 /** Almaty's editorial content in languages other than English. English is the source. */
 const TRANSLATIONS: Partial<Record<Locale, ContentTranslation>> = { ru: RU, zh: ZH };
@@ -18,11 +17,6 @@ export function neighbourhoodList(citySlug: string, locale?: Locale): Neighbourh
   if (citySlug !== "almaty") return [];
   const t = tr(citySlug, locale)?.neighbourhoods;
   return t ? ALMATY_NEIGHBOURHOODS.map((n) => ({ ...n, ...t[n.slug] })) : ALMATY_NEIGHBOURHOODS;
-}
-
-/** The homepage "Useful information" in a language. */
-export function usefulInfo(locale?: Locale): UsefulInfo {
-  return tr("almaty", locale)?.useful ?? USEFUL_INFO;
 }
 
 /** The homepage "About Almaty" facts in a language. */
@@ -37,5 +31,5 @@ export function guidesText(locale?: Locale): GuidesText {
 
 export { CLIMATE, DOCS, GUIDES_CHECKED, OTHER_AREAS, SPOTS, STAY_AREAS, spotById } from "./almaty/guides";
 export { PHOTOS } from "./almaty/photos";
-export type { CityFacts, GuidesText, NeighbourhoodSeed, Photo, SpotData, SpotText, UsefulInfo } from "./types";
-export { CITY_FACTS, USEFUL_INFO };
+export type { CityFacts, GuidesText, NeighbourhoodSeed, Photo, SpotData, SpotText } from "./types";
+export { CITY_FACTS };

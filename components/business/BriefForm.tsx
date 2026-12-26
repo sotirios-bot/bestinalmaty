@@ -70,14 +70,14 @@ export function BriefForm({ labels: L, whatsapp, steps, initial = "video" }: {
   }, []);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
 
-  const lines = [L.msg.hello, "", `${L.msg.package}: ${L.packages[pkg]}`, `${L.msg.name}: ${v.name.trim()}`, `${L.msg.type}: ${v.type.trim()}`];
+  const lines = [L.msg.hello, "", `${L.msg.package}${L.packages[pkg]}`, `${L.msg.name}${v.name.trim()}`, `${L.msg.type}${v.type.trim()}`];
   const extra: [string, string][] = [
     [L.msg.location, v.location],
     [L.msg.idea, v.idea],
     [L.msg.social, v.social],
     [L.msg.contact, v.contact],
   ];
-  for (const [k, val] of extra) if (val.trim()) lines.push(`${k}: ${val.trim()}`);
+  for (const [k, val] of extra) if (val.trim()) lines.push(`${k}${val.trim()}`);
   const message = lines.join("\n");
 
   const validate = () => {
@@ -210,7 +210,7 @@ export function BriefForm({ labels: L, whatsapp, steps, initial = "video" }: {
         </div>
 
         <div>
-          <label htmlFor={`${id}-location`} className={label}>{L.location} <span className="font-normal text-navy-300">({L.optional})</span></label>
+          <label htmlFor={`${id}-location`} className={label}>{L.location} <span className="font-normal text-navy-300">{L.optional}</span></label>
           <div className="mt-1 flex flex-col gap-2 sm:flex-row">
             <input {...fieldProps("location")} className={`${field} min-w-0 flex-1`} inputMode="url" placeholder="https://maps.app.goo.gl/…" maxLength={500} />
             <button type="button" onClick={locate} disabled={locating} className={`${btn.ghost} shrink-0`}>
@@ -222,17 +222,17 @@ export function BriefForm({ labels: L, whatsapp, steps, initial = "video" }: {
         </div>
 
         <div>
-          <label htmlFor={`${id}-idea`} className={label}>{L.idea} <span className="font-normal text-navy-300">({L.optional})</span></label>
+          <label htmlFor={`${id}-idea`} className={label}>{L.idea} <span className="font-normal text-navy-300">{L.optional}</span></label>
           <textarea {...fieldProps("idea")} className={`${field} mt-1 min-h-28`} placeholder={L.ideaPlaceholder} maxLength={800} />
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
-            <label htmlFor={`${id}-social`} className={label}>{L.social} <span className="font-normal text-navy-300">({L.optional})</span></label>
+            <label htmlFor={`${id}-social`} className={label}>{L.social} <span className="font-normal text-navy-300">{L.optional}</span></label>
             <input {...fieldProps("social")} className={`${field} mt-1`} inputMode="url" maxLength={200} />
           </div>
           <div>
-            <label htmlFor={`${id}-contact`} className={label}>{L.contact} <span className="font-normal text-navy-300">({L.optional})</span></label>
+            <label htmlFor={`${id}-contact`} className={label}>{L.contact} <span className="font-normal text-navy-300">{L.optional}</span></label>
             <input {...fieldProps("contact")} className={`${field} mt-1`} autoComplete="name" maxLength={80} />
           </div>
         </div>

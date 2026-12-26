@@ -7,7 +7,6 @@ import { ChannelSection } from "@/components/home/ChannelSection";
 import { Hero } from "@/components/home/Hero";
 import { HistoryTimeline } from "@/components/home/HistoryTimeline";
 import { MetroBuses } from "@/components/home/MetroBuses";
-import { UsefulInfo } from "@/components/home/UsefulInfo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Section } from "@/components/ui/Section";
 import { getHref } from "@/lib/city/links";
@@ -40,12 +39,12 @@ export default async function HomePage() {
 
       <ChannelSection t={t} videos={more.slice(0, 6)} locale={locale} subscribe={subscribe} tiktok={city.social.tiktok} more={{ href: href("/videos"), label: t("home.seeAllVideos") }} />
 
-      {/* Live weather and exchange rates: streamed in, so the rest of the page stays static. */}
-      <Suspense fallback={<section className="min-h-[40rem] bg-sand" aria-hidden="true" />}>
+      {/* Live weather: streamed in, so the rest of the page stays static. */}
+      {/* The placeholder is as tall as the section on each screen size, so the page does not jump when the weather arrives. */}
+      <Suspense fallback={<section className="min-h-[52rem] bg-sand md:min-h-[42rem] lg:min-h-[37.5rem]" aria-hidden="true" />}>
         <AboutCity t={t} cityName={cityName} lat={lat} lng={lng} timeZone={city.timezone} locale={locale} />
       </Suspense>
       <HistoryTimeline t={t} cityName={cityName} locale={locale} />
-      <UsefulInfo t={t} cityName={cityName} locale={locale} />
       <MetroBuses t={t} locale={locale} more={{ href: href("/getting-around"), label: t("nav.gettingAround") }} />
       <BusinessBand t={t} href={href("/for-business")} />
     </>

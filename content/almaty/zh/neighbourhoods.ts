@@ -13,7 +13,7 @@ export const NEIGHBOURHOODS: Record<string, NeighbourhoodText> = {
   "green-bazaar": { name: "绿色巴扎", note: "全城最有名的室内市场及其周边街道。", tagline: "知名市场：干果、香料、本地美食", bestFor: "美食爱好者、逛市场、平价购物" },
   "central-park": { name: "中央公园", note: "大型城市公园，园内有湖和游乐设施，附近还有动物园。", bestFor: "家庭、亲子、户外休闲一整天" },
   "kok-tobe": { name: "科克托别", note: "可眺望全城的山丘，乘缆车或沿公路都能上山。", tagline: "乘缆车俯瞰城市", bestFor: "观景、看日落、家庭出游" },
-  "samal": { name: "萨马尔（Samal）", note: "靠近市中心的住宅小区，周边有购物中心和写字楼。", bestFor: "购物、商务出行、住在市中心附近" },
+  "samal": { name: "萨马尔（Samal）", note: "靠近市中心的住宅小区，周边有购物中心和写字楼。", tagline: "靠近市中心的住宅区", bestFor: "购物、商务出行、住在市中心附近" },
   "koktem": { name: "科克捷姆（Koktem）", note: "阿拜大街以南安静的住宅小区。", bestFor: "安静住宿、较长时间停留" },
   "esentai": { name: "叶森泰（Esentai）与阿尔-法拉比大街", note: "阿尔-法拉比大街沿线的商务带，高楼、购物中心和酒店林立。", tagline: "商务区、购物中心和高档酒店", bestFor: "商务出行、购物、高档餐饮" },
   "botanical-garden": { name: "植物园", note: "主植物园周边一带。", bestFor: "亲近自然的散步、家庭出游" },
@@ -24,5 +24,5 @@ export const NEIGHBOURHOODS: Record<string, NeighbourhoodText> = {
   "medeu": { name: "麦迪奥", note: "麦迪奥峡谷中的高山滑冰场，以及通往琴布拉克的上山道路。", tagline: "高山滑冰场，通往雪道的门户", bestFor: "山地、散步、乘缆车去琴布拉克" },
   "shymbulak": { name: "琴布拉克", note: "位于麦迪奥上方的滑雪度假村，乘吊厢缆车即可到达。", tagline: "城市上方的滑雪度假村", bestFor: "滑雪、徒步、山间清新空气" },
   "almaty-1": { name: "阿拉木图-1 火车站", note: "城市北部的主要长途火车站。", bestFor: "乘火车出行的旅客" },
-  "airport": { name: "机场", note: "阿拉木图国际机场周边区域。", bestFor: "赶早班飞机或深夜抵达" },
+  "airport": { name: "机场", note: "阿拉木图国际机场周边区域。", tagline: "方便赶飞机", bestFor: "赶早班飞机或深夜抵达" },
 };

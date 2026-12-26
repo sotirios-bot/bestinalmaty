@@ -23,6 +23,8 @@ const GROUPS = [
   { kind: "city", emoji: "🏙️", color: "coral" },
   { kind: "mountains", emoji: "🏔️", color: "navy" },
 ] as const satisfies readonly { kind: string; emoji: string; color: PinColor }[];
+// The bands alternate: the map is cream, then sand, cream... The day trips take the next colour.
+const tripTone = GROUPS.length % 2 ? "cream" : "sand";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = guidesText(await getLocale()).thingsToDo;
@@ -85,12 +87,12 @@ export default async function ThingsToDoPage() {
         </Section>
       ))}
 
-      <Section id="trip" tone="white" emoji="🚙" title={page.groups.trip} more={{ href: href("/day-trips"), label: t("nav.dayTrips") }}>
+      <Section id="trip" tone={tripTone} emoji="🚙" title={page.groups.trip} more={{ href: href("/day-trips"), label: t("nav.dayTrips") }}>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {trips.map((s) => (
             <li key={s.id}>
               <Link href={`${href("/day-trips")}#spot-${s.id}`} className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
-                <Photo photo={PHOTOS[s.id]} alt={text.spots[s.id].name} emoji="🚙" sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-[4/3] w-full" credit="text" />
+                <Photo photo={PHOTOS[s.id]} alt={text.spots[s.id].name} emoji="🚙" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full" credit="text" />
                 <span className="flex flex-1 flex-col p-4">
                   <span className="text-lg font-extrabold leading-snug">{text.spots[s.id].name}</span>
                   <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-bold text-coral-700">
@@ -103,7 +105,7 @@ export default async function ThingsToDoPage() {
         </ul>
       </Section>
 
-      <RelatedGuides t={t} href={href} current={PATH} />
+      <RelatedGuides t={t} href={href} current={PATH} tone={tripTone === "cream" ? "sand" : "cream"} />
     </>
   );
 }

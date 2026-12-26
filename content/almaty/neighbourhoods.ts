@@ -13,7 +13,7 @@ export const ALMATY_NEIGHBOURHOODS: NeighbourhoodSeed[] = [
   { slug: "green-bazaar", name: "Green Bazaar", lng: 76.953, lat: 43.266, note: "The city's best-known covered market and the streets around it.", popular: true, tagline: "The famous market: dried fruit, spices, local food", bestFor: "Food lovers, markets, budget shopping" },
   { slug: "central-park", name: "Central Park", lng: 76.969, lat: 43.26, note: "The large city park with a lake, rides and the zoo nearby.", bestFor: "Families, kids, a day outdoors" },
   { slug: "kok-tobe", name: "Kok-Tobe", lng: 76.976, lat: 43.233, note: "The hill with city views, reached by cable car or road.", popular: true, tagline: "City views by cable car", bestFor: "Views, sunsets, families" },
-  { slug: "samal", name: "Samal", lng: 76.955, lat: 43.232, note: "Residential microdistricts close to the centre, with malls and offices.", bestFor: "Shopping, business trips, staying near the centre" },
+  { slug: "samal", name: "Samal", lng: 76.955, lat: 43.232, note: "Residential microdistricts close to the centre, with malls and offices.", tagline: "A residential area near the centre", bestFor: "Shopping, business trips, staying near the centre" },
   { slug: "koktem", name: "Koktem", lng: 76.933, lat: 43.229, note: "Quiet residential microdistricts south of Abay Avenue.", bestFor: "Quiet stays, longer visits" },
   { slug: "esentai", name: "Esentai & Al-Farabi", lng: 76.928, lat: 43.219, note: "The business strip along Al-Farabi Avenue with towers, malls and hotels.", popular: true, tagline: "Business district, malls and upscale hotels", bestFor: "Business travel, shopping, upscale dining" },
   { slug: "botanical-garden", name: "Botanical Garden", lng: 76.915, lat: 43.223, note: "The area around the Main Botanical Garden.", bestFor: "Nature walks, families" },
@@ -24,5 +24,5 @@ export const ALMATY_NEIGHBOURHOODS: NeighbourhoodSeed[] = [
   { slug: "medeu", name: "Medeu", lng: 77.059, lat: 43.1575, note: "The high-altitude ice rink in the Medeu gorge, on the road up to Shymbulak.", popular: true, tagline: "Mountain ice rink and the gateway to the slopes", bestFor: "Mountains, walks, the gondola to Shymbulak" },
   { slug: "shymbulak", name: "Shymbulak", lng: 77.0806, lat: 43.1283, note: "The ski resort above Medeu, reached by gondola.", popular: true, tagline: "The ski resort above the city", bestFor: "Skiing, hiking, mountain air" },
   { slug: "almaty-1", name: "Almaty-1 Station", lng: 76.95, lat: 43.342, note: "The main long-distance railway station in the north of the city.", bestFor: "Train travellers" },
-  { slug: "airport", name: "Airport", lng: 77.04, lat: 43.352, note: "The area around Almaty International Airport.", bestFor: "Early flights and late arrivals" },
+  { slug: "airport", name: "Airport", lng: 77.04, lat: 43.352, note: "The area around Almaty International Airport.", tagline: "Handy for flights", bestFor: "Early flights and late arrivals" },
 ];

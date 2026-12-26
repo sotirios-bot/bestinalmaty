@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CITY } from "@/config/cities";
-import { cityFacts, guidesText, neighbourhoodList, OTHER_AREAS, SPOTS, STAY_AREAS, usefulInfo } from "@/content";
+import { cityFacts, guidesText, neighbourhoodList, OTHER_AREAS, SPOTS, STAY_AREAS } from "@/content";
 import { SECTION_EXTRAS } from "@/content/almaty/guides";
 import { cityNameFor } from "@/lib/i18n/locales";
 import { createTranslator } from "@/lib/i18n/messages";
@@ -38,10 +38,11 @@ describe.each([
   });
 
   it("fills {city} with the city's own name", () => {
-    expect(createTranslator(locale, { city: cityNameFor(CITY, locale), brandName: CITY.brandName })("about.title")).toContain(CITY.brandName);
+    // Brand names come out with no-break spaces (see lib/i18n/typeset.ts).
+    expect(createTranslator(locale, { city: cityNameFor(CITY, locale), brandName: CITY.brandName })("about.title").replace(/\u00a0/g, " ")).toContain(CITY.brandName);
   });
 
-  it("has every area, tip and fact", () => {
+  it("has every area and fact", () => {
     const areas = neighbourhoodList("almaty", locale);
     const english = neighbourhoodList("almaty");
     expect(areas.map((a) => a.slug)).toEqual(english.map((a) => a.slug));
@@ -50,11 +51,6 @@ describe.each([
       expect([a.lat, a.lng, a.popular]).toEqual([english[i].lat, english[i].lng, english[i].popular]);
       expect(Boolean(a.tagline)).toBe(Boolean(english[i].tagline));
     });
-    const tips = usefulInfo(locale);
-    const shape = (u: ReturnType<typeof usefulInfo>) => u.sections.map((s) => [s.key, s.emoji, s.points.length, s.links?.map((l) => l.url)]);
-    expect(shape(tips)).toEqual(shape(usefulInfo()));
-    // The key words are in bold, as in English.
-    tips.sections.forEach((s, i) => s.points.forEach((p, j) => expect(bolds(p) > 0, `${s.key} ${j}`).toBe(bolds(usefulInfo().sections[i].points[j]) > 0)));
     const f = cityFacts(locale);
     // Years stay as they are; only a word such as "Today" is translated.
     const years = (t: typeof f) => t.timeline.map((x) => [/^\d/.test(x.year) ? x.year : "word", x.emoji, x.photo]);

@@ -1,7 +1,5 @@
 import type { CityConfig } from "@/config/cities/schema";
-import { formatPhone } from "@/lib/whatsapp";
-
-const TBD = (label: string) => `[${label}: to be confirmed]`;
+import { typeset } from "@/lib/i18n/typeset";
 
 export function legalVariables(city: CityConfig): Record<string, string> {
   return {
@@ -9,8 +7,10 @@ export function legalVariables(city: CityConfig): Record<string, string> {
     city: city.name,
     domain: city.domain,
     entityName: city.legalEntity.name,
-    entityAddress: city.legalEntity.address,
-    whatsapp: city.whatsapp ? formatPhone(city.whatsapp) : TBD("WhatsApp number"),
+    entityRegistration: city.legalEntity.registration,
+    // "#14-04" does not break at the hyphen.
+    entityAddress: typeset(city.legalEntity.address),
+    entityEmail: city.legalEntity.email,
   };
 }
 

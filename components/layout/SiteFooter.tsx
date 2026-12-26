@@ -6,6 +6,7 @@ import { getCity, getT } from "@/lib/city/server";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { BUSINESS_CTA, GUIDES } from "@/lib/nav";
 import { whatsappUrl } from "@/lib/whatsapp";
+import { typeset } from "@/lib/i18n/typeset";
 
 /** Launch year: the footer never shows an earlier one. */
 const COPYRIGHT_FROM = 2027;
@@ -21,7 +22,9 @@ export async function SiteFooter({ year }: { year: number }) {
     const url = city.social[key];
     return url ? [{ key, url, label: t(`social.${key}` as MessageKey) }] : [];
   });
-  const linkCls = "text-white/85 hover:text-white hover:underline";
+  // The padding makes each link easier to tap without moving the layout.
+  const linkCls = "py-1 text-white/85 hover:text-white hover:underline";
+  const owner = city.legalEntity;
 
   return (
     <footer className="on-navy relative mt-0 bg-navy text-white">
@@ -49,11 +52,6 @@ export async function SiteFooter({ year }: { year: number }) {
               <SocialIcon network="whatsapp" className="h-5 w-5 text-coral" /> {t("contact.whatsapp")}
             </a>
           )}
-          <address className="mt-4 not-italic text-white/70">
-            {city.legalEntity.name}
-            <br />
-            {city.legalEntity.address}
-          </address>
         </div>
 
         <nav aria-label={t("nav.guides")}>
@@ -105,7 +103,17 @@ export async function SiteFooter({ year }: { year: number }) {
       </div>
       <div className="border-t border-white/15">
         <div className="mx-auto max-w-7xl px-4 py-5 text-sm text-white/70 sm:px-6">
-          <p>{t("footer.rights", { year: Math.max(year, COPYRIGHT_FROM), entity: city.legalEntity.name })}</p>
+          {/* The company line, as on xyzlab.com: one part per line on phones, one line on wide screens. */}
+          <address className="flex flex-col gap-1 not-italic lg:flex-row lg:flex-wrap lg:gap-x-2">
+            <span>
+              © {Math.max(year, COPYRIGHT_FROM)}{" "}
+              <a href={owner.url} target="_blank" rel="noopener" className="py-1 font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">{owner.name}</a>
+            </span>
+            <span aria-hidden="true" className="hidden lg:inline">·</span>
+            <span>{typeset(owner.address)}</span>
+            <span aria-hidden="true" className="hidden lg:inline">·</span>
+            <a href={`mailto:${owner.email}`} className="-my-1 w-fit py-1 underline decoration-white/40 underline-offset-2 hover:text-white hover:decoration-white">{owner.email}</a>
+          </address>
         </div>
       </div>
     </footer>

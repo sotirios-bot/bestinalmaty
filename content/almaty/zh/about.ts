@@ -20,10 +20,6 @@ export const FACTS: CityFacts = {
     sourceLabel: "Wise, 2026",
     source: "https://wise.com/us/cost-of-living/kazakhstan/almaty",
   },
-  languages: {
-    value: "哈萨克语和俄语",
-    note: "许多酒店和市中心的咖啡馆可以用英语交流",
-  },
   timeline: [
     { year: "1854", emoji: "🏰", title: "维尔内要塞", text: "俄国人在外伊犁阿拉套山脚下修建了一座要塞，名为**维尔内**。古老的**丝绸之路**曾从这片土地经过。", photo: "history-verny" },
     { year: "1887 · 1911", emoji: "🌍", title: "两次大地震", text: "强烈地震两次袭击这座小城。城市随后重建：**楼房低矮，街道宽阔、绿树成荫，呈棋盘式布局**。这就是您今天漫步的老城中心。", photo: "history-cathedral" },

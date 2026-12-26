@@ -25,9 +25,13 @@ export default defineCity({
   channelName: "Best in Kazakhstan",
   youtubeChannelId: "UCK4EnudP5S-q_ckj2OJONHQ", // Best in Kazakhstan (@bestinkz): its public feed fills the video sections
   social: { youtube: "https://www.youtube.com/@bestinkz", tiktok: "https://www.tiktok.com/@bestinkz", beehiiv: null, instagram: null }, // beehiiv, instagram: TBD
+  // The owner, as on xyzlab.com (company line in its footer, UEN in its terms).
   legalEntity: {
-    name: "MYTHEON TECHNOLOGIES LLP",
-    address: "133/1 Gagarin Avenue, Almaty, Kazakhstan",
+    name: "XYZ Lab Pte. Ltd.",
+    registration: "UEN 202210553G",
+    address: "160 Robinson Road, #14-04, Singapore Business Federation Center, Singapore 068914",
+    url: "https://xyzlab.com",
+    email: "hello@xyzlab.com",
   },
   legalDraft: true,
   gtmId: "GTM-5FFWMCJL", // Google Tag Manager: loads on every page once the visitor accepts analytics

@@ -1,15 +1,11 @@
 import { Section } from "@/components/ui/Section";
 import type { Locale } from "@/config/cities/schema";
 import { cityFacts } from "@/content";
-import { tengeRates } from "@/lib/data/rates";
 import { weather, weatherKind } from "@/lib/data/weather";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
-import { CostOfLiving, MoneyConverter } from "./CurrencyTools";
 import { LocalTime } from "./LocalTime";
 
 const SKY_EMOJI: Record<string, string> = { thunder: "⛈️", sleet: "🌨️", snow: "❄️", rain: "🌧️", fog: "🌫️", clear: "☀️", fair: "🌤️", partlycloudy: "⛅", cloudy: "☁️" };
-/** The currency a visitor most likely carries, by page language. */
-const HOME_CURRENCY: Record<string, string> = { en: "USD", ru: "RUB", zh: "CNY" };
 
 function Fact({ emoji, label, children, note, tone }: { emoji: string; label: string; children: React.ReactNode; note?: React.ReactNode; tone: string }) {
   return (
@@ -24,10 +20,10 @@ function Fact({ emoji, label, children, note, tone }: { emoji: string; label: st
   );
 }
 
-/** Homepage: live time, weather and money in the city, plus a few quick facts. */
+/** Homepage: live time and weather in the city, its population and cost of living. */
 export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t: Translator; cityName: string; lat: number; lng: number; timeZone: string; locale: Locale }) {
   const f = cityFacts(locale);
-  const [w, rates] = await Promise.all([weather(lat, lng, timeZone), tengeRates()]);
+  const w = await weather(lat, lng, timeZone);
   const sky = (symbol: string) => {
     const k = weatherKind(symbol);
     return k ? { label: t(`about.sky.${k}` as MessageKey), emoji: SKY_EMOJI[k] } : null;
@@ -35,7 +31,7 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
   const deg = (c: number) => `${c > 0 ? "+" : ""}${c}°`;
   const dayName = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
   const now = w ? sky(w.now.symbol) : null;
-  const money = rates ? Object.fromEntries((["USD", "EUR", "RUB", "CNY"] as const).flatMap((c) => (rates[c] ? [[c, rates[c]!]] : []))) : null;
+  const num = (n: number) => new Intl.NumberFormat(locale).format(n);
 
   return (
     <Section id="about-city" tone="sand" emoji="🏙️" eyebrow={t("about.eyebrow")} title={t("about.cardTitle", { city: cityName })} lead={t("about.cardLead")}>
@@ -80,38 +76,15 @@ export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t
           <p className="mt-4 text-xs text-navy-300">{t("about.weatherCredit")}</p>
         </div>
 
-        <div className="rounded-[2rem] border border-line bg-white p-6 shadow-[var(--shadow-soft)] sm:p-8 lg:col-span-2">
-          <p className="text-sm font-extrabold uppercase tracking-widest">💱 {t("about.moneyTitle")}</p>
-          <p className="mt-1 text-navy-300">{t("about.moneyLead")}</p>
-          <div className="mt-4">
-            {money ? (
-              <MoneyConverter
-                rates={money}
-                initial={HOME_CURRENCY[locale] ?? "USD"}
-                locale={locale}
-                labels={{ amount: t("about.amount"), currency: t("about.currency"), rate: t("about.ratesDate", { date: rates!.date }) }}
-              />
-            ) : (
-              <p className="font-semibold text-navy-300">{t("about.unavailable")}</p>
-            )}
-          </div>
-        </div>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-2 lg:grid-cols-1">
+          <Fact emoji="👥" label={t("about.population")} note={t("about.populationAsOf", { date: f.population.asOf })} tone="bg-white border border-line">
+            {f.population.value}
+          </Fact>
+          <Fact emoji="💵" label={t("about.costOfLiving")} note={f.costOfLiving.note} tone="bg-yellow-100">
+            ${num(f.costOfLiving.usd)} <span className="text-base font-semibold text-navy-300">{t("about.perMonth")}</span>
+          </Fact>
+        </ul>
       </div>
-
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Fact emoji="👥" label={t("about.population")} note={t("about.populationAsOf", { date: f.population.asOf })} tone="bg-white border border-line">
-          {f.population.value}
-        </Fact>
-        <Fact emoji="🗣️" label={t("about.languages")} note={f.languages.note} tone="bg-coral-50">
-          <span className="text-2xl">{f.languages.value}</span>
-        </Fact>
-        <Fact emoji="💵" label={t("about.costOfLiving")} note={f.costOfLiving.note} tone="bg-yellow-100">
-          <CostOfLiving usd={f.costOfLiving.usd} rates={rates} perMonth={t("about.perMonth")} locale={locale} />
-        </Fact>
-        <Fact emoji="🚨" label={t("about.emergency")} note={t("about.emergencyNote")} tone="bg-navy-50">
-          <a href="tel:112" className="hover:underline">112</a>
-        </Fact>
-      </ul>
     </Section>
   );
 }

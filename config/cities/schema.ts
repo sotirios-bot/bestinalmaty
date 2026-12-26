@@ -54,9 +54,14 @@ export const cityConfigSchema = z
       beehiiv: tbd(z.url()),
       instagram: tbd(z.url()),
     }),
+    /** The company that owns and runs the site: the footer, legal pages, contact page and structured data. */
     legalEntity: z.object({
       name: z.string().min(1),
+      /** Company registration number, as the company publishes it. */
+      registration: z.string().min(1),
       address: z.string().min(1),
+      url: z.url(),
+      email: z.email(),
     }),
     /** Legal pages show a DRAFT banner while true (until the lawyer approves). */
     legalDraft: z.boolean(),

@@ -12,7 +12,7 @@ export function HistoryTimeline({ t, cityName, locale }: { t: Translator; cityNa
     <Section id="history" tone="cream" emoji="📜" eyebrow={t("about.historyEyebrow")} title={t("about.historyTitle", { city: cityName })} lead={t("about.historyLead")}>
       <div className="relative -mx-4 sm:-mx-6">
         <div aria-hidden="true" className="absolute left-0 right-0 top-[1.15rem] h-1 bg-gradient-to-r from-coral via-yellow to-coral" />
-        <ol className="relative flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:px-6 [scrollbar-width:thin]">
+        <ol className="relative flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-4 sm:scroll-px-6 sm:px-6 [scrollbar-width:thin]">
           {steps.map((s) => {
             const photo = s.photo ? PHOTOS[s.photo] : undefined;
             return (

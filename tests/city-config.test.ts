@@ -22,7 +22,13 @@ describe("city config", () => {
       timezone: "Asia/Almaty",
       brandColor: "#FEC50C",
       accentColor: "#0B1F33",
-      legalEntity: { name: "MYTHEON TECHNOLOGIES LLP", address: "133/1 Gagarin Avenue, Almaty, Kazakhstan" },
+      legalEntity: {
+        name: "XYZ Lab Pte. Ltd.",
+        registration: "UEN 202210553G",
+        address: "160 Robinson Road, #14-04, Singapore Business Federation Center, Singapore 068914",
+        url: "https://xyzlab.com",
+        email: "hello@xyzlab.com",
+      },
     });
     expect(CITY).toBe(almaty);
   });

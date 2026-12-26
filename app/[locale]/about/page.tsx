@@ -32,7 +32,12 @@ export default async function AboutPage() {
         <div className="prose-bia text-lg">
           <p>{t("about.body1")}</p>
           <p>{t("about.body2")}</p>
-          <p>{t("about.operator", { entity: city.legalEntity.name, address: city.legalEntity.address })}</p>
+          <p>
+            {/* The company name links to its site, wherever the translation puts it. */}
+            {t("about.operator", { entity: "\u0000", address: city.legalEntity.address })
+              .split("\u0000")
+              .flatMap((part, i) => (i === 0 ? [part] : [<a key={i} href={city.legalEntity.url} target="_blank" rel="noopener" className="whitespace-nowrap">{city.legalEntity.name}</a>, part]))}
+          </p>
         </div>
       </article>
     </>

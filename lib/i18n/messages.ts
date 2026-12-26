@@ -2,6 +2,7 @@ import type { Locale } from "@/config/cities/schema";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
 import zh from "@/messages/zh.json";
+import { typeset } from "./typeset";
 
 export type Messages = typeof en;
 
@@ -49,7 +50,7 @@ export function createTranslator(locale: Locale, baseVars: MessageVars = {}): Tr
       if (process.env.NODE_ENV !== "production") throw new Error(`Missing message "${key}"`);
       return key;
     }
-    return format(template, { ...baseVars, ...vars });
+    return typeset(format(template, { ...baseVars, ...vars }));
   };
   return Object.assign(t, { locale });
 }

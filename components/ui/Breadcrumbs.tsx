@@ -9,7 +9,7 @@ export function Breadcrumbs({ items }: { items: { name: string; href?: string }[
           <li key={i} className="flex items-center gap-1">
             {i > 0 && <ChevronRight className="h-4 w-4" aria-hidden="true" />}
             {it.href ? (
-              <Link href={it.href} className="font-semibold hover:text-navy hover:underline">
+              <Link href={it.href} className="-my-1 py-1 font-semibold hover:text-navy hover:underline">
                 {it.name}
               </Link>
             ) : (

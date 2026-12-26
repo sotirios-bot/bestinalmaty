@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
+import { typeset } from "@/lib/i18n/typeset";
 import { container } from "./styles";
 
 const TONES = {
@@ -31,9 +32,9 @@ export function SectionHead({ id, emoji, eyebrow, title, lead, more, dark = fals
         {eyebrow && <p className={`text-sm font-extrabold uppercase tracking-widest ${dark ? "text-coral" : "text-coral-700"}`}>{eyebrow}</p>}
         <H id={id ? `${id}-title` : undefined} className={`${eyebrow ? "mt-2" : ""} ${level === 1 ? "text-4xl sm:text-5xl lg:text-6xl" : "text-3xl sm:text-4xl"}`}>
           {emoji && <span aria-hidden="true" className="mr-2 inline-block">{emoji}</span>}
-          {title}
+          {typeset(title)}
         </H>
-        {lead && <div className={`mt-3 text-lg ${dark ? "text-white/80" : "text-navy-300"}`}>{lead}</div>}
+        {lead && <div className={`mt-3 text-lg ${dark ? "text-white/80" : "text-navy-300"}`}>{typeof lead === "string" ? typeset(lead) : lead}</div>}
       </div>
       {more && (
         <Link href={more.href} className="inline-flex shrink-0 items-center gap-1 font-bold underline underline-offset-4 hover:no-underline">

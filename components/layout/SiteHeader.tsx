@@ -9,6 +9,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { LANGUAGE_NAME, LANGUAGE_SHORT, LANGUAGE_TAG } from "@/lib/i18n/locales";
 import { BUSINESS_CTA, GUIDES, PRIMARY_NAV, subscribeUrl } from "@/lib/nav";
 import { LanguageMenu } from "./LanguageMenu";
+import { MobileMenuPanel } from "./MobileMenuPanel";
 
 interface MenuItem {
   key: string;
@@ -61,7 +62,7 @@ export async function SiteHeader() {
               {t("nav.guides")} <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" aria-hidden="true" />
             </button>
             <div className="invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-              <ul className="grid w-[36rem] grid-cols-2 gap-1 rounded-[var(--radius-card)] border border-line bg-white p-2 shadow-[var(--shadow-lift)]">
+              <ul className="grid w-96 gap-1 rounded-[var(--radius-card)] border border-line bg-white p-2 shadow-[var(--shadow-lift)]">
                 {guides.map((g) => (
                   <li key={g.key}>
                     <GuideLink g={g} className="flex items-start gap-3 rounded-2xl px-3 py-2 hover:bg-coral-50 focus:bg-coral-50" />
@@ -84,13 +85,13 @@ export async function SiteHeader() {
         </nav>
 
         {/* No-JS mobile menu */}
-        <details className="group relative ml-auto lg:hidden">
+        <details className="group ml-auto lg:hidden">
           <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full hover:bg-navy/5 [&::-webkit-details-marker]:hidden">
             <Menu className="h-6 w-6 group-open:hidden" aria-hidden="true" />
             <X className="hidden h-6 w-6 group-open:block" aria-hidden="true" />
             <span className="sr-only">{t("nav.menu")}</span>
           </summary>
-          <nav aria-label="Primary mobile" className="absolute right-0 top-14 max-h-[80dvh] w-80 overflow-auto rounded-[var(--radius-card)] border border-line bg-white p-2 shadow-[var(--shadow-lift)]">
+          <MobileMenuPanel label="Primary mobile">
             <p className="px-3 pb-1 pt-2 text-xs font-extrabold uppercase tracking-widest text-coral-700">{t("nav.guides")}</p>
             <ul>
               {guides.map((g) => (
@@ -120,7 +121,7 @@ export async function SiteHeader() {
                 <SocialIcon network="youtube" className="h-5 w-5" /> {t("nav.subscribe")}
               </a>
             )}
-          </nav>
+          </MobileMenuPanel>
         </details>
       </div>
     </header>

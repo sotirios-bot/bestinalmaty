@@ -196,19 +196,8 @@ const SHYMBULAK_SOURCES = [
 export const SECTION_EXTRAS: Record<string, { links?: SectionLink[]; sources?: Source[] }> = {
   // ── First-time visitors ──
   arrival: { sources: AIRPORT_SOURCES },
-  money: { sources: [gov("org/mti/press/news/details/849375?lang=ru")] },
-  phone: {
-    links: [
-      { name: "2GIS", url: "https://2gis.kz/almaty" },
-      { name: "Yandex Go", url: "https://taxi.yandex.kz" },
-      { name: "inDrive", url: "https://indrive.com" },
-      { name: "Onay", url: "https://onay.kz" },
-    ],
-    sources: [gov("org/almaty/press/news/details/873024?lang=ru")],
-  },
-  // The emergency numbers are in the footer of every visitalmaty.kz page.
-  safety: { sources: [DOCS.plan] },
-  time: { sources: [gov("org/mti/press/news/details/688998?lang=ru"), gov("org/enbek/documents/details/1034069?lang=ru")] },
+  // Mountain weather: the city's visitor guide (visitalmaty.kz) and the climate tables of the General Plan.
+  mountains: { sources: [DOCS.plan, DOCS.genplan] },
 
   // ── Getting around ──
   taxis: {

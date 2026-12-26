@@ -20,29 +20,8 @@ export interface CityFacts {
   area: { value: string; source: string };
   /** Typical monthly spend for one person, in US dollars, with its source. */
   costOfLiving: { usd: number; note: string; sourceLabel: string; source: string };
-  /** Short "languages spoken" line. */
-  languages: { value: string; note: string };
   /** Short history as a timeline, oldest first. `photo` is a key in photos.ts. */
   timeline: { year: string; emoji: string; title: string; text: string; photo?: string }[];
-}
-
-export interface UsefulLink {
-  name: string;
-  url: string;
-  note?: string;
-}
-
-/** The homepage "Useful information" section. Facts only; prices carry their source. */
-export interface UsefulInfo {
-  sections: {
-    key: string;
-    emoji: string;
-    title: string;
-    /** Short points; **bold** marks the part to notice first. */
-    points: string[];
-    links?: UsefulLink[];
-    image?: "plug";
-  }[];
 }
 
 /** A curated area's text in one language (keyed by slug in translation files). */
@@ -59,7 +38,6 @@ export interface NeighbourhoodText {
  */
 export interface ContentTranslation {
   neighbourhoods: Record<string, NeighbourhoodText>;
-  useful: UsefulInfo;
   facts: CityFacts;
 }
 

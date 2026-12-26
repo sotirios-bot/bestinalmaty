@@ -8,6 +8,7 @@ import { EmojiBubble, Section } from "@/components/ui/Section";
 import { btn } from "@/components/ui/styles";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
+import { withColon } from "@/lib/i18n/locales";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { pageAlternates } from "@/lib/seo/alternates";
 import { breadcrumbs } from "@/lib/seo/jsonld";
@@ -29,6 +30,7 @@ const briefSteps = (t: Translator) => ([1, 2, 3, 4] as const).map((n) => ({ titl
 
 function briefLabels(t: Translator): BriefLabels {
   const f = (k: string) => t(`business.form.${k}` as MessageKey);
+  const c = (k: string) => withColon(f(k), t.locale);
   const packages: Record<PackageKey, string> = { video: t("business.video.name"), reels: t("business.reels.name"), unsure: f("unsure") };
   return {
     package: f("package"),
@@ -57,7 +59,8 @@ function briefLabels(t: Translator): BriefLabels {
     sentBody: f("sentBody"),
     sendAgain: f("sendAgain"),
     edit: f("edit"),
-    msg: { hello: f("msgHello"), package: f("package"), name: f("name"), type: f("msgType"), location: f("location"), idea: f("msgIdea"), social: f("msgSocial"), contact: f("msgContact") },
+    // Each label carries the colon of its language ("Package: ", "套餐：").
+    msg: { hello: f("msgHello"), package: c("package"), name: c("name"), type: c("msgType"), location: c("location"), idea: c("msgIdea"), social: c("msgSocial"), contact: c("msgContact") },
   };
 }
 

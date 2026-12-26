@@ -16,8 +16,6 @@ export interface GuideItem extends NavItem {
 /** Trip-planning guides: the Guides menu, the homepage tiles and the sitemap. */
 export const GUIDES: readonly GuideItem[] = [
   { path: "/first-time", emoji: "🧭", labelKey: "nav.firstTime", subKey: "nav.firstTimeSub", live: true },
-  { path: "/visa", emoji: "🛂", labelKey: "nav.visa", subKey: "nav.visaSub", live: true },
-  { path: "/phrases", emoji: "💬", labelKey: "nav.phrases", subKey: "nav.phrasesSub", live: true },
   { path: "/things-to-do", emoji: "🎡", labelKey: "nav.thingsToDo", subKey: "nav.thingsToDoSub", live: true },
   { path: "/day-trips", emoji: "🏔️", labelKey: "nav.dayTrips", subKey: "nav.dayTripsSub", live: true },
   { path: "/where-to-stay", emoji: "🛏️", labelKey: "nav.whereToStay", subKey: "nav.whereToStaySub", live: true },

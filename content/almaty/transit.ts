@@ -63,7 +63,7 @@ export const BUSES: BusRoute[] = [
     number: "12",
     emoji: "⛸️",
     route: { en: "Almaty-2 station → Medeu", ru: "Вокзал Алматы-2 → Медеу", zh: "阿拉木图2站 → 麦迪奥" },
-    note: { en: "The gondola to Shymbulak starts at Medeu", ru: "От Медеу идёт гондола на Шымбулак", zh: "在麦迪奥换乘缆车去琼布拉克" },
+    note: { en: "The gondola to Shymbulak starts at Medeu", ru: "От Медеу идёт гондола на Шымбулак", zh: "在麦迪奥换乘缆车去琴布拉克" },
   },
   {
     number: "92",

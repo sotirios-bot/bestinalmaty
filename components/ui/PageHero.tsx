@@ -3,6 +3,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Photo } from "@/components/ui/Photo";
 import { container } from "@/components/ui/styles";
 import type { Photo as PhotoData } from "@/content/types";
+import { typeset } from "@/lib/i18n/typeset";
 
 /** Warm page header: breadcrumbs, a big title, a short lead and an optional photo. */
 export function PageHero({ crumbs, emoji, title, lead, photo, photoAlt, children }: {
@@ -24,9 +25,9 @@ export function PageHero({ crumbs, emoji, title, lead, photo, photoAlt, children
           <Breadcrumbs items={crumbs} />
           <h1 className="mt-6 max-w-4xl text-4xl sm:text-5xl lg:text-6xl">
             {emoji && <span aria-hidden="true" className="mr-3 inline-block">{emoji}</span>}
-            {title}
+            {typeset(title)}
           </h1>
-          {lead && <div className="mt-5 max-w-2xl text-lg font-medium sm:text-xl">{lead}</div>}
+          {lead && <div className="mt-5 max-w-2xl text-lg font-medium sm:text-xl">{typeof lead === "string" ? typeset(lead) : lead}</div>}
           {children && <div className="mt-7">{children}</div>}
         </div>
         {photo && (
@@ -56,8 +57,9 @@ export function QuickTiles({ items, label }: { items: { href: string; label: str
   return (
     <nav aria-label={label}>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {items.map((i) => (
-          <li key={i.href}>
+        {items.map((i, n) => (
+          // An odd number of tiles: on phones the last one takes the whole row.
+          <li key={i.href} className={items.length % 2 && n === items.length - 1 ? "col-span-2 sm:col-span-1" : undefined}>
             <a href={i.href} className="flex h-full flex-col gap-1 rounded-2xl bg-white/90 p-4 shadow-sm transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[var(--shadow-soft)]">
               <span aria-hidden="true" className="text-3xl">{i.emoji}</span>
               <span className="text-lg font-extrabold leading-tight">{i.label}</span>

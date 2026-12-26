@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { SocialIcon } from "@/components/brand/SocialIcon";
 import { PageHero } from "@/components/ui/PageHero";
 import { btn, container } from "@/components/ui/styles";
@@ -8,16 +8,18 @@ import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
 import { pageAlternates } from "@/lib/seo/alternates";
 import { formatPhone, whatsappUrl } from "@/lib/whatsapp";
+import { typeset } from "@/lib/i18n/typeset";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return { title: t("contact.title"), description: t("contact.lead"), alternates: await pageAlternates("/contact") };
 }
 
-/** WhatsApp is the only way to reach us: no email, no forms. */
+/** WhatsApp for questions and video briefs, then the company behind the site. */
 export default async function ContactPage() {
   const [city, t, href] = await Promise.all([getCity(), getT(), getHref()]);
   const chat = whatsappUrl(city.whatsapp);
+  const owner = city.legalEntity;
   return (
     <>
       <PageHero crumbs={[{ name: t("nav.home"), href: href("/") }, { name: t("contact.title") }]} emoji="💬" title={t("contact.title")} lead={t("contact.lead")}>
@@ -36,15 +38,17 @@ export default async function ContactPage() {
           <p className="mt-2 text-lg">{t("contact.businessBody")}</p>
           <Link href={href("/for-business")} className={`${btn.primary} mt-5`}>{t("contact.businessCta")}</Link>
         </section>
-        <section className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)] sm:p-8" aria-labelledby="contact-postal">
-          <h2 id="contact-postal" className="flex items-center gap-2 text-2xl">
-            <MapPin className="h-6 w-6 text-coral-700" aria-hidden="true" /> {t("contact.postal")}
+        <section className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-soft)] sm:p-8" aria-labelledby="contact-company">
+          <h2 id="contact-company" className="flex items-center gap-2 text-2xl">
+            <Building2 className="h-6 w-6 text-coral-700" aria-hidden="true" /> {t("contact.company")}
           </h2>
-          <p className="mt-3 text-lg">
-            {city.legalEntity.name}
+          <address className="mt-3 text-lg not-italic">
+            <a href={owner.url} target="_blank" rel="noopener" className="font-bold underline decoration-coral decoration-2 underline-offset-4 hover:text-coral-700">{owner.name}</a>
             <br />
-            {city.legalEntity.address}
-          </p>
+            {typeset(owner.address)}
+            <br />
+            <a href={`mailto:${owner.email}`} className="font-semibold text-coral-700 hover:underline">{owner.email}</a>
+          </address>
         </section>
       </div>
     </>

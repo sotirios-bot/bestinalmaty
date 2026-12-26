@@ -21,10 +21,6 @@ export const CITY_FACTS: CityFacts = {
     sourceLabel: "Wise, 2026",
     source: "https://wise.com/us/cost-of-living/kazakhstan/almaty",
   },
-  languages: {
-    value: "Kazakh & Russian",
-    note: "English is spoken in many hotels and central cafés",
-  },
   timeline: [
     { year: "1854", emoji: "🏰", title: "Fort Verny", text: "A Russian fort called **Verny** is built at the foot of the Trans-Ili Alatau mountains, on land crossed by old **Silk Road** routes.", photo: "history-verny" },
     { year: "1887 · 1911", emoji: "🌍", title: "Two big earthquakes", text: "Strong earthquakes hit the town twice. It is rebuilt **low-rise on a wide, green grid**: the old centre you walk today.", photo: "history-cathedral" },

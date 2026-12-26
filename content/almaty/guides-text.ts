@@ -206,7 +206,7 @@ export const GUIDES_EN: GuidesText = {
     },
     "altyn-emel": {
       name: "Altyn-Emel National Park",
-      short: "Singing Dune (Altyn-Emel)",
+      short: "Altyn-Emel (Singing Dune)",
       summary: "A large national park of mountains, steppe and desert. Best known for the Singing Dune, which hums when the sand moves. The Aktau ('White Mountains') are layered in white, pink, yellow and orange.",
       points: [
         "The park has two sections and you can't travel between them. The Singing Dune and Aktau are in the eastern one, reached from Basshi",
@@ -221,7 +221,8 @@ export const GUIDES_EN: GuidesText = {
   },
 
   thingsToDo: {
-    title: "Things to do in Almaty",
+    // The no-break spaces keep "Things to do" and "Where to stay" on one line in the big heading.
+    title: "Things\u00a0to\u00a0do in Almaty",
     metaTitle: "Things to do in Almaty: sights and day trips",
     metaDescription: "Almaty's top sights: the wooden cathedral, the Green Bazaar, Kok-Tobe, Medeu, Shymbulak and day trips to Charyn and Kolsai, with directions for each.",
     lead: "The sights most visitors come for, in the city and in the mountains just above it. Each has directions in Google Maps and 2GIS. The facts come from the city's official tourism site.",
@@ -246,8 +247,8 @@ export const GUIDES_EN: GuidesText = {
   firstTime: {
     title: "Almaty for first-time visitors",
     metaTitle: "Almaty for first-time visitors: what to know",
-    metaDescription: "Visas, the airport, money, SIM cards, apps, language, safety and the best time to visit Almaty: the short guide for your first trip.",
-    lead: "What to know before your first trip: entry rules, the airport, money, phones, a few words of the language and the best time to come.",
+    metaDescription: "Arriving at Almaty airport, tips for the mountains and the best time to visit, with the weather month by month: the short guide for your first trip.",
+    lead: "What to know before your first trip: arriving at the airport, the mountains and the best time to come.",
     sections: [
       {
         id: "arrival",
@@ -260,43 +261,11 @@ export const GUIDES_EN: GuidesText = {
         ],
       },
       {
-        id: "money",
-        title: "Money and tipping",
+        id: "mountains",
+        title: "In the mountains",
         points: [
-          "The currency is the **tenge** (₸, KZT)",
-          "**Visa and Mastercard work in most cafés, shops and taxis.** Carry some cash for markets and kiosks",
-          "Paying by Kaspi QR needs a Kazakh bank account",
-          "**Tipping is up to you.** A service charge (often 10%) is legal only if the menu says so",
-        ],
-      },
-      {
-        id: "phone",
-        title: "Phone, internet and apps",
-        points: [
-          "**SIM cards:** Beeline, Kcell, Activ or Tele2 / Altel. Buy one with your passport at the airport, an operator shop or a mall. Or get an **eSIM** before you travel",
-          "**2GIS:** the local map app, with bus routes and stops",
-          "**Yandex Go** or **inDrive** for taxis",
-          "**Onay** for bus and metro fares",
-          "Google Maps works too. Every place on this site has directions in both",
-        ],
-      },
-      {
-        id: "safety",
-        title: "Safety and emergencies",
-        points: [
-          "**112** for any emergency",
-          "**101** fire, **102** police, **103** ambulance",
-          "**In the mountains the weather changes fast.** Take warm layers and water, even on a hot day in the city",
-        ],
-      },
-      {
-        id: "time",
-        title: "Time, plugs and holidays",
-        points: [
-          "Time zone: **UTC+5**, the same in the whole country since 1 March 2024",
-          "Plugs: **type C and F** (round two-pin), 220 V, 50 Hz",
-          "Public holidays: 1–2 January, 8 March, 15 March, **Nauryz (21–23 March)**, 1, 7 and 9 May, 6 July, 25 October, 16 December. When one falls on a weekend, the next working day is off",
-          "Also days off: 7 January (Orthodox Christmas) and the first day of Kurban Ait, which moves each year",
+          "**The weather changes fast.** Take warm layers and water, even on a hot day in the city",
+          "**It is several degrees cooler** than in the city",
         ],
       },
     ],
@@ -349,7 +318,7 @@ export const GUIDES_EN: GuidesText = {
         },
       ],
       climateTitle: "Average weather by month",
-      climateNote: "Long-term averages for the city, rounded to whole degrees. It is several degrees cooler in the mountains.",
+      climateNote: "Long-term averages for the city, rounded to whole degrees.",
       month: "Month",
       high: "High (°C)",
       low: "Low (°C)",
@@ -358,10 +327,10 @@ export const GUIDES_EN: GuidesText = {
   },
 
   whereToStay: {
-    title: "Where to stay in Almaty",
+    title: "Where\u00a0to\u00a0stay in Almaty",
     metaTitle: "Where to stay in Almaty: the best areas",
-    metaDescription: "The best areas to stay in Almaty, on one map with landmarks, hotels and metro lines: Golden Square, Arbat, Panfilov Park, Al-Farabi, Samal, Medeu and the airport.",
-    lead: "Most visitors stay in the centre, close to the sights, cafés and metro. Switch the map layers on and off to see each area with its landmarks, hotels and transport.",
+    metaDescription: "The best areas to stay in Almaty, each with hotel links, on one map with metro lines: Golden Square, Arbat, Panfilov Park, Al-Farabi, Samal, Medeu and the airport.",
+    lead: "Most visitors stay in the centre, close to the sights, cafés and metro. Switch the map layers on and off: the areas, other neighbourhoods, metro and buses.",
     mapTitle: "Map of Almaty",
     areasTitle: "The areas",
     areas: {
