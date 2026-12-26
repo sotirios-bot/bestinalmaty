@@ -9,26 +9,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The site has no database: typecheck, lint, test, then build as Vercel does.
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    services:
-      postgres:
-        image: postgis/postgis:16-3.4
-        env:
-          POSTGRES_USER: bia
-          POSTGRES_PASSWORD: bia
-          POSTGRES_DB: bia_test
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U bia"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       NEXT_TELEMETRY_DISABLED: 1
-      TEST_DATABASE_URL: postgres://bia:bia@localhost:5432/bia_test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -41,11 +28,7 @@ jobs:
         run: pnpm typecheck
       - name: Lint
         run: pnpm lint
-      - name: Unit + database tests
+      - name: Tests
         run: pnpm test
-      - name: Check migrations match the schema
-        run: |
-          pnpm db:generate
-          git diff --exit-code -- drizzle || (echo "::error::Schema changed without a migration. Run pnpm db:generate and commit." && exit 1)
       - name: Build
         run: pnpm build
