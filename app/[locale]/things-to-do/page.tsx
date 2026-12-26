@@ -90,7 +90,7 @@ export default async function ThingsToDoPage() {
           {trips.map((s) => (
             <li key={s.id}>
               <Link href={`${href("/day-trips")}#spot-${s.id}`} className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
-                <Photo photo={PHOTOS[s.id]} alt={text.spots[s.id].name} emoji="🚙" sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-[4/3] w-full" credit={false} />
+                <Photo photo={PHOTOS[s.id]} alt={text.spots[s.id].name} emoji="🚙" sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-[4/3] w-full" credit="text" />
                 <span className="flex flex-1 flex-col p-4">
                   <span className="text-lg font-extrabold leading-snug">{text.spots[s.id].name}</span>
                   <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-bold text-coral-700">
