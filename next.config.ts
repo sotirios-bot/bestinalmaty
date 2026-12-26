@@ -2,8 +2,6 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  // Local preview database (WebAssembly Postgres): loaded from node_modules, not bundled.
-  serverExternalPackages: ["@electric-sql/pglite", "@electric-sql/pglite-postgis"],
   partialPrefetching: true,
   experimental: {
     globalNotFound: true,
@@ -20,18 +18,30 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com" },
-      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
   poweredByHeader: false,
   async redirects() {
-    // The Cookie Policy was merged into the Privacy & Cookie Policy.
-    // Collaborate was merged into Contact.
-    return [
-      { source: "/cookies", destination: "/privacy#cookies", permanent: true },
-      { source: "/collaborate", destination: "/contact", permanent: true },
-      { source: "/:locale/collaborate", destination: "/:locale/contact", permanent: true },
+    // Pages that were merged or removed, in every language: English at the root, the others under /ru and /zh.
+    const moved: [string, string][] = [
+      ["/cookies", "/privacy#cookies"],
+      ["/collaborate", "/contact"],
+      // Neighbourhoods are on Where to stay now; listings, categories and sign-up are gone.
+      ["/n", "/where-to-stay"],
+      ["/n/:slug", "/where-to-stay"],
+      ["/c/:path*", "/"],
+      ["/p/:path*", "/"],
+      ["/list", "/for-business"],
+      ["/claim/:path*", "/for-business"],
+      ["/videos/:slug", "/videos"],
+      ["/dashboard", "/"],
+      ["/signin/:path*", "/"],
+      ["/admin/:path*", "/"],
     ];
+    return moved.flatMap(([source, destination]) => [
+      { source, destination, permanent: true },
+      { source: `/:locale(ru|zh)${source}`, destination: `/:locale${destination === "/" ? "" : destination}`, permanent: true },
+    ]);
   },
   async rewrites() {
     // IndexNow key file: /<key>.txt (keys are 8-128 hex/dash characters).

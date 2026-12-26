@@ -21,15 +21,15 @@ export function DirectionsButtons({
 }) {
   const pill =
     size === "sm"
-      ? "inline-flex items-center gap-1.5 rounded-full border-2 border-navy bg-white px-3 py-1 text-sm font-bold hover:bg-yellow"
-      : "inline-flex items-center gap-2 rounded-full border-2 border-navy bg-white px-4 py-2 font-bold hover:bg-yellow";
+      ? "inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-bold shadow-sm ring-1 ring-navy/15 transition hover:bg-yellow hover:ring-yellow-600"
+      : "inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-bold shadow-sm ring-1 ring-navy/15 transition hover:bg-yellow hover:ring-yellow-600";
   const apps = [
     { key: "google", label: t("directions.google"), url: googleDirectionsUrl(to) },
     { key: "2gis", label: t("directions.twoGis"), url: twoGisDirectionsUrl(to) },
   ];
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-      <span className="inline-flex items-center gap-1 text-sm font-bold uppercase tracking-widest text-navy-300">
+      <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-widest text-navy-300">
         <Navigation className="h-4 w-4" aria-hidden="true" /> {t("directions.label")}
       </span>
       {apps.map((a) => (

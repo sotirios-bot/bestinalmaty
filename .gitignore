@@ -42,5 +42,5 @@ yarn-error.log*
 next-env.d.ts
 .lighthouseci/
 
-# Local preview database (pnpm dev without DATABASE_URL)
+# Old local preview database from earlier versions (safe to delete)
 .preview-db/

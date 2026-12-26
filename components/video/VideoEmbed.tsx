@@ -14,7 +14,7 @@ export function VideoEmbed({ youtubeId, title, startS, playLabel, note }: { yout
   const start = startS ? `&start=${startS}` : "";
   return (
     <figure>
-      <div className="relative aspect-video overflow-hidden rounded-[var(--radius-card)] border-2 border-navy bg-navy">
+      <div className="relative aspect-video overflow-hidden rounded-[2rem] bg-navy shadow-[var(--shadow-lift)] ring-4 ring-white">
         {playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0${start}`}
@@ -34,13 +34,13 @@ export function VideoEmbed({ youtubeId, title, startS, playLabel, note }: { yout
             aria-label={`${playLabel}: ${title}`}
           >
             <Image src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover opacity-90 transition group-hover:opacity-100" />
-            <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-navy bg-yellow shadow-[var(--shadow-pop)] transition group-hover:scale-110">
-              <Play className="h-7 w-7 translate-x-0.5 fill-navy" aria-hidden="true" />
+            <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-coral shadow-[var(--shadow-lift)] transition group-hover:scale-110">
+              <Play className="h-9 w-9 translate-x-0.5 fill-navy" aria-hidden="true" />
             </span>
           </button>
         )}
       </div>
-      {!playing && <figcaption className="mt-2 text-xs text-navy-300">{note}</figcaption>}
+      {!playing && <figcaption className="mt-3 text-xs text-navy-300">{note}</figcaption>}
     </figure>
   );
 }

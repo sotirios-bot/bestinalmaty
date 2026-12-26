@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { CATEGORY_KEYS } from "../categories";
 
 export const SUPPORTED_LOCALES = ["en", "ru", "zh", "kk"] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
@@ -26,29 +25,35 @@ export const cityConfigSchema = z
     defaultLocale: z.enum(SUPPORTED_LOCALES),
     locales: z.array(z.enum(SUPPORTED_LOCALES)).min(1),
     currency: z.literal("KZT"),
-    /** Paid plan price per year, in KZT. TBD by the owner. */
-    paidPriceKZT: tbd(z.number().int().positive()),
+    /**
+     * Our WhatsApp number, the only way to reach us: the full number in digits
+     * with the country code, e.g. "77001234567". Businesses send their video
+     * brief here.
+     */
+    whatsapp: tbd(z.string().regex(/^\d{10,15}$/, "Digits only, with the country code")),
     timezone: z.string().min(1),
-    /** Google Maps camera. `center` is downtown: distances on listing cards are measured from it. */
+    /** Google Maps camera. `center` is downtown: distances to sights are measured from it. */
     map: z.object({
       center: lngLat,
       zoom: z.number().min(0).max(22),
     }),
     /** [west, south, east, north] */
     bounds: z.tuple([z.number(), z.number(), z.number(), z.number()]),
-    categories: z.array(z.enum(CATEGORY_KEYS)).min(1),
     brandColor: hexColor,
     accentColor: hexColor,
+    /** Our YouTube channel's name, as it appears on YouTube. */
+    channelName: z.string().min(1),
+    /**
+     * The channel ID (UC…) for the channel's public video feed: new uploads show
+     * on the site by themselves. An @handle is not enough for the feed.
+     */
     youtubeChannelId: tbd(z.string()),
-    /** Videos at or under this length are treated as Shorts and excluded. */
-    shortsMaxSeconds: z.number().int().positive(),
     social: z.object({
       youtube: tbd(z.url()),
       tiktok: tbd(z.url()),
       beehiiv: tbd(z.url()),
       instagram: tbd(z.url()),
     }),
-    contactEmail: tbd(z.email()),
     legalEntity: z.object({
       name: z.string().min(1),
       address: z.string().min(1),

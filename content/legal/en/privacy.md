@@ -2,73 +2,63 @@
 
 # Privacy & Cookie Policy
 
-This policy explains how **{{entityName}}**, {{entityAddress}} ("we", "us"), the owner and operator of the database of personal data for {{domain}} (the "Site"), collects and processes personal data and how the Site uses cookies, in line with the Law of the Republic of Kazakhstan "On Personal Data and Their Protection" (No. 94-V of 21 May 2013, the "Law").
+This policy explains how **{{entityName}}**, {{entityAddress}} ("we", "us"), the operator of {{domain}} (the "Site"), handles personal data and uses cookies, in line with the Law of the Republic of Kazakhstan "On Personal Data and Their Protection" (No. 94-V of 21 May 2013, the "Law").
 
-We collect as little personal data as we can.
+**The Site has no accounts, no sign-up and no forms that store your data.** We collect as little as we can.
 
 ## 1. What we collect and why
 
 | Who | Data | Purpose | Legal basis |
 |---|---|---|---|
-| Voters | Email address; newsletter subscription status; votes (linked to an account ID, not to your email); a one-way hash of your IP address | Confirm you own the email, subscribe you to the newsletter, let you vote, prevent fraud | Your consent |
-| Business owners | Name, email, phone; listings you manage; ownership evidence you upload (e.g. business registration); payment records (no card details) | Verify ownership, manage listings, process the paid plan, send receipts and reminders | Your consent; performance of the contract |
-| Contact / collaboration form | Name, email, message | Reply to you | Your consent |
-| All visitors | Essential cookies; with your consent, analytics data (Google Analytics 4) | Run the Site; understand how it is used | Essential: our legitimate need to run the Site. Analytics: your consent |
+| All visitors | An essential cookie with your cookie choice; with your consent, analytics data (Google Analytics 4) | Run the Site; understand how it is used | Essential: our legitimate need to run the Site. Analytics: your consent |
+| People who message us on WhatsApp | Your phone number, your WhatsApp name and what you send us, such as a video brief | Reply to you; agree on a video, then make it | Your consent; steps before a contract, then the contract |
 
-We do not collect card numbers: payments are handled by PayPro Global.
+*Lawyer: confirm the legal bases above.*
 
-*Lawyer: confirm the legal bases above and whether written/electronic consent forms meet Article 8 of the Law.*
+The brief form on the "Advertise with us" page sends nothing to us and stores nothing on the Site. It writes your brief into a WhatsApp message on your own device. Nothing reaches us until you press send in WhatsApp. If you tap "Use my location", your browser asks your permission, then puts a map link in that message on your device. We do not receive your location unless you send the message.
 
 ## 2. Consent
 
-We ask for your explicit consent before we subscribe you to the newsletter, before we process your personal data for an account, and before we set non-essential cookies. You can withdraw consent at any time (see section 7); this does not affect processing that happened before.
+We ask for your consent before we set analytics cookies. You can change your choice at any time with the "Cookie settings" link in the footer. When you message us on WhatsApp, you choose what to send. You can ask us to delete your messages at any time (section 7).
 
-## 3. Who we share data with
+## 3. Who processes data
 
-We share personal data only with service providers that process it for us, under contract:
-
-- **beehiiv**: newsletter delivery (email address, subscription status);
-- **Transactional email provider** (to be named): sign-in codes, receipts, notifications;
-- **PayPro Global**: payment processing for the paid plan;
-- **Hosting and database providers** (Vercel, Neon): store and serve the Site and its data;
-- **Cloudflare Turnstile**: bot protection on forms;
-- **Google** (Google Tag Manager, Google Analytics 4): only if you accept analytics cookies.
+- **WhatsApp (Meta)**: carries the messages you send us, under WhatsApp's own terms and privacy policy;
+- **Vercel**: hosts the Site;
+- **Google** (Google Tag Manager, Google Analytics 4): only if you accept analytics cookies;
+- **Google Maps** and **YouTube**: show maps and videos on the Site (section 8).
 
 We do not sell personal data.
 
-## 4. Where your data is stored
+## 4. Where data is stored
 
-*Lawyer: Article 12(2) of the Law requires personal data to be stored in a database located in the Republic of Kazakhstan. Our current proposal stores public site data in the EU (Frankfurt) and keeps personal data in a separate database that can be moved to a Kazakhstan-hosted server. Please advise whether in-country storage is required before launch, and on the cross-border transfer wording (Article 16).*
+The Site itself stores no personal data. Some of the providers above process data outside Kazakhstan.
 
-Some service providers above process data outside Kazakhstan. Where this happens, we transfer only the data they need, and only where the Law allows it.
+*Lawyer: Article 12(2) of the Law requires personal data to be stored in a database located in the Republic of Kazakhstan. Please advise on WhatsApp messages and analytics data, which the providers above process outside Kazakhstan, and on the cross-border transfer wording (Article 16).*
 
 ## 5. How long we keep data
 
-- Voter accounts: until you delete your account or unsubscribe and ask us to delete it. Votes are anonymised (unlinked from you) on deletion.
-- Sign-in codes: 24 hours. Session records: until they expire (up to 180 days).
-- Ownership evidence: 90 days after we decide on the claim.
-- Payment records: as long as tax and accounting law requires. *Lawyer: confirm the retention period.*
-- Hashed IP addresses: up to 90 days.
+- WhatsApp messages: as long as we need them to reply to you or to make a video, then we delete them. *Lawyer: confirm a retention period, including for contract records.*
+- Your cookie choice: 180 days.
+- Analytics data: for the period set in our Google Analytics account. *Lawyer: confirm the period to state here.*
 
 ## 6. Security
 
-We protect personal data with encryption in transit (HTTPS), access controls, hashed sign-in codes and session tokens, a separate database schema for personal data, and logging of administrator actions.
+The Site is served over HTTPS only. Only our team can read the messages on our WhatsApp account.
 
 ## 7. Your rights
 
-Under the Law you have the right to know whether we process your data, to access it, to correct it, to withdraw consent, to ask us to block or delete it, and to complain to the authorised body for personal data protection. To use these rights, email {{contactEmail}}. We reply within the time limits set by the Law.
+Under the Law you have the right to know whether we process your data, to access it, to correct it, to withdraw consent, to ask us to block or delete it. You can also complain to the authorised body for personal data protection. To use these rights, message us on WhatsApp at {{whatsapp}} or write to us at {{entityAddress}}. We reply within the time limits set by the Law.
 
 <h2 id="cookies">8. Cookies</h2>
 
-When you first visit, we ask whether you accept analytics cookies. **Until you choose, and if you choose "Essential only", no analytics cookies are set and Google Tag Manager is not loaded.** You can change your choice at any time with the "Cookie settings" link in the footer.
+When you first visit, we ask whether you accept analytics cookies. **No analytics cookies are set and Google Tag Manager is not loaded until you choose. If you choose "Essential only", they never are.** You can change your choice at any time with the "Cookie settings" link in the footer.
 
 ### Essential cookies (always on)
 
 | Name | Purpose | Duration |
 |---|---|---|
 | `bia_consent` | Remembers your cookie choice | 180 days |
-| `bia_session` | Keeps you signed in after you confirm your email (voters and business owners) | Up to 180 days |
-| Cloudflare Turnstile | Protects forms and votes from bots | Session |
 
 ### Analytics cookies (only with your consent)
 
@@ -80,18 +70,18 @@ We use Google Consent Mode v2. We never enable advertising or personalisation si
 
 ### Embedded content
 
-Videos are embedded from YouTube in privacy-enhanced mode (youtube-nocookie.com). YouTube may set cookies once you play a video. Maps are loaded from MapTiler, which does not set cookies for map display.
+Videos are embedded from YouTube in privacy-enhanced mode (youtube-nocookie.com). They load only when you press play; YouTube may then set its own cookies. Maps are shown with Google Maps, which receives your IP address to load the map.
 
-*Lawyer: please confirm whether YouTube playback cookies require prior consent under Kazakh law; if so we will show a click-to-load placeholder.*
+*Lawyer: please confirm whether YouTube playback cookies or Google Maps need prior consent under Kazakh law.*
 
 ## 9. Children
 
-The Site is not intended for children under 16, and we do not knowingly collect their personal data.
+The Site is not aimed at children under 16. We do not knowingly collect their personal data.
 
 ## 10. Changes
 
-We will post any change to this policy here with a new date, and tell account holders about material changes by email.
+We will post any change to this policy here with a new date.
 
 ## 11. Contact
 
-{{entityName}}, {{entityAddress}}. Email: {{contactEmail}}.
+{{entityName}}, {{entityAddress}}. WhatsApp: {{whatsapp}}.

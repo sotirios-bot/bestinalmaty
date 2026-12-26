@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { BOOKING_PLATFORMS, SPOTS } from "@/content/almaty/guides";
-import { groupSources } from "@/components/guide/Sources";
 import { googleDirectionsUrl, twoGisDirectionsUrl } from "@/lib/ui/maps";
 
 describe("directions links", () => {
@@ -43,15 +42,5 @@ describe("booking links", () => {
 
   it("every day trip has a search phrase", () => {
     for (const s of SPOTS.filter((x) => x.kind === "trip")) expect(s.query, s.id).toMatch(/\w{4,}/);
-  });
-});
-
-describe("sources", () => {
-  it("groups pages by publisher, in order, without repeats", () => {
-    const src = (label: string, url: string) => ({ label, url });
-    expect(groupSources([src("gov.kz", "a"), src("Qazinform", "b"), src("gov.kz", "c"), src("gov.kz", "a")])).toEqual([
-      { label: "gov.kz", urls: ["a", "c"] },
-      { label: "Qazinform", urls: ["b"] },
-    ]);
   });
 });

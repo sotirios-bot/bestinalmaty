@@ -1,4 +1,5 @@
 import type { CityConfig } from "@/config/cities/schema";
+import { formatPhone } from "@/lib/whatsapp";
 
 const TBD = (label: string) => `[${label}: to be confirmed]`;
 
@@ -9,9 +10,7 @@ export function legalVariables(city: CityConfig): Record<string, string> {
     domain: city.domain,
     entityName: city.legalEntity.name,
     entityAddress: city.legalEntity.address,
-    contactEmail: city.contactEmail ?? TBD("contact email"),
-    priceText: city.paidPriceKZT ? `${city.paidPriceKZT.toLocaleString("en-US")} KZT per year` : TBD("price"),
-    refundPolicy: TBD("refund policy, set by the owner"),
+    whatsapp: city.whatsapp ? formatPhone(city.whatsapp) : TBD("WhatsApp number"),
   };
 }
 

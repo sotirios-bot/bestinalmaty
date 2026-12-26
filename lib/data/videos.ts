@@ -1,53 +1,58 @@
 import "server-only";
-import { sql } from "drizzle-orm";
-import { cacheLife, cacheTag } from "next/cache";
-import { tags } from "@/lib/cache-tags";
-import { one, rows } from "./sql";
+import { cacheLife } from "next/cache";
+import { CITY } from "@/config/cities";
 
+/**
+ * The channel's latest uploads, from YouTube's public channel feed (no key, no
+ * database). The site reads it at most once an hour, so a new video shows up
+ * on its own within the hour.
+ */
 export interface VideoCard {
-  id: string;
-  slug: string;
   youtubeId: string;
   title: string;
-  publishedAt: Date;
-  durationS: number;
-  thumbnailUrl: string | null;
+  /** ISO date. */
+  publishedAt: string;
 }
 
-const VISIBLE = sql`NOT v.hidden AND (NOT v.is_short OR v.not_short)`;
+const FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=";
 
-function cardSelect(citySlug: string) {
-  return sql`
-    SELECT v.id, v.slug, v.youtube_id AS "youtubeId", v.title, v.published_at AS "publishedAt",
-      v.duration_s AS "durationS", v.thumbnail_url AS "thumbnailUrl"
-    FROM videos v JOIN cities ci ON ci.id = v.city_id AND ci.slug = ${citySlug}`;
+const decode = (s: string) =>
+  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
+
+/** Reads the Atom feed: <entry><yt:videoId>…</yt:videoId><title>…</title><published>…</published></entry>. */
+export function parseChannelFeed(xml: string): VideoCard[] {
+  const out: VideoCard[] = [];
+  for (const [, entry] of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const youtubeId = /<yt:videoId>\s*([\w-]{6,20})\s*<\/yt:videoId>/.exec(entry)?.[1];
+    const title = /<title>([\s\S]*?)<\/title>/.exec(entry)?.[1]?.trim();
+    const publishedAt = /<published>\s*([^<]+?)\s*<\/published>/.exec(entry)?.[1] ?? "";
+    if (youtubeId && title) out.push({ youtubeId, title: decode(title), publishedAt });
+  }
+  return out;
 }
 
-export async function latestVideos(citySlug: string, opts: { limit?: number } = {}): Promise<VideoCard[]> {
+async function fetchFeed(channelId: string): Promise<VideoCard[]> {
+  const res = await fetch(FEED + encodeURIComponent(channelId), { signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`YouTube feed ${res.status}`);
+  const videos = parseChannelFeed(await res.text());
+  if (!videos.length) throw new Error("YouTube feed: no videos");
+  return videos;
+}
+
+/** Newest first. Empty when the channel id isn't set or YouTube can't be reached (then retried within a minute). */
+export async function latestVideos(limit = 6): Promise<VideoCard[]> {
   "use cache";
-  cacheLife("hours");
-  cacheTag(tags.videos(citySlug));
-  return rows<VideoCard>(sql`${cardSelect(citySlug)} WHERE ${VISIBLE} ORDER BY v.published_at DESC LIMIT ${opts.limit ?? 48}`);
-}
-
-export interface VideoDetail extends VideoCard {
-  description: string;
-}
-
-export async function videoBySlug(citySlug: string, slug: string): Promise<VideoDetail | null> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(tags.videos(citySlug));
-  return (await one<VideoDetail>(sql`
-    SELECT v.id, v.slug, v.youtube_id AS "youtubeId", v.title, v.published_at AS "publishedAt",
-      v.duration_s AS "durationS", v.thumbnail_url AS "thumbnailUrl", v.description
-    FROM videos v JOIN cities ci ON ci.id = v.city_id AND ci.slug = ${citySlug}
-    WHERE ${VISIBLE} AND v.slug = ${slug}`)) ?? null;
-}
-
-export async function videoSlugs(citySlug: string): Promise<{ slug: string; publishedAt: Date }[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(tags.videos(citySlug));
-  return rows(sql`SELECT v.slug, v.published_at AS "publishedAt" FROM videos v JOIN cities ci ON ci.id = v.city_id AND ci.slug = ${citySlug} WHERE ${VISIBLE}`);
+  const id = CITY.youtubeChannelId;
+  if (!id?.startsWith("UC")) {
+    cacheLife("days");
+    return [];
+  }
+  try {
+    const videos = await fetchFeed(id);
+    cacheLife({ stale: 300, revalidate: 3600, expire: 86400 });
+    return videos.slice(0, limit);
+  } catch {
+    cacheLife({ stale: 30, revalidate: 60, expire: 120 });
+    return [];
+  }
 }

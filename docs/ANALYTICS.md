@@ -19,17 +19,7 @@ The GTM container ID is `gtmId` in the city config. It is TBD, so GTM never load
 
 Pushed with `track()` from `lib/analytics/events.ts` (typed, so names stay consistent).
 
-| Event | Parameters | Milestone |
+| Event | Parameters | When |
 |---|---|---|
-| `map_interact` | `action` (open / skip_flyover / microdistrict_click), `neighbourhood` | M2 |
-| `filter_category` | `category` | M2 |
-| `search` | `search_term` | M3 |
-| `view_listing` | `listing_id`, `category` | M3 |
-| `video_play` | `video_id` | M5 |
-| `click_contact` | `listing_id`, `contact_type` | M3/M6 |
-| `biz_landing_cta` | `cta` | M6 |
-| `listing_wizard_step` | `step`, `plan` | M6 |
-| `begin_checkout` | `listing_id`, `value`, `currency` | M7 |
-| `purchase` | sent server-side via the Measurement Protocol | M7 |
-
-Owner dashboard stats (views, contact clicks) are counted first-party without cookies or personal data, so they work whatever the visitor chooses.
+| `video_play` | `video_id` | A visitor plays a video on the site |
+| `brief_send` | `package` (video / reels / unsure) | A business sends its brief to WhatsApp from Advertise with us |

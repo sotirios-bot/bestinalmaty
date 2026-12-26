@@ -1,17 +1,10 @@
 /**
- * GA4 event names (brief section 16). Use `track()` from a client component;
- * `purchase` is sent server-side through the Measurement Protocol (M7).
+ * GA4 events. Use `track()` from a client component. GTM loads only after
+ * the visitor accepts analytics, so nothing is sent before that.
  */
 export type AnalyticsEvent =
-  | { event: "map_interact"; action: "open" | "skip_flyover" | "microdistrict_click"; neighbourhood?: string }
-  | { event: "filter_category"; category: string }
-  | { event: "search"; search_term: string }
-  | { event: "view_listing"; listing_id: string; category: string }
   | { event: "video_play"; video_id: string }
-  | { event: "click_contact"; listing_id: string; contact_type: "phone" | "website" | "whatsapp" | "social" }
-  | { event: "biz_landing_cta"; cta: string }
-  | { event: "listing_wizard_step"; step: number; plan?: "free" | "paid" }
-  | { event: "begin_checkout"; listing_id: string; value: number; currency: "KZT" };
+  | { event: "brief_send"; package: string };
 
 declare global {
   interface Window {

@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
 import { BookingLinks } from "@/components/guide/BookingLinks";
-import { GuideHeader } from "@/components/guide/GuideHeader";
 import { RelatedGuides } from "@/components/guide/RelatedGuides";
-import { Sources } from "@/components/guide/Sources";
 import { SpotCard } from "@/components/guide/SpotCard";
-import { LayeredMap, type MapLayer } from "@/components/map/LayeredMap";
+import { GuideMap, type MapItem } from "@/components/map/GuideMap";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { container } from "@/components/ui/styles";
-import { DOCS, GUIDES_CHECKED, guidesText, SPOTS } from "@/content";
+import { Emphasis, stripEmphasis } from "@/components/ui/Emphasis";
+import { PageHero, QuickLinks } from "@/components/ui/PageHero";
+import { Section } from "@/components/ui/Section";
+import { GUIDES_CHECKED, guidesText, PHOTOS, SPOTS } from "@/content";
 import { getHref } from "@/lib/city/links";
 import { getCity, getCityName, getLocale, getT } from "@/lib/city/server";
 import { LANGUAGE_TAG } from "@/lib/i18n/locales";
 import { pageAlternates } from "@/lib/seo/alternates";
 import { breadcrumbs, guideJsonLd } from "@/lib/seo/jsonld";
+import { mapLabels } from "@/lib/ui/guide";
 
 const PATH = "/day-trips";
+const TIP_EMOJI = ["🚐", "🚗", "⏰", "🎫", "📶"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = guidesText(await getLocale()).dayTrips;
@@ -28,20 +29,14 @@ export default async function DayTripsPage() {
   const page = text.dayTrips;
   const downtown = { lng: city.map.center[0], lat: city.map.center[1] };
   const trips = SPOTS.filter((s) => s.kind === "trip");
-  const layers: MapLayer[] = [
-    {
-      key: "trips",
-      label: text.thingsToDo.groups.trip,
-      style: "sight",
-      on: true,
-      items: trips.flatMap((s) =>
-        s.lat !== undefined && s.lng !== undefined
-          ? [{ id: s.id, name: text.spots[s.id].short ?? text.spots[s.id].name, title: text.spots[s.id].name, lat: s.lat, lng: s.lng, comment: text.spots[s.id].summary, href: `#spot-${s.id}`, linkLabel: t("guide.open") }]
-          : [],
-      ),
-    },
+  const items: MapItem[] = [
+    ...trips.flatMap((s, i) =>
+      s.lat !== undefined && s.lng !== undefined
+        ? [{ id: s.id, n: i + 1, name: text.spots[s.id].short ?? text.spots[s.id].name, group: "trips", lat: s.lat, lng: s.lng, summary: stripEmphasis(text.spots[s.id].summary), href: `#spot-${s.id}` }]
+        : [],
+    ),
     // The city itself, for scale.
-    { key: "city", label: cityName, style: "area", on: true, items: [{ id: "city", name: cityName, lat: city.map.center[1], lng: city.map.center[0] }] },
+    { id: "city", name: cityName, group: "trips", lat: city.map.center[1], lng: city.map.center[0] },
   ];
 
   return (
@@ -52,47 +47,39 @@ export default async function DayTripsPage() {
           ...guideJsonLd(
             city,
             { path: href(PATH), title: page.title, description: page.metaDescription, language: LANGUAGE_TAG[locale], checked: GUIDES_CHECKED },
-            trips.map((s) => ({ name: text.spots[s.id].name, anchor: `spot-${s.id}`, description: text.spots[s.id].summary, lat: s.lat, lng: s.lng })),
+            trips.map((s) => ({ name: text.spots[s.id].name, anchor: `spot-${s.id}`, description: stripEmphasis(text.spots[s.id].summary), lat: s.lat, lng: s.lng })),
           ),
         ]}
       />
-      <GuideHeader t={t} title={page.title} lead={page.lead} homeHref={href("/")} checked={GUIDES_CHECKED} locale={locale} />
+      <PageHero crumbs={[{ name: t("nav.home"), href: href("/") }, { name: page.title }]} emoji="🏔️" title={page.title} lead={page.lead} photo={PHOTOS.charyn} photoAlt={text.spots.charyn.name}>
+        <QuickLinks label={t("guide.onThisPage")} items={trips.map((s, i) => ({ href: `#spot-${s.id}`, label: `${i + 1}. ${text.spots[s.id].short ?? text.spots[s.id].name}` }))} />
+      </PageHero>
 
-      <div className={`${container} py-12`}>
-        <nav aria-label={t("guide.onThisPage")} className="flex flex-wrap gap-2">
-          {trips.map((s) => (
-            <a key={s.id} href={`#spot-${s.id}`} className="rounded-full border-2 border-navy bg-white px-4 py-2 font-bold hover:bg-yellow">
-              {text.spots[s.id].name}
-            </a>
+      <Section id="how" tone="cream" emoji="🧳" title={page.howTitle}>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {page.howPoints.map((p, i) => (
+            <li key={p} className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-soft)]">
+              <span aria-hidden="true" className="text-3xl">{TIP_EMOJI[i] ?? "✅"}</span>
+              <p className="mt-2 font-semibold leading-snug"><Emphasis text={p} /></p>
+            </li>
           ))}
-        </nav>
+        </ul>
+      </Section>
 
-        <div className="mt-8">
-          <LayeredMap center={{ lat: 43.5, lng: 78.0 }} zoom={8} fit title={page.title} layers={layers} labels={{ layers: t("guide.layers"), preview: t("guide.mapPreviewNote") }} />
-        </div>
+      <Section id="map" tone="sand" title={t("guide.mapTitle")} lead={t("guide.mapLeadTrips")}>
+        <GuideMap items={items} groups={[{ key: "trips", label: page.title, color: "coral" }]} title={page.title} labels={mapLabels(t)} center={{ lat: 43.5, lng: 78.0 }} zoom={8} alwaysLabels />
+      </Section>
 
-        <section className="mt-10 rounded-[var(--radius-card)] border-2 border-navy bg-grey p-6" aria-labelledby="how-to-go">
-          <h2 id="how-to-go" className="text-2xl">{page.howTitle}</h2>
-          <ul className="mt-4 space-y-2">
-            {page.howPoints.map((p) => (
-              <li key={p} className="flex gap-2">
-                <Check className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm text-navy-300">{t("guide.bookNote")}</p>
-          <Sources sources={[DOCS.parkFees, DOCS.parkRules]} t={t} className="mt-2" />
-        </section>
-
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          {trips.map((s) => (
-            <SpotCard key={s.id} spot={s} text={text.spots[s.id]} t={t} href={href} downtown={downtown}>
+      <Section id="trips" tone="cream" emoji="🚙" title={page.title}>
+        <div className="grid gap-6 lg:grid-cols-2">
+          {trips.map((s, i) => (
+            <SpotCard key={s.id} spot={s} text={text.spots[s.id]} n={i + 1} color="coral" photo={PHOTOS[s.id]} t={t} downtown={downtown}>
               <BookingLinks query={s.query} t={t} locale={locale} />
             </SpotCard>
           ))}
         </div>
-      </div>
+        <p className="mt-6 text-sm text-navy-300">{t("guide.bookNote")}</p>
+      </Section>
 
       <RelatedGuides t={t} href={href} current={PATH} />
     </>

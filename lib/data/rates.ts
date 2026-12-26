@@ -11,6 +11,9 @@ export interface Rates {
   /** Tenge for 1 unit of each currency. */
   USD: number;
   EUR: number;
+  /** Rouble and yuan, when the feed has them (for Russian and Chinese visitors). */
+  RUB?: number;
+  CNY?: number;
   /** Date the NBK set the rates, as published (e.g. "19.12.2026"). */
   date: string;
 }
@@ -27,7 +30,13 @@ export function parseNbkRates(xml: string): Rates | null {
   };
   const usd = get("USD");
   const eur = get("EUR");
-  return usd && eur ? { USD: usd.rate, EUR: eur.rate, date: usd.date } : null;
+  if (!usd || !eur) return null;
+  const out: Rates = { USD: usd.rate, EUR: eur.rate, date: usd.date };
+  const rub = get("RUB");
+  const cny = get("CNY");
+  if (rub) out.RUB = rub.rate;
+  if (cny) out.CNY = cny.rate;
+  return out;
 }
 
 async function fetchRates(): Promise<Rates> {

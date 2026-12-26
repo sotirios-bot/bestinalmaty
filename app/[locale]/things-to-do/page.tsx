@@ -1,20 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { GuideHeader } from "@/components/guide/GuideHeader";
 import { RelatedGuides } from "@/components/guide/RelatedGuides";
 import { SpotCard } from "@/components/guide/SpotCard";
-import { LayeredMap, type MapLayer } from "@/components/map/LayeredMap";
+import { GuideMap, type MapItem } from "@/components/map/GuideMap";
+import type { PinColor } from "@/components/map/pins";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { container } from "@/components/ui/styles";
-import { GUIDES_CHECKED, guidesText, SPOTS } from "@/content";
+import { stripEmphasis } from "@/components/ui/Emphasis";
+import { PageHero, QuickLinks } from "@/components/ui/PageHero";
+import { Photo } from "@/components/ui/Photo";
+import { Section } from "@/components/ui/Section";
+import { GUIDES_CHECKED, guidesText, PHOTOS, SPOTS } from "@/content";
 import { getHref } from "@/lib/city/links";
 import { getCity, getLocale, getT } from "@/lib/city/server";
 import { LANGUAGE_TAG } from "@/lib/i18n/locales";
 import { pageAlternates } from "@/lib/seo/alternates";
 import { breadcrumbs, guideJsonLd } from "@/lib/seo/jsonld";
+import { mapLabels } from "@/lib/ui/guide";
 
 const PATH = "/things-to-do";
+const GROUPS = [
+  { kind: "city", emoji: "🏙️", color: "coral" },
+  { kind: "mountains", emoji: "🏔️", color: "navy" },
+] as const satisfies readonly { kind: string; emoji: string; color: PinColor }[];
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = guidesText(await getLocale()).thingsToDo;
@@ -26,22 +34,15 @@ export default async function ThingsToDoPage() {
   const text = guidesText(locale);
   const page = text.thingsToDo;
   const downtown = { lng: city.map.center[0], lat: city.map.center[1] };
-  const groups = (["city", "mountains", "trip"] as const).map((kind) => ({ kind, title: page.groups[kind], spots: SPOTS.filter((s) => s.kind === kind) }));
-  const nearby = SPOTS.filter((s) => s.kind !== "trip");
-  const layers: MapLayer[] = [
-    ...(["city", "mountains"] as const).map((kind) => ({
-      key: kind,
-      label: page.groups[kind],
-      style: "sight" as const,
-      on: true,
-      items: nearby.flatMap((s) =>
-        s.kind === kind && s.lat !== undefined && s.lng !== undefined
-          ? [{ id: s.id, name: text.spots[s.id].short ?? text.spots[s.id].name, title: text.spots[s.id].name, lat: s.lat, lng: s.lng, comment: text.spots[s.id].summary, href: `#spot-${s.id}`, linkLabel: t("guide.open") }]
-          : [],
-      ),
-    })),
-    { key: "transit", label: t("guide.layerTransit"), style: "transit", items: [] },
-  ];
+  const nearby = GROUPS.flatMap((g) => SPOTS.filter((s) => s.kind === g.kind));
+  // One number per pin, in page order, so a card and its pin share it.
+  const numbers = new Map(nearby.filter((s) => s.lat !== undefined).map((s, i) => [s.id, i + 1]));
+  const items: MapItem[] = nearby.flatMap((s) =>
+    s.lat !== undefined && s.lng !== undefined
+      ? [{ id: s.id, n: numbers.get(s.id), name: text.spots[s.id].short ?? text.spots[s.id].name, group: s.kind, lat: s.lat, lng: s.lng, summary: stripEmphasis(text.spots[s.id].summary), href: `#spot-${s.id}` }]
+      : [],
+  );
+  const trips = SPOTS.filter((s) => s.kind === "trip");
 
   return (
     <>
@@ -51,52 +52,56 @@ export default async function ThingsToDoPage() {
           ...guideJsonLd(
             city,
             { path: href(PATH), title: page.title, description: page.metaDescription, language: LANGUAGE_TAG[locale], checked: GUIDES_CHECKED },
-            nearby.map((s) => ({ name: text.spots[s.id].name, anchor: `spot-${s.id}`, description: text.spots[s.id].summary, lat: s.lat, lng: s.lng })),
+            nearby.map((s) => ({ name: text.spots[s.id].name, anchor: `spot-${s.id}`, description: stripEmphasis(text.spots[s.id].summary), lat: s.lat, lng: s.lng })),
           ),
         ]}
       />
-      <GuideHeader t={t} title={page.title} lead={page.lead} homeHref={href("/")} checked={GUIDES_CHECKED} locale={locale} />
+      <PageHero crumbs={[{ name: t("nav.home"), href: href("/") }, { name: page.title }]} emoji="🎡" title={page.title} lead={page.lead} photo={PHOTOS["kok-tobe"]} photoAlt={text.spots["kok-tobe"].name}>
+        <QuickLinks
+          label={t("guide.onThisPage")}
+          items={[{ href: "#map", label: t("guide.map"), emoji: "🗺️" }, ...GROUPS.map((g) => ({ href: `#${g.kind}`, label: page.groups[g.kind], emoji: g.emoji })), { href: "#trip", label: page.groups.trip, emoji: "🚙" }]}
+        />
+      </PageHero>
 
-      <div className={`${container} py-12`}>
-        <nav aria-label={t("guide.onThisPage")} className="flex flex-wrap gap-2">
-          {groups.map((g) => (
-            <a key={g.kind} href={`#${g.kind}`} className="rounded-full border-2 border-navy bg-white px-4 py-2 font-bold hover:bg-yellow">
-              {g.title}
-            </a>
+      <Section id="map" tone="cream" title={t("guide.mapTitle")} lead={t("guide.mapLead")}>
+        <GuideMap
+          items={items}
+          groups={GROUPS.map((g) => ({ key: g.kind, label: page.groups[g.kind], color: g.color }))}
+          title={page.title}
+          labels={mapLabels(t)}
+          transit
+          center={{ lat: 43.2, lng: 76.98 }}
+          zoom={11}
+        />
+      </Section>
+
+      {GROUPS.map((g, gi) => (
+        <Section key={g.kind} id={g.kind} tone={gi % 2 ? "cream" : "sand"} emoji={g.emoji} title={page.groups[g.kind]}>
+          <div className="grid gap-6 lg:grid-cols-2">
+            {SPOTS.filter((s) => s.kind === g.kind).map((s) => (
+              <SpotCard key={s.id} spot={s} text={text.spots[s.id]} n={numbers.get(s.id)} color={g.color} photo={PHOTOS[s.id]} t={t} downtown={downtown} />
+            ))}
+          </div>
+        </Section>
+      ))}
+
+      <Section id="trip" tone="white" emoji="🚙" title={page.groups.trip} more={{ href: href("/day-trips"), label: t("nav.dayTrips") }}>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {trips.map((s) => (
+            <li key={s.id}>
+              <Link href={`${href("/day-trips")}#spot-${s.id}`} className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
+                <Photo photo={PHOTOS[s.id]} alt={text.spots[s.id].name} emoji="🚙" sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-[4/3] w-full" credit={false} />
+                <span className="flex flex-1 flex-col p-4">
+                  <span className="text-lg font-extrabold leading-snug">{text.spots[s.id].name}</span>
+                  <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-bold text-coral-700">
+                    {t("guide.dayTrip")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </span>
+              </Link>
+            </li>
           ))}
-        </nav>
-
-        <div className="mt-8">
-          <LayeredMap center={{ lat: 43.2, lng: 76.98 }} zoom={11} fit title={page.title} layers={layers} labels={{ layers: t("guide.layers"), preview: t("guide.mapPreviewNote") }} />
-        </div>
-
-        {groups.map((g) => (
-          <section key={g.kind} id={g.kind} className="mt-14 scroll-mt-24" aria-labelledby={`${g.kind}-title`}>
-            <h2 id={`${g.kind}-title`} className="text-3xl sm:text-4xl">{g.title}</h2>
-            {g.kind === "trip" ? (
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {g.spots.map((s) => (
-                  <li key={s.id}>
-                    <Link href={`${href("/day-trips")}#spot-${s.id}`} className="group flex h-full flex-col rounded-[var(--radius-card)] border-2 border-navy bg-white p-5 hover:bg-yellow">
-                      <span className="text-xl font-extrabold">{text.spots[s.id].name}</span>
-                      <span className="mt-2 text-navy-300 group-hover:text-navy">{text.spots[s.id].summary}</span>
-                      <span className="mt-auto inline-flex items-center gap-1 pt-3 font-bold underline">
-                        {t("guide.dayTrip")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="mt-6 grid gap-6 lg:grid-cols-2">
-                {g.spots.map((s) => (
-                  <SpotCard key={s.id} spot={s} text={text.spots[s.id]} t={t} href={href} downtown={downtown} />
-                ))}
-              </div>
-            )}
-          </section>
-        ))}
-      </div>
+        </ul>
+      </Section>
 
       <RelatedGuides t={t} href={href} current={PATH} />
     </>

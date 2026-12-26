@@ -1,103 +1,117 @@
-import { Banknote, CalendarDays, Clock, CloudSun, DollarSign, Euro, Languages, Phone, Users } from "lucide-react";
-import { container } from "@/components/ui/styles";
+import { Section } from "@/components/ui/Section";
 import type { Locale } from "@/config/cities/schema";
 import { cityFacts } from "@/content";
 import { tengeRates } from "@/lib/data/rates";
 import { weather, weatherKind } from "@/lib/data/weather";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
-import { CostOfLiving, Converter } from "./CurrencyTools";
+import { CostOfLiving, MoneyConverter } from "./CurrencyTools";
 import { LocalTime } from "./LocalTime";
 
-function Tile({ icon, label, children, note }: { icon: React.ReactNode; label: string; children: React.ReactNode; note?: React.ReactNode }) {
+const SKY_EMOJI: Record<string, string> = { thunder: "⛈️", sleet: "🌨️", snow: "❄️", rain: "🌧️", fog: "🌫️", clear: "☀️", fair: "🌤️", partlycloudy: "⛅", cloudy: "☁️" };
+/** The currency a visitor most likely carries, by page language. */
+const HOME_CURRENCY: Record<string, string> = { en: "USD", ru: "RUB", zh: "CNY" };
+
+function Fact({ emoji, label, children, note, tone }: { emoji: string; label: string; children: React.ReactNode; note?: React.ReactNode; tone: string }) {
   return (
-    <div className="flex flex-col rounded-[var(--radius-card)] border-2 border-navy bg-white p-5">
-      <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
-        {icon}
+    <li className={`flex flex-col rounded-[var(--radius-card)] p-5 ${tone}`}>
+      <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest">
+        <span aria-hidden="true" className="text-xl">{emoji}</span>
         {label}
       </p>
       <div className="mt-2 text-3xl font-extrabold">{children}</div>
       {note && <p className="mt-auto pt-2 text-sm text-navy-300">{note}</p>}
-    </div>
+    </li>
   );
 }
 
-const Src = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a href={href} target="_blank" rel="noopener" className="underline">{children}</a>
-);
-
-/** Homepage card above the footer: nine quick facts and a short history. */
+/** Homepage: live time, weather and money in the city, plus a few quick facts. */
 export async function AboutCity({ t, cityName, lat, lng, timeZone, locale }: { t: Translator; cityName: string; lat: number; lng: number; timeZone: string; locale: Locale }) {
   const f = cityFacts(locale);
   const [w, rates] = await Promise.all([weather(lat, lng, timeZone), tengeRates()]);
   const sky = (symbol: string) => {
     const k = weatherKind(symbol);
-    return k ? t(`about.sky.${k}` as MessageKey) : "";
+    return k ? { label: t(`about.sky.${k}` as MessageKey), emoji: SKY_EMOJI[k] } : null;
   };
   const deg = (c: number) => `${c > 0 ? "+" : ""}${c}°`;
-  const dayName = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
-  const unavailable = <span className="text-lg font-semibold text-navy-300">{t("about.unavailable")}</span>;
-  const met = <Src href="https://www.met.no/en">{t("about.weatherCredit")}</Src>;
-  const nbk = <Src href="https://nationalbank.kz/en">{t("about.ratesCredit")}</Src>;
-  const ico = "h-4 w-4";
+  const dayName = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+  const now = w ? sky(w.now.symbol) : null;
+  const money = rates ? Object.fromEntries((["USD", "EUR", "RUB", "CNY"] as const).flatMap((c) => (rates[c] ? [[c, rates[c]!]] : []))) : null;
 
   return (
-    <section className="border-t-2 border-navy bg-yellow py-16" aria-labelledby="about-city">
-      <div className={container}>
-        <h2 id="about-city" className="text-3xl sm:text-4xl">{t("about.cardTitle", { city: cityName })}</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Tile icon={<Users className={ico} aria-hidden="true" />} label={t("about.population")} note={<>{t("about.populationAsOf", { date: f.population.asOf })} · <Src href={f.population.source}>stat.gov.kz</Src></>}>
-            {f.population.value}
-          </Tile>
-          <Tile icon={<CloudSun className={ico} aria-hidden="true" />} label={t("about.weather")} note={w ? <>{sky(w.now.symbol)}{sky(w.now.symbol) ? " · " : ""}{met}</> : met}>
-            {w ? `${deg(w.now.tempC)}C` : unavailable}
-          </Tile>
-          <Tile icon={<CalendarDays className={ico} aria-hidden="true" />} label={t("about.forecast")} note={met}>
-            {w && w.days.length ? (
-              <ul className="space-y-1 text-base font-semibold">
-                {w.days.map((d) => (
-                  <li key={d.date} className="flex justify-between gap-3">
-                    <span className="w-24 shrink-0">{dayName(d.date)}</span>
-                    <span className="flex-1 truncate font-normal">{sky(d.symbol)}</span>
-                    <span className="tabular-nums">{deg(d.maxC)} / {deg(d.minC)}</span>
+    <Section id="about-city" tone="sand" emoji="🏙️" eyebrow={t("about.eyebrow")} title={t("about.cardTitle", { city: cityName })} lead={t("about.cardLead")}>
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-yellow via-yellow-100 to-coral-100 p-6 shadow-[var(--shadow-soft)] sm:p-8 lg:col-span-3">
+          <div className="flex flex-wrap items-start justify-between gap-6">
+            <div>
+              <p className="text-sm font-extrabold uppercase tracking-widest">🕐 {t("about.localTime")}</p>
+              <p className="mt-1 text-6xl font-extrabold tabular-nums sm:text-7xl"><LocalTime timeZone={timeZone} locale={locale} /></p>
+              <p className="mt-1 font-semibold">{t("about.timeZone")}</p>
+            </div>
+            <div className="sm:text-right">
+              <p className="text-sm font-extrabold uppercase tracking-widest">{t("about.weather")}</p>
+              {w ? (
+                <>
+                  <p className="mt-1 text-6xl font-extrabold sm:text-7xl">
+                    {now && <span aria-hidden="true" className="mr-2 text-5xl">{now.emoji}</span>}
+                    {deg(w.now.tempC)}
+                  </p>
+                  {now && <p className="mt-1 font-semibold">{now.label}</p>}
+                </>
+              ) : (
+                <p className="mt-2 font-semibold text-navy-300">{t("about.unavailable")}</p>
+              )}
+            </div>
+          </div>
+          {w && w.days.length > 0 && (
+            <ul className="mt-8 grid grid-cols-3 gap-3" aria-label={t("about.forecast")}>
+              {w.days.map((d) => {
+                const s = sky(d.symbol);
+                return (
+                  <li key={d.date} className="rounded-2xl bg-white/70 p-3 text-center backdrop-blur">
+                    <p className="text-sm font-bold capitalize">{dayName(d.date)}</p>
+                    <p className="mt-1 text-3xl" aria-hidden="true">{s?.emoji ?? "🌡️"}</p>
+                    {s && <p className="sr-only">{s.label}</p>}
+                    <p className="mt-1 font-extrabold tabular-nums">{deg(d.maxC)} <span className="font-semibold text-navy-300">{deg(d.minC)}</span></p>
                   </li>
-                ))}
-              </ul>
-            ) : (
-              unavailable
-            )}
-          </Tile>
-          <Tile icon={<Banknote className={ico} aria-hidden="true" />} label={t("about.costOfLiving")} note={<>{f.costOfLiving.note} · <Src href={f.costOfLiving.source}>{f.costOfLiving.sourceLabel}</Src></>}>
-            <CostOfLiving usd={f.costOfLiving.usd} rates={rates} labels={{ perMonth: t("about.perMonth"), toggle: t("about.currency") }} locale={locale} />
-          </Tile>
-          <Tile icon={<DollarSign className={ico} aria-hidden="true" />} label={t("about.usd")} note={rates ? <>{t("about.ratesDate", { date: rates.date })} · {nbk}</> : nbk}>
-            {rates ? <Converter symbol="$" code="USD" rate={rates.USD} label={t("about.amountIn", { currency: "USD" })} locale={locale} /> : unavailable}
-          </Tile>
-          <Tile icon={<Euro className={ico} aria-hidden="true" />} label={t("about.eur")} note={rates ? <>{t("about.ratesDate", { date: rates.date })} · {nbk}</> : nbk}>
-            {rates ? <Converter symbol="€" code="EUR" rate={rates.EUR} label={t("about.amountIn", { currency: "EUR" })} locale={locale} /> : unavailable}
-          </Tile>
-          <Tile icon={<Languages className={ico} aria-hidden="true" />} label={t("about.languages")} note={f.languages.note}>
-            {f.languages.value}
-          </Tile>
-          <Tile icon={<Clock className={ico} aria-hidden="true" />} label={t("about.localTime")} note={<Src href="https://www.timeanddate.com/worldclock/converter.html">{t("about.timeZone")}</Src>}>
-            <LocalTime timeZone={timeZone} locale={locale} />
-          </Tile>
-          <Tile icon={<Phone className={ico} aria-hidden="true" />} label={t("about.emergency")} note={t("about.emergencyNote")}>
-            <a href="tel:112" className="hover:underline">112</a>
-          </Tile>
+                );
+              })}
+            </ul>
+          )}
+          <p className="mt-4 text-xs text-navy-300">{t("about.weatherCredit")}</p>
         </div>
 
-        <div className="mt-6 rounded-[var(--radius-card)] border-2 border-navy bg-white p-6 sm:p-8">
-          <h3 className="text-2xl">{t("about.historyTitle", { city: cityName })}</h3>
-          <div className="mt-4 max-w-3xl space-y-6">
-            {f.history.map((p) => (
-              <div key={p.title}>
-                <h4 className="text-lg font-extrabold">{p.title}</h4>
-                <p className="mt-2 text-lg leading-relaxed">{p.text}</p>
-              </div>
-            ))}
+        <div className="rounded-[2rem] border border-line bg-white p-6 shadow-[var(--shadow-soft)] sm:p-8 lg:col-span-2">
+          <p className="text-sm font-extrabold uppercase tracking-widest">💱 {t("about.moneyTitle")}</p>
+          <p className="mt-1 text-navy-300">{t("about.moneyLead")}</p>
+          <div className="mt-4">
+            {money ? (
+              <MoneyConverter
+                rates={money}
+                initial={HOME_CURRENCY[locale] ?? "USD"}
+                locale={locale}
+                labels={{ amount: t("about.amount"), currency: t("about.currency"), rate: t("about.ratesDate", { date: rates!.date }) }}
+              />
+            ) : (
+              <p className="font-semibold text-navy-300">{t("about.unavailable")}</p>
+            )}
           </div>
         </div>
       </div>
-    </section>
+
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Fact emoji="👥" label={t("about.population")} note={t("about.populationAsOf", { date: f.population.asOf })} tone="bg-white border border-line">
+          {f.population.value}
+        </Fact>
+        <Fact emoji="🗣️" label={t("about.languages")} note={f.languages.note} tone="bg-coral-50">
+          <span className="text-2xl">{f.languages.value}</span>
+        </Fact>
+        <Fact emoji="💵" label={t("about.costOfLiving")} note={f.costOfLiving.note} tone="bg-yellow-100">
+          <CostOfLiving usd={f.costOfLiving.usd} rates={rates} perMonth={t("about.perMonth")} locale={locale} />
+        </Fact>
+        <Fact emoji="🚨" label={t("about.emergency")} note={t("about.emergencyNote")} tone="bg-navy-50">
+          <a href="tel:112" className="hover:underline">112</a>
+        </Fact>
+      </ul>
+    </Section>
   );
 }

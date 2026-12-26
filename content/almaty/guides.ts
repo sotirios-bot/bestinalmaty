@@ -12,7 +12,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
  * Where sources disagree, the text says so or uses the safer wording.
  */
 
-/** When the facts on the guide pages were last checked against their sources. */
+/** When the facts on the guide pages were last checked against their sources (JSON-LD only, not shown). */
 export const GUIDES_CHECKED = "2026-12";
 
 /** Source labels are publisher names, which read the same in every language. */
@@ -47,7 +47,8 @@ export const DOCS = {
 export const SPOTS: SpotData[] = [
   // ── In the city ──
   { id: "panfilov-park", kind: "city", lat: 43.258708, lng: 76.952897, query: "Ascension Cathedral, Panfilov Park, Almaty", area: "panfilov-park", sources: [va("activity/svyato-voznesenskij-kafedralnyj-sobor/"), va("activity/park-im-28-gvardejczev-panfilovczev/")] },
-  { id: "green-bazaar", kind: "city", query: "Green Bazaar, Almaty", area: "green-bazaar", sources: [va("activity/zelyonyj-bazar/")] },
+  // visitalmaty.kz gives no point: this is the centre of the market area in neighbourhoods.ts (approximate).
+  { id: "green-bazaar", kind: "city", lat: 43.266, lng: 76.953, query: "Green Bazaar, Almaty", area: "green-bazaar", sources: [va("activity/zelyonyj-bazar/")] },
   { id: "arbat", kind: "city", lat: 43.261629, lng: 76.94068, query: "Arbat, Zhibek Zholy Street, Almaty", area: "arbat", sources: [va("activity/arbat-almaty/")] },
   { id: "kok-tobe", kind: "city", lat: 43.234048, lng: 76.975698, query: "Kok-Tobe, Almaty", area: "kok-tobe", sources: [va("activity/telebashnya-kok-tobe/"), DOCS.top10, DOCS.tourism2025] },
   { id: "republic-square", kind: "city", lat: 43.238525, lng: 76.945611, query: "Independence Monument, Republic Square, Almaty", area: "republic-square", sources: [va("activity/monument-nezavisimosti/")] },
@@ -142,6 +143,8 @@ export const spotById = (id: string) => SPOTS.find((s) => s.id === id);
 
 /** The areas on the Where to stay page, in order (slugs from neighbourhoods.ts). */
 export const STAY_AREAS = ["golden-square", "arbat", "panfilov-park", "esentai", "samal", "medeu", "airport"];
+/** Other neighbourhoods on the same page, in short. The rest of neighbourhoods.ts are sights, on Things to do. */
+export const OTHER_AREAS = ["koktem", "gorny-gigant", "remizovka", "botanical-garden", "sairan", "almaty-1"];
 
 export interface BookingPlatform {
   key: string;
@@ -172,7 +175,6 @@ export const BOOKING_PLATFORMS: BookingPlatform[] = [
 /** A link under a guide section: a brand or site name, or a message key for one that needs translating. */
 export type SectionLink = { url: string } & ({ name: string } | { label: MessageKey });
 
-const MFA_VISAS = "https://www.gov.kz/org/mfa/press/article/details/6764?lang=en";
 const AIRPORT_SOURCES = [
   gov("org/almaty/press/news/details/782791?lang=ru"),
   qz("new-terminal-at-almaty-airport-to-handle-international-flights-8542f3"),
@@ -188,26 +190,11 @@ const SHYMBULAK_SOURCES = [
 /**
  * Links and sources for the sections of the First-time and Getting around
  * pages, by section id. They are the same in every language, so the text
- * files only hold the words.
+ * files only hold the words. Links are shown; sources are kept as a record
+ * of where each fact comes from (not shown).
  */
 export const SECTION_EXTRAS: Record<string, { links?: SectionLink[]; sources?: Source[] }> = {
   // ── First-time visitors ──
-  visas: {
-    links: [
-      { label: "guide.visaTable", url: MFA_VISAS },
-      { name: "QazETA", url: "https://qazeta.kz" },
-    ],
-    sources: [
-      gov("org/mfa/press/article/details/6764?lang=en"),
-      gov("org/migration/press/news/details/494569?lang=ru"),
-      gov("org/mfa/press/news/details/650585?lang=ru"),
-      gov("org/mfa-london/press/article/details/7002?lang=en"),
-      gov("org/mfa/press/news/details/1341399?lang=en"),
-      gov("org/mfa-frankfurt/press/news/details/1327269?lang=ru"),
-      gov("org/mfa-dubai/press/article/details/223702?lang=en"),
-      gov("org/mfa/press/article/details/6717?lang=ru"),
-    ],
-  },
   arrival: { sources: AIRPORT_SOURCES },
   money: { sources: [gov("org/mti/press/news/details/849375?lang=ru")] },
   phone: {
@@ -224,14 +211,6 @@ export const SECTION_EXTRAS: Record<string, { links?: SectionLink[]; sources?: S
   time: { sources: [gov("org/mti/press/news/details/688998?lang=ru"), gov("org/enbek/documents/details/1034069?lang=ru")] },
 
   // ── Getting around ──
-  metro: { sources: [gov("org/almaty/press/news/details/1340509?lang=ru")] },
-  buses: {
-    links: [
-      { name: "Onay", url: "https://onay.kz" },
-      { name: "2GIS", url: "https://2gis.kz/almaty" },
-    ],
-    sources: [gov("org/almaty/press/news/details/819965?lang=ru"), gov("org/almaty/activities/7200?lang=ru"), DOCS.plan, gov("org/almaty/press/news/details/873024?lang=ru")],
-  },
   taxis: {
     links: [
       { name: "Yandex Go", url: "https://taxi.yandex.kz" },
@@ -249,27 +228,6 @@ export const SECTION_EXTRAS: Record<string, { links?: SectionLink[]; sources?: S
     sources: [DOCS.transport, qz("almaty-1-railway-station-upgraded-to-serve-10000-passengers-daily-58f00e"), gov("org/transport/press/news/details/1327664?lang=ru")],
   },
 };
-
-/** Sources for the seasons on the First-time page (the climate table has its own). */
-export const SEASON_SOURCES: Source[] = [
-  DOCS.genplan,
-  DOCS.tourism2025,
-  qz("shymbulak-named-most-popular-cis-ski-resort-for-winter-holidays_a4016853"),
-  gov("org/almaty/press/news/details/676411?lang=ru"),
-  qz("rebirth-of-medeu-how-almaty-is-restoring-worlds-highest-ice-rink-eb2a55"),
-];
-
-/** Useful phrases: Kazakh and Russian, with a simple Latin spelling. The meaning is translated per language. */
-export const PHRASES: { kk: string; kkLatin: string; ru: string; ruLatin: string }[] = [
-  { kk: "Сәлеметсіз бе", kkLatin: "Salemetsiz be", ru: "Здравствуйте", ruLatin: "Zdravstvuyte" },
-  { kk: "Рақмет", kkLatin: "Rakhmet", ru: "Спасибо", ruLatin: "Spasibo" },
-  { kk: "Иә / Жоқ", kkLatin: "Iya / Zhok", ru: "Да / Нет", ruLatin: "Da / Net" },
-  { kk: "Кешіріңіз", kkLatin: "Keshiriniz", ru: "Извините", ruLatin: "Izvinite" },
-  { kk: "Қанша тұрады?", kkLatin: "Kansha turady?", ru: "Сколько стоит?", ruLatin: "Skolko stoit?" },
-  { kk: "… қайда?", kkLatin: "… kaida?", ru: "Где …?", ruLatin: "Gde …?" },
-  { kk: "Түсінбеймін", kkLatin: "Tusinbeimin", ru: "Я не понимаю", ruLatin: "Ya ne ponimayu" },
-  { kk: "Сау болыңыз", kkLatin: "Sau bolynyz", ru: "До свидания", ruLatin: "Do svidaniya" },
-];
 
 /**
  * Long-term monthly averages for the city, as printed in the Almaty General

@@ -1,99 +1,129 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { BadgeCheck, Bot, Check, Code2, LayoutGrid, Search } from "lucide-react";
-import { ClaimSearch } from "@/components/forms/ClaimSearch";
-import { Emphasis, stripEmphasis } from "@/components/ui/Emphasis";
-import { btn, card, container } from "@/components/ui/styles";
+import { Check } from "lucide-react";
+import { SocialIcon } from "@/components/brand/SocialIcon";
+import { BriefForm, ChoosePackage, type BriefLabels, type PackageKey } from "@/components/business/BriefForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { PageHero } from "@/components/ui/PageHero";
+import { EmojiBubble, Section } from "@/components/ui/Section";
+import { btn } from "@/components/ui/styles";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
-import type { MessageKey } from "@/lib/i18n/messages";
+import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { pageAlternates } from "@/lib/seo/alternates";
+import { breadcrumbs } from "@/lib/seo/jsonld";
+import { whatsappUrl } from "@/lib/whatsapp";
+
+const PATH = "/for-business";
+const PACKAGES = [
+  { key: "video", emoji: "🎬", tone: "coral", points: 4 },
+  { key: "reels", emoji: "📱", tone: "yellow", points: 3 },
+] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t("business.title"), description: stripEmphasis(t("business.metaDescription")), alternates: await pageAlternates("/for-business") };
+  return { title: t("business.metaTitle"), description: t("business.metaDescription"), alternates: await pageAlternates(PATH) };
 }
 
-const HOW = [
-  { n: 1, Icon: Search },
-  { n: 2, Icon: Code2 },
-  { n: 3, Icon: Bot },
-  { n: 4, Icon: LayoutGrid },
-] as const;
+/** "What happens next": the same four steps before and after sending. */
+const briefSteps = (t: Translator) => ([1, 2, 3, 4] as const).map((n) => ({ title: t(`business.steps.s${n}Title`), body: t(`business.steps.s${n}Body`) }));
 
-export default async function ForBusiness() {
+function briefLabels(t: Translator): BriefLabels {
+  const f = (k: string) => t(`business.form.${k}` as MessageKey);
+  const packages: Record<PackageKey, string> = { video: t("business.video.name"), reels: t("business.reels.name"), unsure: f("unsure") };
+  return {
+    package: f("package"),
+    packages,
+    name: f("name"),
+    type: f("type"),
+    typePlaceholder: f("typePlaceholder"),
+    location: f("location"),
+    locationHelp: f("locationHelp"),
+    useLocation: f("useLocation"),
+    locating: f("locating"),
+    locationError: f("locationError"),
+    locationInvalid: f("locationInvalid"),
+    idea: f("idea"),
+    ideaPlaceholder: f("ideaPlaceholder"),
+    social: f("social"),
+    contact: f("contact"),
+    optional: f("optional"),
+    required: f("required"),
+    preview: f("preview"),
+    send: f("send"),
+    noNumber: f("noNumber"),
+    copy: f("copy"),
+    copied: f("copied"),
+    sentTitle: f("sentTitle"),
+    sentBody: f("sentBody"),
+    sendAgain: f("sendAgain"),
+    edit: f("edit"),
+    msg: { hello: f("msgHello"), package: f("package"), name: f("name"), type: f("msgType"), location: f("location"), idea: f("msgIdea"), social: f("msgSocial"), contact: f("msgContact") },
+  };
+}
+
+export default async function ForBusinessPage() {
   const [city, t, href] = await Promise.all([getCity(), getT(), getHref()]);
-  const price = city.paidPriceKZT ? new Intl.NumberFormat("en", { style: "currency", currency: "KZT", maximumFractionDigits: 0 }).format(city.paidPriceKZT) : null;
-  const features = (k: "free" | "paid", n: number) => Array.from({ length: n }, (_, i) => t(`business.${k}.f${i + 1}` as MessageKey));
+  const steps = briefSteps(t);
+  const chat = whatsappUrl(city.whatsapp);
+
   return (
     <>
-      <section className="border-b-2 border-navy bg-yellow">
-        <div className={`${container} py-12 sm:py-16`}>
-          <h1 className="max-w-3xl text-5xl sm:text-6xl">{t("business.title")}</h1>
-          <p className="mt-4 max-w-2xl text-xl font-medium"><Emphasis text={t("business.lead")} /></p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={href("/list")} className={btn.primary} prefetch={false}>{t("business.ctaNew")}</Link>
-            <a href="#claim" className={btn.ghost}>{t("business.ctaClaim")}</a>
-          </div>
+      <JsonLd data={breadcrumbs(city, [{ name: t("nav.home"), path: href("/") }, { name: t("business.title"), path: href(PATH) }])} />
+      <PageHero crumbs={[{ name: t("nav.home"), href: href("/") }, { name: t("business.title") }]} emoji="🎬" title={t("business.title")} lead={t("business.lead")}>
+        <div className="flex flex-wrap gap-3">
+          <a href="#brief" className={`${btn.primary} px-6 py-3 text-lg`}>{t("business.ctaBrief")}</a>
+          <a href="#packages" className={`${btn.ghost} px-6 py-3 text-lg`}>{t("business.ctaPackages")}</a>
         </div>
-      </section>
-      <div className={`${container} py-14`}>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <section className={`${card} p-6 sm:p-8`}>
-            <p className="text-sm font-bold uppercase tracking-widest">{t("business.freeName")}</p>
-            <h2 className="mt-1 text-3xl">{t("business.freeTitle")}</h2>
-            <p className="mt-1 text-2xl font-extrabold">{t("business.freePrice")}</p>
-            <ul className="mt-6 space-y-3">
-              {features("free", 4).map((f) => (
-                <li key={f} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />{f}</li>
-              ))}
-            </ul>
-            <Link href={href("/list")} className={`${btn.ghost} mt-8`} prefetch={false}>{t("business.ctaNew")}</Link>
-          </section>
-          <section className="rounded-[var(--radius-card)] border-2 border-navy bg-navy p-6 text-white shadow-[var(--shadow-pop)] sm:p-8 on-navy">
-            <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-yellow"><BadgeCheck className="h-5 w-5" aria-hidden="true" /> {t("business.paidName")}</p>
-            <h2 className="mt-1 text-3xl text-yellow">{t("business.paidTitle")}</h2>
-            <p className="mt-1 text-2xl font-extrabold">{price ? t("business.paidPrice", { price }) : t("business.paidPriceTbd")}</p>
-            <ul className="mt-6 space-y-3">
-              {features("paid", 6).map((f) => (
-                <li key={f} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-yellow" aria-hidden="true" />{f}</li>
-              ))}
-            </ul>
-            <Link href={href("/list")} className={`${btn.yellow} mt-8`} prefetch={false}>{t("business.ctaNew")}</Link>
-          </section>
+      </PageHero>
+
+      <Section id="packages" tone="cream" eyebrow={t("business.packagesEyebrow")} title={t("business.packagesTitle")} lead={t("business.packagesNote")}>
+        <div className="grid gap-6 md:grid-cols-2">
+          {PACKAGES.map((p) => (
+            <article key={p.key} className="flex flex-col rounded-[2rem] border border-line bg-white p-6 shadow-[var(--shadow-soft)] sm:p-8">
+              <EmojiBubble emoji={p.emoji} tone={p.tone} size="lg" />
+              <h3 className="mt-5 text-3xl">{t(`business.${p.key}.name`)}</h3>
+              <p className="mt-2 text-lg text-navy-300">{t(`business.${p.key}.lead`)}</p>
+              <ul className="mt-5 space-y-3">
+                {Array.from({ length: p.points }, (_, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow">
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="font-semibold">{t(`business.${p.key}.p${i + 1}` as MessageKey)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto pt-8">
+                <ChoosePackage pkg={p.key} label={t("business.choose")} className={`${p.key === "video" ? btn.primary : btn.yellow} w-full px-6 py-3 text-lg`} />
+              </div>
+            </article>
+          ))}
         </div>
+      </Section>
 
-        <section className="mt-16" aria-labelledby="how">
-          <h2 id="how" className="text-3xl sm:text-4xl">{t("business.howTitle")}</h2>
-          <ul className="mt-6 grid gap-6 md:grid-cols-2">
-            {HOW.map(({ n, Icon }) => (
-              <li key={n} className="flex gap-4 rounded-[var(--radius-card)] border-2 border-navy p-6">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-navy bg-yellow">
-                  <Icon className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-xl">{t(`business.how.h${n}Title` as MessageKey)}</h3>
-                  <p className="mt-1 text-lg"><Emphasis text={t(`business.how.h${n}Body` as MessageKey)} /></p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <Section id="how" tone="sand" emoji="🗓️" eyebrow={t("business.howEyebrow")} title={t("business.howTitle")}>
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((s, i) => (
+            <li key={s.title} className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-soft)]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-coral text-xl font-extrabold">{i + 1}</span>
+              <h3 className="mt-4 text-xl">{s.title}</h3>
+              <p className="mt-2 text-navy-300">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
-        <section id="claim" className={`${card} mt-14 scroll-mt-24 p-6 sm:p-8`}>
-          <h2 className="text-3xl">{t("business.claimSearch")}</h2>
-          <p className="mt-1 text-navy-300">{t("business.claimSearchHelp")}</p>
-          <div className="mt-5">
-            <ClaimSearch claimPrefix={href("/claim/")} placeholder={t("search.placeholder")} claimLabel={t("listing.claimCta")} claimedLabel={t("common.claimed")} noneLabel={t("business.claimNone")} addLabel={t("business.ctaNew")} addHref={href("/list")} />
-          </div>
-        </section>
-
-        <section className="mt-14 rounded-[var(--radius-card)] bg-yellow p-6 sm:p-8">
-          <h2 className="text-3xl">{t("business.collaborateTitle")}</h2>
-          <p className="mt-2 max-w-2xl">{t("business.collaborateBody")}</p>
-          <Link href={href("/contact")} className={`${btn.primary} mt-5`}>{t("business.collaborateCta")}</Link>
-        </section>
-      </div>
+      <Section id="brief" tone="coral" emoji="✍️" eyebrow={t("business.briefEyebrow")} title={t("business.briefTitle")} lead={t("business.briefLead")}>
+        <BriefForm labels={briefLabels(t)} whatsapp={city.whatsapp} steps={steps} />
+        {chat && (
+          <p className="mt-10 flex flex-wrap items-center gap-3 text-lg font-semibold">
+            {t("business.questions")}
+            <a href={chat} target="_blank" rel="noopener" className={btn.ghost}>
+              <SocialIcon network="whatsapp" className="h-5 w-5" /> {t("contact.whatsapp")}
+            </a>
+          </p>
+        )}
+      </Section>
     </>
   );
 }

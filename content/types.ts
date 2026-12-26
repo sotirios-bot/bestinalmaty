@@ -1,12 +1,3 @@
-export interface CategoryCopy {
-  /** One sentence under the H1. Unique per category; written for people first, search second. */
-  subtitle: string;
-  /** Meta description (aim for 120–160 characters). */
-  metaDescription: string;
-  /** Exactly five. Wrap key phrases of answers in **double asterisks**. */
-  faqs: { q: string; a: string }[];
-}
-
 export interface NeighbourhoodSeed {
   slug: string;
   name: string;
@@ -31,8 +22,8 @@ export interface CityFacts {
   costOfLiving: { usd: number; note: string; sourceLabel: string; source: string };
   /** Short "languages spoken" line. */
   languages: { value: string; note: string };
-  /** Three short paragraphs. Plain text. */
-  history: { title: string; text: string }[];
+  /** Short history as a timeline, oldest first. `photo` is a key in photos.ts. */
+  timeline: { year: string; emoji: string; title: string; text: string; photo?: string }[];
 }
 
 export interface UsefulLink {
@@ -45,14 +36,12 @@ export interface UsefulLink {
 export interface UsefulInfo {
   sections: {
     key: string;
+    emoji: string;
     title: string;
-    /** Short bullet points. */
+    /** Short points; **bold** marks the part to notice first. */
     points: string[];
     links?: UsefulLink[];
-    /** Small illustration shown with the section. */
     image?: "plug";
-    /** Small print, e.g. where a figure comes from. */
-    source?: { label: string; url: string };
   }[];
 }
 
@@ -69,7 +58,6 @@ export interface NeighbourhoodText {
  * English files; links, numbers and slugs stay as they are.
  */
 export interface ContentTranslation {
-  categories: Record<string, CategoryCopy>;
   neighbourhoods: Record<string, NeighbourhoodText>;
   useful: UsefulInfo;
   facts: CityFacts;
@@ -115,7 +103,7 @@ export interface SpotText {
   facts?: { label: string; value: string }[];
 }
 
-/** A section of the First-time or Getting around page. Its links and sources are in SECTION_EXTRAS (guides.ts), by id. */
+/** A section of the First-time or Getting around page. Its links are in SECTION_EXTRAS (guides.ts), by id. **Bold** marks the key words. */
 export interface GuideSection {
   id: string;
   title: string;
@@ -155,8 +143,26 @@ export interface GuidesText {
   firstTime: PageIntro & {
     sections: GuideSection[];
     when: { title: string; lead: string; seasons: Season[]; climateTitle: string; climateNote: string; month: string; high: string; low: string; rain: string };
-    phrases: { title: string; lead: string; meaning: string; kazakh: string; russian: string; meanings: string[] };
   };
   whereToStay: PageIntro & { mapTitle: string; areasTitle: string; areas: Record<string, AreaText> };
-  gettingAround: PageIntro & { sections: GuideSection[] };
+  gettingAround: PageIntro & {
+    /** The top of the page: the trips people ask about most, each with a short answer. `href` is a section on the page. */
+    quick: { emoji: string; q: string; a: string; href: string }[];
+    sections: GuideSection[];
+  };
 }
+
+/** A free-licensed photo saved in public/photos (credit shown on the image). */
+export interface Photo {
+  /** Path under public, e.g. "/photos/kok-tobe.jpg". */
+  src: string;
+  /** Author, as the licence asks. */
+  credit: string;
+  /** Short licence name, e.g. "CC BY-SA 4.0". */
+  license: string;
+  /** The photo's page on Wikimedia Commons. */
+  source: string;
+  /** CSS object-position, when the subject isn't centred. */
+  position?: string;
+}
+

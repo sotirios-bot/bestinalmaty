@@ -17,10 +17,16 @@ describe("legal drafts", () => {
   });
 
   it("show TBD values clearly instead of inventing them", () => {
-    const vars = legalVariables(almaty);
-    expect(vars.contactEmail).toMatch(/to be confirmed/);
-    expect(vars.priceText).toMatch(/to be confirmed/);
-    expect(legalVariables({ ...almaty, paidPriceKZT: 120000 }).priceText).toBe("120,000 KZT per year");
+    expect(legalVariables({ ...almaty, whatsapp: null }).whatsapp).toMatch(/to be confirmed/);
+    expect(legalVariables({ ...almaty, whatsapp: "77012345678" }).whatsapp).toBe("+7 701 234 56 78");
+  });
+
+  it("give WhatsApp as the only way to reach us, with no email", () => {
+    for (const doc of DOCS) {
+      const { body } = prepareLegal(read(doc), almaty, doc);
+      expect(body).toContain("WhatsApp");
+      expect(body).not.toMatch(/e-?mail/i);
+    }
   });
 
   it("fail loudly on unknown placeholders", () => {

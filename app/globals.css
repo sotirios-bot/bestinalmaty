@@ -6,22 +6,34 @@
  *  - never white text on yellow.
  */
 @theme {
-  --color-yellow: #fec50c;
-  --color-yellow-600: #e0ab00; /* hover/pressed on yellow surfaces (still navy text) */
+  /* Three brand colours: navy ink, sun yellow and a warm coral. */
   --color-navy: #0b1f33;
   --color-navy-700: #16314d; /* raised surfaces in dark sections */
-  --color-navy-300: #5b6b7c; /* secondary text on white: 5.6:1 */
-  --color-grey: #f4f4f2;
-  --color-line: #dedcd6; /* hairlines on white/grey */
+  --color-navy-300: #5b6b7c; /* secondary text on cream and white: 5.2:1 */
+  --color-navy-50: #eef2f6;
+  --color-yellow: #fec50c;
+  --color-yellow-600: #e0ab00; /* hover on yellow surfaces (still navy text) */
+  --color-yellow-100: #fff1bf;
+  --color-coral: #f07c5c; /* fills only, with navy text (6.2:1); never white text */
+  --color-coral-700: #b5452a; /* coral text on cream or white: 5.2:1 */
+  --color-coral-100: #ffe1d6;
+  --color-coral-50: #fff3ee;
+  /* Warm neutrals */
+  --color-cream: #fff8ef; /* page background */
+  --color-sand: #f6ecdf; /* alternate sections */
+  --color-grey: #f4efe7;
+  --color-line: #eadfce; /* hairlines */
   --color-white: #ffffff;
 
   /* Inter has no Chinese: Chinese text falls through to the system's own CJK fonts (no download). */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
 
-  --radius-card: 1.25rem;
+  --radius-card: 1.5rem;
   --radius-pill: 999px;
 
-  --shadow-pop: 0 6px 0 0 var(--color-navy); /* playful offset shadow, Pin Bold feel */
+  --shadow-soft: 0 1px 2px rgb(11 31 51 / 0.05), 0 12px 32px -16px rgb(11 31 51 / 0.25);
+  --shadow-lift: 0 2px 4px rgb(11 31 51 / 0.06), 0 20px 40px -18px rgb(11 31 51 / 0.35);
+  --shadow-pop: 0 4px 0 0 var(--color-navy); /* playful offset shadow on yellow buttons */
 
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -29,7 +41,8 @@
 @layer base {
   html {
     color: var(--color-navy);
-    background: var(--color-white);
+    background: var(--color-cream);
+    scroll-padding-top: 5rem;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -143,51 +156,82 @@
   line-height: 1.7;
 }
 
-/* Labels drawn on the Where to stay map */
-.bia-area {
-  background: var(--color-yellow);
-  border: 2px solid var(--color-navy);
-  border-radius: 999px;
-  box-shadow: 0 3px 0 0 var(--color-navy);
-  color: var(--color-navy);
+/* Guide map pins (components/map/GuideMap.tsx): a numbered circle centred on
+   the point, with its name beside it once the map is zoomed in. */
+.bia-pin {
+  position: relative;
+  transform: translateY(50%);
   cursor: pointer;
-  font: 800 13px/1.25 var(--font-sans);
-  padding: 3px 10px;
-  white-space: nowrap;
-}
-.bia-sight {
-  align-items: center;
-  color: var(--color-navy);
-  cursor: pointer;
-  display: flex;
-  font: 700 12px/1.2 var(--font-sans);
-  gap: 5px;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
-  white-space: nowrap;
-}
-.bia-sight::before {
-  background: var(--color-navy);
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1.5px var(--color-navy);
-  content: "";
-  flex: none;
-  height: 12px;
-  width: 12px;
-}
-
-/* Map popups */
-.bia-popup {
   font-family: var(--font-sans);
+}
+.bia-pin-n {
+  display: flex;
+  height: 30px;
+  width: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: var(--pin-bg);
+  color: var(--pin-fg);
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgb(11 31 51 / 0.35);
+  transition: transform 150ms ease;
+}
+.bia-pin-dot .bia-pin-n {
+  height: 14px;
+  width: 14px;
+}
+.bia-pin-label {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  display: none;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.95);
+  padding: 3px 9px;
   color: var(--color-navy);
-  font-size: 0.9rem;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgb(11 31 51 / 0.25);
+}
+.bia-map-labels .bia-pin:not(.bia-pin-dot) .bia-pin-label,
+.bia-map-zoomed .bia-pin-label,
+.bia-pin:hover .bia-pin-label,
+.bia-pin.is-active .bia-pin-label {
+  display: block;
+}
+.bia-pin:hover .bia-pin-n,
+.bia-pin.is-active .bia-pin-n {
+  transform: scale(1.2);
+}
+.bia-pin.is-active .bia-pin-n {
+  box-shadow: 0 0 0 4px var(--color-navy), 0 4px 12px rgb(11 31 51 / 0.4);
+}
+.bia-popup {
+  max-width: 250px;
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  font-size: 14px;
   line-height: 1.4;
+}
+.bia-popup strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+}
+.bia-popup p {
+  margin-top: 4px;
+}
+.bia-popup div {
+  margin-top: 8px;
+  display: flex;
+  gap: 12px;
 }
 .bia-popup a {
   font-weight: 700;
   text-decoration: underline;
-}
-.bia-popup p {
-  margin: 4px 0 6px;
-  max-width: 16rem;
 }

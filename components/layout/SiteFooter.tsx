@@ -4,11 +4,16 @@ import { SocialIcon } from "@/components/brand/SocialIcon";
 import { getHref } from "@/lib/city/links";
 import { getCity, getT } from "@/lib/city/server";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { GUIDES } from "@/lib/nav";
+import { BUSINESS_CTA, GUIDES } from "@/lib/nav";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 /** Launch year: the footer never shows an earlier one. */
 const COPYRIGHT_FROM = 2027;
 const SOCIAL_ORDER = ["youtube", "tiktok", "beehiiv", "instagram"] as const;
+
+function Heading({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-sm font-extrabold uppercase tracking-widest text-yellow">{children}</h2>;
+}
 
 export async function SiteFooter({ year }: { year: number }) {
   const [city, t, href] = await Promise.all([getCity(), getT(), getHref()]);
@@ -16,9 +21,11 @@ export async function SiteFooter({ year }: { year: number }) {
     const url = city.social[key];
     return url ? [{ key, url, label: t(`social.${key}` as MessageKey) }] : [];
   });
+  const linkCls = "text-white/85 hover:text-white hover:underline";
 
   return (
-    <footer className="on-navy mt-24 bg-navy text-white">
+    <footer className="on-navy relative mt-0 bg-navy text-white">
+      <div aria-hidden="true" className="h-2 bg-gradient-to-r from-yellow via-coral to-yellow" />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
@@ -37,45 +44,64 @@ export async function SiteFooter({ year }: { year: number }) {
                 : [part],
             )}
           </p>
-          <address className="mt-4 not-italic text-white/80">
+          {whatsappUrl(city.whatsapp) && (
+            <a href={whatsappUrl(city.whatsapp)!} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-2 font-semibold text-white hover:underline">
+              <SocialIcon network="whatsapp" className="h-5 w-5 text-coral" /> {t("contact.whatsapp")}
+            </a>
+          )}
+          <address className="mt-4 not-italic text-white/70">
             {city.legalEntity.name}
             <br />
             {city.legalEntity.address}
           </address>
         </div>
 
-        <nav aria-label={t("nav.plan")}>
-          <h2 className="text-sm font-bold uppercase tracking-widest text-yellow">{t("nav.plan")}</h2>
+        <nav aria-label={t("nav.guides")}>
+          <Heading>{t("nav.guides")}</Heading>
           <ul className="mt-4 space-y-2">
             {GUIDES.filter((g) => g.live).map((g) => (
-              <li key={g.path}><Link prefetch={false} className="hover:underline" href={href(g.path)}>{t(g.labelKey)}</Link></li>
+              <li key={g.path}>
+                <Link prefetch={false} className={linkCls} href={href(g.path)}>
+                  <span aria-hidden="true" className="mr-1.5">{g.emoji}</span>
+                  {t(g.labelKey)}
+                </Link>
+              </li>
             ))}
           </ul>
         </nav>
 
-        <nav aria-label={t("footer.legal")}>
-          <h2 className="text-sm font-bold uppercase tracking-widest text-yellow">{t("footer.legal")}</h2>
+        <nav aria-label={t("footer.company")}>
+          <Heading>{t("footer.company")}</Heading>
           <ul className="mt-4 space-y-2">
-            <li><Link prefetch={false} className="hover:underline" href={href("/terms")}>{t("footer.terms")}</Link></li>
-            <li><Link prefetch={false} className="hover:underline" href={href("/privacy")}>{t("footer.privacy")}</Link></li>
-            <li><Link prefetch={false} className="hover:underline" href={href("/about")}>{t("nav.about")}</Link></li>
-            <li><Link prefetch={false} className="hover:underline" href={href("/contact")}>{t("nav.contact")}</Link></li>
-            <li><Link prefetch={false} className="hover:underline" href={href("/sitemap")}>{t("footer.sitemap")}</Link></li>
+            <li><Link prefetch={false} className={linkCls} href={href("/videos")}>{t("nav.videos")}</Link></li>
+            {BUSINESS_CTA.live && <li><Link prefetch={false} className={linkCls} href={href(BUSINESS_CTA.path)}>{t(BUSINESS_CTA.labelKey)}</Link></li>}
+            <li><Link prefetch={false} className={linkCls} href={href("/about")}>{t("nav.about")}</Link></li>
+            <li><Link prefetch={false} className={linkCls} href={href("/contact")}>{t("nav.contact")}</Link></li>
+            <li><Link prefetch={false} className={linkCls} href={href("/sitemap")}>{t("footer.sitemap")}</Link></li>
           </ul>
         </nav>
 
-        {socials.length > 0 && (
-          <nav aria-label={t("footer.follow")}>
-            <h2 className="text-sm font-bold uppercase tracking-widest text-yellow">{t("footer.follow")}</h2>
+        <div>
+          {socials.length > 0 && (
+            <nav aria-label={t("footer.follow")}>
+              <Heading>{t("footer.follow")}</Heading>
+              <ul className="mt-4 space-y-2">
+                {socials.map((s) => (
+                  <li key={s.key}>
+                    <a className={`inline-flex items-center gap-2 ${linkCls}`} href={s.url} rel="noopener" target="_blank"><SocialIcon network={s.key} className="h-5 w-5" />{s.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <nav aria-label={t("footer.legal")} className="mt-8">
+            <Heading>{t("footer.legal")}</Heading>
             <ul className="mt-4 space-y-2">
-              {socials.map((s) => (
-                <li key={s.key}>
-                  <a className="inline-flex items-center gap-2 hover:underline" href={s.url} rel="noopener" target="_blank"><SocialIcon network={s.key} className="h-5 w-5" />{s.label}</a>
-                </li>
-              ))}
+              <li><Link prefetch={false} className={linkCls} href={href("/terms")}>{t("footer.terms")}</Link></li>
+              <li><Link prefetch={false} className={linkCls} href={href("/privacy")}>{t("footer.privacy")}</Link></li>
             </ul>
           </nav>
-        )}
+        </div>
       </div>
       <div className="border-t border-white/15">
         <div className="mx-auto max-w-7xl px-4 py-5 text-sm text-white/70 sm:px-6">

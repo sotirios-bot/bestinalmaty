@@ -5,54 +5,68 @@ import { useId, useState } from "react";
 /** Numbers in the page's language: 331,000 (en), 331 000 (ru), 331,000 (zh). */
 const fmt = (locale: string, n: number, digits = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 
-/** Monthly cost of living in dollars, with a switch to euros (today's National Bank rates). */
-export function CostOfLiving({ usd, rates, labels, locale = "en" }: { usd: number; rates: { USD: number; EUR: number } | null; labels: { perMonth: string; toggle: string }; locale?: string }) {
-  const [cur, setCur] = useState<"USD" | "EUR">("USD");
-  const eur = rates ? (usd * rates.USD) / rates.EUR : null;
-  const kzt = rates ? usd * rates.USD : null;
-  const btn = (on: boolean) => `rounded-full px-3 py-0.5 text-sm font-bold ${on ? "bg-navy text-white" : "hover:bg-grey"}`;
+const SYMBOL: Record<string, string> = { USD: "$", EUR: "€", RUB: "₽", CNY: "¥" };
+
+/** Monthly cost of living in dollars, with the same amount in tenge. */
+export function CostOfLiving({ usd, rates, perMonth, locale = "en" }: { usd: number; rates: { USD: number } | null; perMonth: string; locale?: string }) {
   return (
     <div>
       <p>
-        {cur === "USD" || eur == null ? `$${fmt(locale, usd)}` : `€${fmt(locale, eur)}`} <span className="text-lg font-semibold">{labels.perMonth}</span>
+        ${fmt(locale, usd)} <span className="text-base font-semibold text-navy-300">{perMonth}</span>
       </p>
-      {kzt != null && <p className="text-base font-semibold">≈ {fmt(locale, kzt)} ₸</p>}
-      {eur != null && (
-        <div role="group" aria-label={labels.toggle} className="mt-2 inline-flex rounded-full border-2 border-navy p-0.5">
-          <button type="button" aria-pressed={cur === "USD"} className={btn(cur === "USD")} onClick={() => setCur("USD")}>USD</button>
-          <button type="button" aria-pressed={cur === "EUR"} className={btn(cur === "EUR")} onClick={() => setCur("EUR")}>EUR</button>
-        </div>
-      )}
+      {rates && <p className="text-base font-semibold">≈ {fmt(locale, usd * rates.USD)} ₸</p>}
     </div>
   );
 }
 
-/** Type an amount in dollars or euros, see it in tenge. */
-export function Converter({ symbol, code, rate, label, locale = "en" }: { symbol: string; code: string; rate: number; label: string; locale?: string }) {
+/** Pick a currency, type an amount, see it in tenge (today's official rate). */
+export function MoneyConverter({ rates, initial, labels, locale = "en" }: {
+  rates: Record<string, number>;
+  initial: string;
+  labels: { amount: string; currency: string; rate: string };
+  locale?: string;
+}) {
   const id = useId();
-  const [raw, setRaw] = useState("100");
+  const codes = Object.keys(rates);
+  const [code, setCode] = useState(codes.includes(initial) ? initial : codes[0]);
+  const [raw, setRaw] = useState(code === "RUB" ? "1000" : code === "CNY" ? "500" : "100");
   const amount = Number(raw.replace(",", "."));
   const ok = raw.trim() !== "" && Number.isFinite(amount) && amount >= 0;
+  const rate = rates[code];
   return (
     <div>
-      <label htmlFor={id} className="sr-only">{label}</label>
-      <div className="flex items-center gap-2">
-        <span className="text-2xl">{symbol}</span>
+      <div role="group" aria-label={labels.currency} className="flex flex-wrap gap-1.5">
+        {codes.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-pressed={c === code}
+            onClick={() => setCode(c)}
+            className={`rounded-full px-3 py-1 text-sm font-bold transition ${c === code ? "bg-navy text-white" : "bg-cream hover:bg-coral-100"}`}
+          >
+            {SYMBOL[c]} {c}
+          </button>
+        ))}
+      </div>
+      <label htmlFor={id} className="sr-only">{labels.amount}</label>
+      <div className="mt-4 flex items-center gap-2 rounded-2xl border border-navy/15 bg-white px-4 py-2 focus-within:border-navy focus-within:ring-2 focus-within:ring-yellow">
+        <span className="text-2xl font-bold text-navy-300">{SYMBOL[code]}</span>
         <input
           id={id}
           inputMode="decimal"
           value={raw}
           maxLength={12}
           onChange={(e) => setRaw(e.target.value.replace(/[^\d.,]/g, ""))}
-          className="w-full min-w-0 rounded-xl border-2 border-navy px-3 py-1 text-2xl font-extrabold"
+          className="w-full min-w-0 bg-transparent text-2xl font-extrabold outline-none"
           aria-describedby={`${id}-out`}
         />
-        <span className="text-base font-semibold">{code}</span>
       </div>
-      <p id={`${id}-out`} className="mt-2" aria-live="polite">
-        = {ok ? fmt(locale, amount * rate) : "—"} ₸
+      <p id={`${id}-out`} className="mt-3 text-3xl font-extrabold tabular-nums" aria-live="polite">
+        = {ok ? fmt(locale, amount * rate) : "0"} ₸
       </p>
-      <p className="text-base font-semibold">1 {symbol} = {fmt(locale, rate, 2)} ₸</p>
+      <p className="mt-1 text-sm font-semibold text-navy-300">
+        1 {SYMBOL[code]} = {fmt(locale, rate, 2)} ₸ · {labels.rate}
+      </p>
     </div>
   );
 }

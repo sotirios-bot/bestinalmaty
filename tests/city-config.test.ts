@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, CATEGORY_KEYS } from "@/config/categories";
 import { CITY } from "@/config/cities";
 import almaty from "@/config/cities/almaty";
 import { cityConfigSchema, defineCity } from "@/config/cities/schema";
-import en from "@/messages/en.json";
-import ru from "@/messages/ru.json";
-import zh from "@/messages/zh.json";
 
 describe("city config", () => {
   it("is valid", () => {
@@ -39,8 +35,8 @@ describe("city config", () => {
     expect(() => defineCity({ ...almaty, brandColor: "yellow" })).toThrow();
   });
 
-  it("every category has a label in every message catalogue", () => {
-    expect(CATEGORIES.map((c) => c.key).sort()).toEqual([...CATEGORY_KEYS].sort());
-    for (const key of CATEGORY_KEYS) for (const m of [en, ru, zh]) expect(m.categories[key]).toBeTruthy();
+  it("takes our WhatsApp number as digits with the country code", () => {
+    expect(defineCity({ ...almaty, whatsapp: "77012345678" }).whatsapp).toBe("77012345678");
+    expect(() => defineCity({ ...almaty, whatsapp: "+7 701 234 56 78" })).toThrow(/Digits only/);
   });
 });

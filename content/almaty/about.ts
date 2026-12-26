@@ -25,18 +25,13 @@ export const CITY_FACTS: CityFacts = {
     value: "Kazakh & Russian",
     note: "English is spoken in many hotels and central cafés",
   },
-  history: [
-    {
-      title: "Origins",
-      text: "Almaty began in 1854 as the Russian fort of Verny, built at the foot of the Trans-Ili Alatau mountains on land crossed by old Silk Road routes. The town was rebuilt after strong earthquakes in 1887 and 1911, which is why so much of the old centre is low-rise and laid out on a wide, green grid.",
-    },
-    {
-      title: "The name (Alma-Ata)",
-      text: "In 1921 Verny was renamed Alma-Ata, and in 1929 it became the capital of Soviet Kazakhstan. The name Almaty has been used since 1993. It is linked to alma, the Kazakh word for apple: the foothills around the city are home to the wild apple, the ancestor of the apples we eat today.",
-    },
-    {
-      title: "Almaty today",
-      text: "Almaty was the capital of independent Kazakhstan until 1997, when the government moved to Astana. It is still the country's largest city and its business and cultural centre, with mountains, ski slopes and lakes less than an hour from the centre.",
-    },
+  timeline: [
+    { year: "1854", emoji: "🏰", title: "Fort Verny", text: "A Russian fort called **Verny** is built at the foot of the Trans-Ili Alatau mountains, on land crossed by old **Silk Road** routes.", photo: "history-verny" },
+    { year: "1887 · 1911", emoji: "🌍", title: "Two big earthquakes", text: "Strong earthquakes hit the town twice. It is rebuilt **low-rise on a wide, green grid**: the old centre you walk today.", photo: "history-cathedral" },
+    { year: "1921", emoji: "🍎", title: "Alma-Ata", text: "Verny is renamed **Alma-Ata**. The name is linked to **alma**, Kazakh for apple: the **wild apple**, ancestor of today's apples, grows in the foothills." },
+    { year: "1929", emoji: "🏛️", title: "A capital city", text: "Alma-Ata becomes the **capital of Soviet Kazakhstan**." },
+    { year: "1993", emoji: "✍️", title: "Almaty", text: "The city takes the name **Almaty**, used ever since." },
+    { year: "1997", emoji: "🧳", title: "The capital moves", text: "The capital moves to **Akmola**, renamed Astana in 1998. Almaty stays the country's **largest city**." },
+    { year: "Today", emoji: "🏔️", title: "Almaty today", text: "Kazakhstan's **business and cultural centre**, with mountains, ski slopes and lakes **less than an hour** from the centre.", photo: "history-today" },
   ],
 };

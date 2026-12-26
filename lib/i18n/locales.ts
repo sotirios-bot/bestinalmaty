@@ -9,12 +9,12 @@ export const LANGUAGE_NAME: Record<Locale, string> = { en: "English", ru: "Ру�
 /** Short label for the header button. */
 export const LANGUAGE_SHORT: Record<Locale, string> = { en: "EN", ru: "RU", zh: "中文", kk: "KZ" };
 
-/** The city's name in a language (e.g. "Алматы"), else its English name. */
-/** A label followed by its colon: "Sources: " in English and Russian, "来源：" in Chinese. */
+/** A label followed by its colon: "Best for: " in English and Russian, "适合：" in Chinese. */
 export function withColon(label: string, locale: Locale): string {
   return locale === "zh" ? `${label}：` : `${label}: `;
 }
 
+/** The city's name in a language (e.g. "Алматы"), else its English name. */
 export function cityNameFor(city: Pick<CityConfig, "name" | "localNames">, locale: Locale): string {
   return city.localNames?.[locale] ?? city.name;
 }
